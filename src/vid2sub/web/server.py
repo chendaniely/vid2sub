@@ -49,6 +49,12 @@ engine's `KeyRing`), the session's defaults (`session_defaults`), and Test (`end
 answer the `endpoint_test_result` message), which asks the endpoint's `/v1/models` through the
 runtime, off the loop. A change any tab makes reaches every tab, through the session's listeners.
 
+The Jobs page (§17, §19.2; S36) is the engine's queue, shown to every tab (`jobs`, from
+`views.jobs_view`): full paths typed in (`jobs_submit`) become jobs, which the runtime's
+`job_runner` runs through the pipeline one at a time; `job_cancel` takes a queued job out or
+asks the running one to stop before its next chunk or batch (Decision 7). The queue tells its
+listeners on the worker thread, so each tab's hands the change to its own loop.
+
 The page is shinyreact's `page_react` (`www/ui.js` and `ui.css`), with `www/` also served at "/"
 for the fonts, as ReactApp's own discovery mounts it. Its one change: Shiny 1.8.0 switches its busy
 indicators on with an inline script, which the CSP's `script-src 'self'` blocks (§6.3), so the
@@ -59,8 +65,10 @@ runs no inline script or style, and the CSP needs no `style-src` of its own.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import itertools
 import logging
+import os
 import re
 from collections import deque
 from pathlib import Path
@@ -98,6 +106,11 @@ RENDITION = re.compile(r"r_[0-9a-f]{16}")  # sidecar.make_rendition's ids (spec 
 CUE_ID = re.compile(r"c[0-9a-f]{8}")  # model.new_cue_id's ids, as ops.CueId checks them
 MAX_IDS = 10_000  # source cues one retranslation may name: every cue of a long episode
 PICK_CUES = "pick the cues to retranslate"
+JOB_ID = re.compile(r"j[0-9a-f]{8}")  # jobs.Queue's ids
+MAX_JOBS = 500  # paths one Start may queue
+TYPE_PATHS = "type each video's full path, one per line: nothing was queued"
+FINISHED = "that job had already finished"
+STOPPING = "vid2sub is stopping: nothing was queued"
 # htmltools keeps the highest version of a dependency per name. Shiny's own version with a local
 # label (1.8.0+vid2sub, which PEP 440 sorts above 1.8.0) makes this one replace Shiny's
 # shiny-busy-indicators: its stylesheet, without the inline script in its head. The second
@@ -411,6 +424,15 @@ class Editor:
             await reactive.flush()
 
 
+def _full_paths(paths: object) -> bool:
+    """1 to MAX_JOBS fully qualified paths, each one line of at most MAX_PATH characters (spec
+    §6.5: a typed path is fully qualified; the server's folder means nothing to the person)."""
+    return (isinstance(paths, list) and 0 < len(paths) <= MAX_JOBS
+            and all(isinstance(p, str) and 0 < len(p) <= MAX_PATH
+                    and not any(ch in p for ch in "\r\n\0")
+                    and os.path.isabs(os.path.expanduser(p)) for p in paths))
+
+
 def _cue_ids(ids: object) -> bool:
     """None (every stale or untranslated cue), or 1 to MAX_IDS cue ids of new_cue_id's shape."""
     return ids is None or (isinstance(ids, list) and 0 < len(ids) <= MAX_IDS
@@ -568,6 +590,63 @@ def server(input: Inputs, output: Outputs, session: Session) -> None:
     @reactive.event(input.retranslate)
     def _retranslate() -> None:
         editor.submit("retranslate", input.retranslate())
+
+    # The Jobs page (spec §17, §19.2; S36): the engine's queue, the same in every tab, and the
+    # local engine's alone (Pages has no jobs: `generate` is false there). The queue's listeners
+    # run on the thread that changed it, the worker's mostly, so each change is handed to this
+    # session's loop, in its context, with one refresh waiting at most.
+    jobs_changed = reactive.value(0)
+    if local:
+        loop = asyncio.get_running_loop()
+        here = contextvars.copy_context()
+        job_ticks = itertools.count(1)
+        waiting = [False]
+
+        async def refresh() -> None:
+            waiting[0] = False
+            async with reactive.lock():
+                jobs_changed.set(next(job_ticks))
+                await reactive.flush()
+
+        def heard() -> None:  # on the worker thread, or this loop's
+            if not waiting[0]:
+                waiting[0] = True
+                loop.call_soon_threadsafe(lambda: asyncio.ensure_future(refresh()),
+                                          context=here)
+
+        session.on_ended(rt.queue.on_change(heard))
+
+    @reactive_output
+    def jobs():
+        jobs_changed()
+        if not local:
+            return None
+        return views.jobs_view(rt.queue.jobs())
+
+    @reactive.effect
+    @reactive.event(input.jobs_submit)
+    async def _jobs_submit() -> None:
+        if not local:
+            return
+        request = as_json(input.jobs_submit())
+        paths = request.get("paths") if isinstance(request, dict) else None
+        if not _full_paths(paths):
+            await notice(session, "error", TYPE_PATHS)  # never echoes what was typed
+            return
+        try:
+            rt.queue.submit(paths)
+        except RuntimeError:  # closed: the engine is stopping
+            await notice(session, "error", STOPPING)
+
+    @reactive.effect
+    @reactive.event(input.job_cancel)
+    async def _job_cancel() -> None:
+        if not local:
+            return
+        request = as_json(input.job_cancel())
+        job = request.get("job") if isinstance(request, dict) else None
+        if not (isinstance(job, str) and JOB_ID.fullmatch(job) and rt.queue.cancel(job)):
+            await notice(session, "info", FINISHED)
 
     @reactive_output
     def episode():

@@ -70,7 +70,13 @@ from vid2sub.subs.sidecar import (
     make_rendition,
 )
 from vid2sub.subs.translate_shape import stale_ids
-from vid2sub.translate.run import PROMPT_VERSION, TranslationFailed, make_ask, translate_cues
+from vid2sub.translate.run import (
+    PROMPT_VERSION,
+    AskFn,
+    TranslationFailed,
+    make_ask,
+    translate_cues,
+)
 
 MEDIA_SUFFIXES = frozenset({".mkv", ".mp4", ".m4v", ".mov", ".webm", ".avi", ".ts", ".m2ts",
                             ".wmv", ".mp3", ".m4a", ".aac", ".flac", ".wav", ".ogg", ".opus"})
@@ -158,6 +164,9 @@ class RunContext:
     folder_votes: dict[Path, list[str]] = field(default_factory=dict)
     candidates: list | None = None
     cancelled: Callable[[], bool] = _never
+    # The translator's maker, with make_ask's arguments; None is make_ask itself. The demo's
+    # job runner brings its canned translation (Phase 2 Task 19).
+    ask_for: Callable[..., AskFn] | None = None
 
     @property
     def policy(self) -> RunPolicy:
@@ -687,7 +696,7 @@ def _translate_targets(video: Path, header, sidecar: Sidecar, src_track: str,
             if not todo:
                 continue
         ctx.events("stage", {"stage": "translate"})
-        raw_ask = make_ask(model_name, entry, ctx.config, ctx.policy, ctx.keys)
+        raw_ask = (ctx.ask_for or make_ask)(model_name, entry, ctx.config, ctx.policy, ctx.keys)
 
         def ask(system, prompt, model, _raw=raw_ask):
             return _retrying(lambda: _raw(system, prompt, model), ctx)

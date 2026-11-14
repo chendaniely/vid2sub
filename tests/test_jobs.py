@@ -211,3 +211,18 @@ def test_close_cancels_the_running_and_waiting_jobs_and_stops_the_worker(runner)
     assert not q._worker.is_alive()
     with pytest.raises(RuntimeError, match="closed"):
         q.submit(["c.mkv"])
+
+
+def test_a_listener_that_stops_listening_hears_nothing_more(queue, runner):
+    # Phase 2 Task 19: a tab that closes stops listening.
+    heard = []
+    stop = queue.on_change(lambda: heard.append(len(queue.jobs())))
+    queue.submit(["a.mkv"])
+    until(lambda: heard)
+    stop()
+    stop()  # twice is harmless
+    count = len(heard)
+    queue.submit(["b.mkv"])
+    runner.gate("a.mkv").set()
+    until(lambda: queue.jobs()[0].state == "done")
+    assert len(heard) == count

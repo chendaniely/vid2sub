@@ -7,7 +7,8 @@ because the Spark's whisper serves one request at a time anyway. Cancel takes a 
 the queue, or asks the running one to stop at its next check, between chunks or translation
 batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7). Listeners are called after every
 change of state, stage or progress, on the thread that made it (the worker, or the caller of
-`submit`, `cancel` or `close`); one that raises is logged and the queue carries on. The log names
+`submit`, `cancel` or `close`); one that raises is logged and the queue carries on, and one
+can stop listening (a tab that closed). The log names
 jobs by id and errors by kind, never an input, a title or a path (spec §6.8).
 """
 
@@ -87,9 +88,17 @@ class Queue:
         with self._lock:
             return list(self._jobs.values())
 
-    def on_change(self, fn: Callable[[], None]) -> None:
+    def on_change(self, fn: Callable[[], None]) -> Callable[[], None]:
+        """Calls `fn` after every change; returns what stops it (a tab that closed)."""
         with self._lock:
             self._listeners.append(fn)
+
+        def stop() -> None:
+            with self._lock:
+                if fn in self._listeners:
+                    self._listeners.remove(fn)
+
+        return stop
 
     def close(self, timeout: float = 5.0) -> None:
         """Cancels every queued job and the running one, then waits up to `timeout` seconds

@@ -777,3 +777,21 @@ def test_a_refusal_longer_than_the_wait_budget_pauses_without_sleeping(clip):
     with pytest.raises(pipeline.Paused) as caught:
         pipeline.run_one(str(clip), ctx)
     assert caught.value.error.kind == "refused" and ctx.sleeps == []
+
+
+# Phase 2, Task 19: a context may bring its own translator (the demo's canned one)
+
+
+def test_a_context_with_its_own_ask_for_translates_through_it_and_never_make_ask(clip,
+                                                                               monkeypatch):
+    def refuse(*args, **kwargs):
+        pytest.fail("make_ask was called though the context brings its own")
+
+    monkeypatch.setattr(pipeline, "make_ask", refuse)
+    asked: list[str] = []
+    ctx = make_ctx(FakeEngine())
+    ctx.ask_for = lambda name, entry, config, policy, keys: (
+        asked.append(name) or fake_make_ask(name, entry, config, policy, keys))
+    result = pipeline.run_one(str(clip), ctx)
+    assert result.status == "done", (result.reason, result.hint)
+    assert asked == ["gemma"]

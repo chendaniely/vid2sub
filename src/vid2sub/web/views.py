@@ -24,6 +24,7 @@ from __future__ import annotations
 import dataclasses
 from bisect import bisect_right
 from collections.abc import Mapping, Sequence
+from pathlib import PurePath
 from typing import TYPE_CHECKING, Any
 
 from vid2sub.subs import langs, naming
@@ -35,9 +36,10 @@ from vid2sub.subs.sidecar import HeadRecord
 from vid2sub.subs.translate_shape import stale_linked_ids, uncovered_ids
 from vid2sub.web.episode import Capabilities, Episode, all_stale
 
-if TYPE_CHECKING:  # local only: the Pages bundle has neither (spec §21)
+if TYPE_CHECKING:  # local only: the Pages bundle has none of them (spec §21)
     from vid2sub.config import Config
     from vid2sub.engines.clients import KeyRing
+    from vid2sub.jobs import JobView
 
 _SCRIPTS = {"Hant": " (Traditional)", "Hans": " (Simplified)"}
 DIFFERENCES_SHOWN = 50  # cues where a conflicted track's versions differ, before "and N more"
@@ -66,6 +68,27 @@ def episode_view(ep: Episode, *, video_url: str | None, audio_url: str | None,
         "heads": dict(ep.heads),
         "formats": _formats(ep, default_formats),
     }
+
+
+def jobs_view(jobs: Sequence[JobView]) -> dict[str, Any]:
+    """The Jobs page (spec §19.2, S36): each job in the order submitted, by its file's bare name,
+    with the path as typed, which Open in editor sends back to `open`; its state, stage and
+    progress (a chunk or a translation batch: index, of); and once it has run, the pipeline's
+    status, the reason where it didn't finish, the fix (§17.3), the files written and the
+    notes. A job opens in the editor once it is done and its subtitles are there."""
+    out = []
+    for j in jobs:
+        r = j.result
+        finished = r is not None and r.status in ("done", "skipped")
+        out.append({"id": j.id, "name": PurePath(j.input).name or j.input, "path": j.input,
+                    "state": j.state, "stage": j.stage,
+                    "progress": list(j.progress) if j.progress else None,
+                    "status": r.status if r else None,
+                    "reason": (r.reason or None) if r is not None and not finished else None,
+                    "hint": j.hint or None, "written": list(r.written) if r else [],
+                    "notes": list(r.notes) if r else [],
+                    "can_open": j.state == "done" and finished})
+    return {"jobs": out}
 
 
 def capabilities_view(caps: Capabilities) -> dict[str, Any]:

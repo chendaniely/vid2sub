@@ -8,8 +8,12 @@ Shiny app. There is one of each per launch: the backend holds the open episodes,
 the jobs, which belong to the engine rather than a tab (spec §17.1), the media tokens die
 with the engine (the Phase 2 plan's Decision 1), and the session's settings (`session`: the
 defaults the drawer changes, never written, §5.4) and typed keys (in `keys`) are this launch's,
-shared by every tab and gone when it exits. Until the Jobs page gives the queue the
-pipeline (S36), a job that somehow reaches it fails without running anything.
+shared by every tab and gone when it exits. The queue runs the pipeline (`job_runner`): each
+job is `run_one` on a copy of the launch's job context (`job_context`, which Phase 3's Review
+starts its own runners from), with the session's targets and formats as they are when the job
+starts, so a change in the drawer reaches every job that hasn't started (Task 19, decided with
+the coordinator 2026-10-24); the copies share the context's engines and finished chunks
+(§8.9). Nothing here presets `allow_cloud` (§7.2): a job never uses a cloud model in Phase 2.
 
 The server runs in Pages too (spec §3.3, §21), so this module imports nothing the Pages bundle
 lacks at its top: `build()` imports the local parts (the backend, the queue, ffmpeg's tools, the
@@ -23,6 +27,7 @@ here, inline in Pyodide, which has no threads (Task 14 round 14a, decided with t
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -34,9 +39,9 @@ if TYPE_CHECKING:
     from vid2sub.cache import Cache
     from vid2sub.config import Config
     from vid2sub.engines.clients import KeyRing
-    from vid2sub.jobs import Queue
+    from vid2sub.jobs import Queue, Runner
     from vid2sub.media.tools import Tools
-    from vid2sub.pipeline import Event, InputResult
+    from vid2sub.pipeline import Event, InputResult, RunContext
     from vid2sub.web.backend import LocalBackend
     from vid2sub.web.episode import Episode
     from vid2sub.web.media import MediaTokens
@@ -85,6 +90,7 @@ class Runtime:
     config: Config
     keys: KeyRing
     session: Session = field(default_factory=Session)  # this launch's settings (spec §5.4)
+    job_context: RunContext | None = None  # what each job's run_one runs on (job_runner)
 
     def reachable(self) -> dict[str, bool]:
         """Whether each local endpoint answers its model list. Blocks on the network: call it
@@ -183,23 +189,46 @@ def current() -> Runtime:
 
 
 def build(config: Config, *, tools: Tools | None = None, keys: KeyRing | None = None,
-          cache: Cache | None = None) -> Runtime:
-    """One launch's parts: the tools found on PATH, the keys from the environment, and the cache
-    that `[defaults] cache_max_gb` caps, unless the caller gives its own."""
+          cache: Cache | None = None, session: Session | None = None,
+          job_context: RunContext | None = None, runner: Runner | None = None) -> Runtime:
+    """One launch's parts: the tools found on PATH, the keys from the environment, the cache
+    that `[defaults] cache_max_gb` caps, the session's defaults from `[defaults]`, and a job
+    context with M1's options (the route's models, the language detected, no cloud, ten minutes
+    for a dropped connection), unless the caller gives its own; the queue runs `runner`, else
+    `job_runner` on that context."""
     from vid2sub import cache as caching
     from vid2sub.engines.clients import KeyRing
     from vid2sub.jobs import Queue
     from vid2sub.media.tools import Tools
+    from vid2sub.pipeline import RunContext, RunOptions
     from vid2sub.web.backend import LocalBackend
     from vid2sub.web.media import MediaTokens
 
     tools = tools if tools is not None else Tools.find()
     keys = keys if keys is not None else KeyRing()
     cache = cache if cache is not None else caching.from_config(config)
-    return Runtime(backend=LocalBackend(config, tools, keys, cache), queue=Queue(_no_jobs),
-                   media=MediaTokens(), config=config, keys=keys,
-                   session=Session(Defaults.from_config(config.defaults)))
+    session = session if session is not None else Session(Defaults.from_config(config.defaults))
+    if job_context is None:
+        job_context = RunContext(config=config, tools=tools, keys=keys, options=RunOptions())
+    queue = Queue(runner if runner is not None else job_runner(job_context, session))
+    return Runtime(backend=LocalBackend(config, tools, keys, cache), queue=queue,
+                   media=MediaTokens(), config=config, keys=keys, session=session,
+                   job_context=job_context)
 
 
-def _no_jobs(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
-    raise RuntimeError("this engine has no job runner")
+def job_runner(ctx: RunContext, session: Session) -> Runner:
+    """The queue's runner (spec §17, S36): the pipeline's `run_one` on a copy of `ctx` with this
+    job's events and cancel check, and the session's targets and formats as they are when the
+    job starts (§5.4). As Phase 2 Task 4 has it: `lambda source, events, cancelled:
+    run_one(source, dataclasses.replace(ctx, events=events, cancelled=cancelled))`, the options
+    included. Runs on the queue's worker thread."""
+    from vid2sub import pipeline
+
+    def run(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
+        defaults = session.defaults()
+        options = dataclasses.replace(ctx.options, targets=list(defaults.targets),
+                                      formats=list(defaults.formats))
+        return pipeline.run_one(source, dataclasses.replace(ctx, options=options, events=events,
+                                                            cancelled=cancelled))
+
+    return run

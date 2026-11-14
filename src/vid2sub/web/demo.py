@@ -52,6 +52,7 @@ from vid2sub.media.identity import full_sha256, identify
 from vid2sub.media.probe import probe
 from vid2sub.media.tools import Tools, input_args, run_tool
 from vid2sub.parse import ParsedChunk
+from vid2sub.pipeline import Event, InputResult, RunContext, RunOptions
 from vid2sub.security import safe_write
 from vid2sub.store import header_for, now, sidecar_path
 from vid2sub.subs.model import Segment, Word
@@ -59,6 +60,7 @@ from vid2sub.subs.sidecar import IdentityRecord, Sidecar, parse_sidecar, seriali
 from vid2sub.translate.run import AskFn
 from vid2sub.web import runtime
 from vid2sub.web.backend import Episode, LocalBackend, OpenError
+from vid2sub.web.settings import Defaults, Session
 
 REPO = Path(__file__).resolve().parents[3]
 DEMO = REPO / "demo"
@@ -98,6 +100,19 @@ NO_TRANSLATION = "（訳はありません）"
 # own track isn't stale for want of the model (spec §13.4); it is in no vid2sub.toml.
 CANNED_JA = "canned-ja"
 CANNED_ENTRY = ModelEntry(model=CANNED_JA, task="translate", local=True)
+# The demo's jobs: the canned engine and translation under the names its sidecar was made with
+# (scripts/demo_sidecar.py), on an endpoint nothing contacts, since both are canned.
+JOB_CONFIG = Config.model_validate({
+    "endpoints": {"canned": {"base_url": "http://127.0.0.1:9/v1"}},
+    "models": {
+        "canned": {"endpoint": "canned", "model": "canned-jfk", "parser": "whisper.cpp",
+                   "local": True},
+        CANNED_JA: {"endpoint": "canned", "model": CANNED_JA, "task": "translate",
+                    "local": True},
+    },
+})
+DEMO_ONLY = "the demo runs only its own clip"
+YOUR_OWN = "run vid2sub serve without --demo for your own videos"
 
 
 class DemoMissing(Exception):
@@ -218,11 +233,38 @@ class DemoBackend(LocalBackend):
 
 def runtime_for(copy: Path, tools: Tools) -> runtime.Runtime:
     """The demo's parts: no vid2sub.toml, no key from the environment, a cache in the demo's own
-    folder, and a backend that opens only the copy's episodes."""
+    folder, a backend that opens only the copy's episodes, and a job queue that runs only the
+    copy's clip, with the canned engine and translation, into Japanese (Task 19): whatever a job
+    writes, it writes in the demo's folder."""
     cache = Cache(copy.parent / "cache", max_bytes=CACHE_BYTES)
     backend = DemoBackend(copy, tools, cache)
-    built = runtime.build(backend.config, tools=tools, keys=backend.keys, cache=cache)
+    session = Session(Defaults(("ja",), ("srt",)))
+    jobs = RunContext(config=JOB_CONFIG, tools=tools, keys=backend.keys,
+                      options=RunOptions(source_lang="en", model="canned",
+                                         translate_model=CANNED_JA),
+                      engines={"canned": CannedEngine()},
+                      ask_for=lambda *args, **kwargs: canned_ask)
+    built = runtime.build(backend.config, tools=tools, keys=backend.keys, cache=cache,
+                          session=session, job_context=jobs,
+                          runner=only_inside(copy, runtime.job_runner(jobs, session)))
     return replace(built, backend=backend)
+
+
+def only_inside(copy: Path, runner):
+    """`runner`, for sources in the demo's copy; any other fails without being touched."""
+    folder = copy.resolve()
+
+    def run(source: str, events: Event, cancelled) -> InputResult:
+        try:
+            inside = Path(source).expanduser().resolve().is_relative_to(folder)
+        except (OSError, ValueError):
+            inside = False
+        if not inside:
+            return InputResult(input=source, status="failed", reason=DEMO_ONLY, hint=YOUR_OWN,
+                               kind="demo_only")
+        return runner(source, events, cancelled)
+
+    return run
 
 
 # ---- isolation --------------------------------------------------------------------------------
