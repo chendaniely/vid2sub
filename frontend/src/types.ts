@@ -73,6 +73,7 @@ export type JobItem = {
   written: string[];
   notes: string[];
   stopping: boolean; // cancelled while running: it stops before its next chunk or batch
+  waiting: string | null; // the kind of error a running job is waiting out ("connection", "refused")
   can_open: boolean;
 };
 

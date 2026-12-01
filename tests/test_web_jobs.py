@@ -58,18 +58,21 @@ def test_the_jobs_view_names_each_job_by_its_file_with_its_stage_and_progress():
         {"id": "j00000001", "name": "Show - S01E01.mkv", "path": "/films/Show - S01E01.mkv",
          "state": "done", "stage": "translate", "progress": [2, 2], "status": "done",
          "reason": None, "hint": None, "written": ["Show - S01E01.en.srt"],
-         "notes": ["used ja like the others"], "stopping": False,
+         "notes": ["used ja like the others"], "stopping": False, "waiting": None,
          "can_open": True},
         {"id": "j00000002", "name": "b.mkv", "path": "/films/b.mkv", "state": "failed",
          "stage": "transcribe", "progress": [1, 3], "status": "failed",
          "reason": "couldn't reach the server", "hint": "is `make tunnel` running?",
-         "written": [], "notes": [], "stopping": False, "can_open": False},
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False},
         {"id": "j00000003", "name": "c.mkv", "path": "/films/c.mkv", "state": "running",
          "stage": "transcribe", "progress": [7, 11], "status": None, "reason": None,
-         "hint": None, "written": [], "notes": [], "stopping": False, "can_open": False},
+         "hint": None, "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False},
         {"id": "j00000004", "name": "d.mkv", "path": "/films/d.mkv", "state": "queued",
          "stage": None, "progress": None, "status": None, "reason": None, "hint": None,
-         "written": [], "notes": [], "stopping": False, "can_open": False}]}
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False}]}
 
 
 def test_a_job_whose_language_was_unclear_says_so_and_cant_be_opened():
@@ -163,6 +166,33 @@ def test_a_job_whose_server_never_answers_fails_with_its_reason_and_its_fix(
         rt.queue.close()
     assert job["status"] == "failed" and job["reason"] == "couldn't reach the server"
     assert "make tunnel" in job["hint"]
+
+
+def test_cancel_ends_a_wait_for_the_server_at_once_and_sends_nothing_more(tmp_path,
+                                                                           monkeypatch):
+    # Task 19's Spec review, I-2: the wait was time.sleep, so Cancel waited out the whole delay.
+    calls: list[int] = []
+
+    def run_one(source, ctx):
+        def refused():
+            calls.append(1)
+            raise EngineError("refused", "the Spark is loading a model", retry_after=20.0)
+
+        return pipeline._retrying(refused, ctx)
+
+    monkeypatch.setattr(pipeline, "run_one", run_one)
+    rt = runtime.build(Config(), tools=Tools(None, None, None), keys=KeyRing(environ={}),
+                       cache=Cache(tmp_path / "cache", max_bytes=0))
+    try:
+        (job,) = rt.queue.submit(["/films/a.mkv"])
+        until(lambda: rt.queue.jobs()[0].waiting == "refused")
+        began = time.monotonic()
+        assert rt.queue.cancel(job)
+        until(lambda: rt.queue.jobs()[0].state == "cancelled", timeout=3)
+        assert time.monotonic() - began < 1
+    finally:
+        rt.queue.close()
+    assert calls == [1]  # no second request was sent
 
 
 @pytest.mark.media

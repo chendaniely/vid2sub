@@ -4,7 +4,7 @@ import type { JobItem } from "@/types";
 
 import { announcement, jobLine, typedPaths } from "./jobs";
 
-const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 
 describe("a job in words (spec §19.2: \"transcribing 7/11\")", () => {
   it("names the stage and the chunk or batch it is on", () => {
@@ -14,6 +14,11 @@ describe("a job in words (spec §19.2: \"transcribing 7/11\")", () => {
     expect(jobLine({ ...JOB, state: "running", stage: "transcribe", progress: [7, 11] })).toBe("transcribing 7/11");
     expect(jobLine({ ...JOB, state: "running", stage: "translate", progress: [1, 2] })).toBe("translating 1/2");
     expect(jobLine({ ...JOB, state: "running", stage: "something-new" })).toBe("something-new");
+  });
+
+  it("says a job is waiting for the server, with the kind of wait and where it was", () => {
+    expect(jobLine({ ...JOB, state: "running", stage: "transcribe", progress: [1, 3], waiting: "connection" })).toBe("waiting for the server (connection), 1/3");
+    expect(jobLine({ ...JOB, state: "running", stage: "detect", waiting: "refused" })).toBe("waiting for the server (refused)");
   });
 
   it("says what a finished job did, why one failed, and that one was cancelled", () => {

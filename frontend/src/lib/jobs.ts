@@ -21,6 +21,7 @@ export function jobLine(j: JobItem): string {
     case "queued": return "waiting";
     case "running": {
       if (!j.stage) return "starting";
+      if (j.waiting) return `waiting for the server (${j.waiting})${j.progress ? `, ${j.progress[0]}/${j.progress[1]}` : ""}`;
       const stage = STAGES[j.stage] ?? j.stage;
       return j.progress ? `${stage} ${j.progress[0]}/${j.progress[1]}` : stage;
     }

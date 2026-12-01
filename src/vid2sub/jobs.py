@@ -43,6 +43,7 @@ class JobView:
     result: InputResult | None = None
     hint: str | None = None
     stopping: bool = False  # the running job was asked to stop: before its next chunk or batch
+    waiting: str | None = None  # the kind of error it is waiting out ("connection", "refused")
 
 
 class Queue:
@@ -150,17 +151,21 @@ class Queue:
             self._changed()
             final = self._run(job_id, source)
             with self._lock:
-                self._set(job_id, stopping=False, **final)
+                self._set(job_id, stopping=False, waiting=None, **final)
                 self._running = None
             self._changed()
 
     def _run(self, job_id: str, source: str) -> dict[str, Any]:
         def event(kind: str, fields: dict[str, Any]) -> None:
             if kind == "stage":
-                changes = {"stage": fields.get("stage"), "progress": None}
+                changes = {"stage": fields.get("stage"), "progress": None, "waiting": None}
             elif kind in _IMPLIED_STAGE:
-                changes = {"stage": _IMPLIED_STAGE[kind],
+                changes = {"stage": _IMPLIED_STAGE[kind], "waiting": None,
                            "progress": (fields.get("index"), fields.get("of"))}
+            elif kind == "waiting":  # the stage and progress it had stay
+                changes = {"waiting": fields.get("kind")}
+            elif kind == "resumed":  # the call is tried again (the job runner's sleep ended)
+                changes = {"waiting": None}
             else:
                 return
             with self._lock:

@@ -29,6 +29,7 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import sys
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -48,6 +49,7 @@ if TYPE_CHECKING:
 
 ALLOW_CLOUD = "tick Allow cloud models, then retranslate again"
 TEST_TIMEOUT = 10.0  # seconds a settings drawer Test waits for an endpoint's model list
+CANCEL_POLL_S = 0.25  # how often a job's wait for the server looks for a Cancel
 PLAYBACK_TIMEOUT = 3600.0  # seconds: a two-hour episode's audio, read from a slow network share
 INLINE = sys.platform == "emscripten"  # Pyodide: no threads, so a blocking call runs inline
 
@@ -225,10 +227,20 @@ def job_runner(ctx: RunContext, session: Session) -> Runner:
     from vid2sub import pipeline
 
     def run(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
+        def sleep(seconds: float) -> None:
+            """Ends early once the job is cancelled, so Cancel during a wait for the server stops
+            at once (Task 19's Spec review, I-2); the pipeline then raises Cancelled at its next
+            check. A call in flight is never interrupted (Decision 7). Tells the job's listeners
+            that the wait is over."""
+            end = time.monotonic() + seconds
+            while not cancelled() and (left := end - time.monotonic()) > 0:
+                time.sleep(min(CANCEL_POLL_S, left))
+            events("resumed", {})
+
         defaults = session.defaults()
         options = dataclasses.replace(ctx.options, targets=list(defaults.targets),
                                       formats=list(defaults.formats))
-        return pipeline.run_one(source, dataclasses.replace(ctx, options=options, events=events,
-                                                            cancelled=cancelled))
+        return pipeline.run_one(source, dataclasses.replace(
+            ctx, options=options, events=events, cancelled=cancelled, sleep=sleep))
 
     return run

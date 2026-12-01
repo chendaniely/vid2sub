@@ -6,7 +6,7 @@ import type { JobItem } from "@/types";
 
 import { JobsPage } from "./JobsPage";
 
-const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 
 function render(jobs: JobItem[]): string {
   const noop = () => undefined;

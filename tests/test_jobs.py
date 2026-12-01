@@ -177,18 +177,19 @@ def test_listeners_hear_every_change_and_one_that_raises_is_ignored(queue, runne
 
     def listener():
         (j,) = queue.jobs()
-        heard.append((threading.current_thread().name, (j.state, j.stage, j.progress)))
+        heard.append((threading.current_thread().name,
+                      (j.state, j.stage, j.progress, j.waiting)))
 
     queue.on_change(broken)
     queue.on_change(listener)
     queue.submit(["a.mkv"])
     runner.gate("a.mkv").set()
-    until(lambda: len(heard) == 6)
-    assert [t for t, _ in heard].count("vid2sub-jobs") == 5  # and one from submit, here
+    until(lambda: len(heard) == 7)
+    assert [t for t, _ in heard].count("vid2sub-jobs") == 6  # and one from submit, here
     assert [v for t, v in heard if t == "vid2sub-jobs"] == [
-        ("running", None, None), ("running", "decode", None),
-        ("running", "transcribe", (1, 3)), ("running", "transcribe", (2, 3)),
-        ("done", "transcribe", (2, 3))]
+        ("running", None, None, None), ("running", "decode", None, None),
+        ("running", "transcribe", (1, 3), None), ("running", "transcribe", (2, 3), None),
+        ("running", "transcribe", (2, 3), "connection"), ("done", "transcribe", (2, 3), None)]
     assert "ValueError" in caplog.text and "a listener's bug" not in caplog.text
 
 
@@ -238,3 +239,38 @@ def test_the_running_job_says_it_is_stopping_until_it_stops(queue, runner):
     assert queue.cancel(job) is True
     until(lambda: state(queue, job) == "cancelled")
     assert [("running", True)] in heard and view(queue, job).stopping is False
+
+
+def test_a_job_waiting_for_the_server_says_so_and_keeps_its_progress_until_it_goes_on():
+    # Task 19's Spec review, I-2a: the page said "transcribing 1/3" through the whole wait.
+    steps: dict[str, threading.Event] = {name: threading.Event() for name in ("a", "b", "c")}
+
+    def runner(source, event, cancelled):
+        event("stage", {"stage": "decode"})
+        event("chunk", {"index": 1, "of": 3})
+        event("waiting", {"kind": "connection", "seconds": 5})
+        assert steps["a"].wait(5)
+        event("resumed", {})  # the wait is over and the call is tried again
+        assert steps["b"].wait(5)
+        event("waiting", {"kind": "refused", "seconds": 20})
+        assert steps["c"].wait(5)
+        event("chunk", {"index": 2, "of": 3})  # a later chunk clears it too
+        return InputResult(input=source, status="done")
+
+    q = jobs.Queue(runner)
+    try:
+        (job,) = q.submit(["a.mkv"])
+        until(lambda: view(q, job).waiting == "connection")
+        assert (view(q, job).stage, view(q, job).progress) == ("transcribe", (1, 3))
+        steps["a"].set()
+        until(lambda: view(q, job).waiting is None)
+        assert (view(q, job).stage, view(q, job).progress) == ("transcribe", (1, 3))
+        steps["b"].set()
+        until(lambda: view(q, job).waiting == "refused")
+        steps["c"].set()
+        until(lambda: state(q, job) == "done")
+        assert view(q, job).waiting is None
+    finally:
+        for step in steps.values():
+            step.set()
+        q.close()
