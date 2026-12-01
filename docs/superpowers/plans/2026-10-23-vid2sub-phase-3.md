@@ -4350,14 +4350,14 @@ import type { BrowseResult } from "@/types";
 import { NOT_ASKED, addRequest, answered, asked, canAdd } from "./browse";
 
 const SEASON: BrowseResult = {
-  n: 2, path: "/Volumes/NAS/TV/Show", parent: "/Volumes/NAS/TV", truncated: false, error: null,
-  entries: [{ name: "Show S01E01.mkv", path: "/Volumes/NAS/TV/Show/Show S01E01.mkv", kind: "video" }],
+  n: 2, path: "/films/TV/Show", parent: "/films/TV", truncated: false, error: null,
+  entries: [{ name: "Show S01E01.mkv", path: "/films/TV/Show/Show S01E01.mkv", kind: "video" }],
 };
 
 describe("the file browser waits for the folder it asked for last (Review Focus 1)", () => {
   it("says it's waiting until that folder comes, and drops an answer to an older request", () => {
     let state = asked(NOT_ASKED, 1, null);
-    state = asked(state, 2, "/Volumes/NAS/TV/Show");
+    state = asked(state, 2, "/films/TV/Show");
     expect(state.waiting).toBe(true);
     expect(answered(state, { ...SEASON, n: 1, path: null })).toBe(state);
     state = answered(state, SEASON);
@@ -4366,8 +4366,8 @@ describe("the file browser waits for the folder it asked for last (Review Focus 
   });
 
   it("shows a listing that failed as its reason alone, never the folder shown before it", () => {
-    let state = answered(asked(NOT_ASKED, 2, "/Volumes/NAS/TV/Show"), SEASON);
-    state = asked(state, 3, "/Volumes/NAS/TV/Other");
+    let state = answered(asked(NOT_ASKED, 2, "/films/TV/Show"), SEASON);
+    state = asked(state, 3, "/films/TV/Other");
     expect(state.waiting).toBe(true);
     state = answered(state, { ...SEASON, n: 3, entries: SEASON.entries, error: "couldn't read this folder (Operation timed out)" });
     expect(state.shown?.entries).toEqual([]);

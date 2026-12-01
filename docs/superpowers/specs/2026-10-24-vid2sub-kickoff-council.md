@@ -255,7 +255,7 @@ below are relative to the session's scratch `clones/` folder.
 
 #### 12. The per-video write lock is keyed by the path as typed (Minor)
 - **Where:** `final/src/vid2sub/web/backend.py:136, 295-297`; `final/src/vid2sub/security.py:135-140` (`resolve_input` doesn't resolve).
-- **Evidence:** `/Volumes/TV/x.mkv` and `/Volumes/tv/x.mkv` (case-insensitive APFS or NTFS), or a path through a linked folder, get two locks. The dict also grows for the engine's lifetime.
+- **Evidence:** `/Films/x.mkv` and `/films/x.mkv` (case-insensitive APFS or NTFS), or a path through a linked folder, get two locks. The dict also grows for the engine's lifetime.
 - **Fix:** fold this into Finding 1's lock and key it by the real path, normalised for case (or by `(st_dev, st_ino)`).
 
 #### 13. Some tests wait on fixed sleeps (Minor)

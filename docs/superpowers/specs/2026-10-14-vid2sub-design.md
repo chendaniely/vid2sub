@@ -484,8 +484,8 @@ cache_max_gb = 20
   var name) is refused, naming only the field.
 - `local = true` is refused unless the model is in-process or its endpoint's host is in
   `privacy.local_hosts`.
-- A key is sent over plain `http` only to a loopback address or a Tailscale address
-  (`100.64.0.0/10`, `*.ts.net`); otherwise the endpoint must be `https`.
+- A key is sent over plain `http` only to a loopback address or a Tailscale address (in RFC
+  6598's shared address space, or a `*.ts.net` name); otherwise the endpoint must be `https`.
 - Every config key has a test proving its value reaches the code that uses it (an
   `audio-router` lesson).
 

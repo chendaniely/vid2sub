@@ -11199,7 +11199,7 @@ def _check_new_ids(taken: set[str], *ids: str) -> None:
         raise EditError("a new cue's id is already in use; try again")
 ```
 
-  In `src/vid2sub/security.py`, below `_TAILNET = ipaddress.ip_network("100.64.0.0/10")` add
+  In `src/vid2sub/security.py`, below the `_TAILNET = ipaddress.ip_network(…)` line, add
   `_WINDOWS = os.name == "nt"`; replace
 
 ```python
