@@ -24,7 +24,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from vid2sub.pipeline import Cancelled, Event, InputResult
+from vid2sub.pipeline import Cancelled, Event, InputResult, Paused
 
 log = logging.getLogger(__name__)
 
@@ -172,6 +172,11 @@ class Queue:
         except Cancelled:
             log.info("job %s cancelled", job_id)
             return {"state": "cancelled"}
+        except Paused as err:  # the server never answered within the wait: its reason and fix
+            log.info("job %s failed: %s", job_id, err.error.kind)
+            result = InputResult(input=source, status="failed", reason=str(err),
+                                 hint=err.error.hint, kind=err.error.kind)
+            return {"state": "failed", "result": result, "hint": result.hint or None}
         except Exception as err:  # noqa: BLE001 - a bug fails one job, not the queue (§17.3)
             log.error("job %s failed: %s", job_id, type(err).__name__)
             return {"state": "failed", "hint": None}

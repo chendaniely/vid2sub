@@ -27,10 +27,11 @@ from test_web_settings import Browser
 from vid2sub import jobs, pipeline
 from vid2sub.cache import Cache
 from vid2sub.config import Config
+from vid2sub.engines.base import EngineError
 from vid2sub.engines.clients import KeyRing
 from vid2sub.jobs import JobView
 from vid2sub.media.tools import Tools
-from vid2sub.pipeline import Cancelled, InputResult
+from vid2sub.pipeline import Cancelled, InputResult, RunContext, RunOptions
 from vid2sub.web import demo, runtime, server, views
 from vid2sub.web.app import create_app
 from vid2sub.web.settings import Defaults
@@ -136,6 +137,32 @@ def test_a_cancelled_job_stops_and_the_next_one_runs(tmp_path, monkeypatch):
         until(lambda: rt.queue.jobs()[1].state == "running")
     finally:
         rt.queue.close()
+
+
+def test_a_job_whose_server_never_answers_fails_with_its_reason_and_its_fix(
+        tmp_path, monkeypatch):
+    # Task 19's Spec review, I-1: Paused (the wait spent) once ended the job "failed: see the log".
+    def run_one(source, ctx):
+        def down():
+            raise EngineError("connection", "couldn't reach the server",
+                              hint="is it running? For the Spark: is `make tunnel` running?")
+
+        return pipeline._retrying(down, ctx)
+
+    monkeypatch.setattr(pipeline, "run_one", run_one)
+    tools, keys = Tools(None, None, None), KeyRing(environ={})
+    ctx = RunContext(config=Config(), tools=tools, keys=keys,
+                     options=RunOptions(wait_on_connection_s=0))  # nothing to wait with
+    rt = runtime.build(Config(), tools=tools, keys=keys, job_context=ctx,
+                       cache=Cache(tmp_path / "cache", max_bytes=0))
+    try:
+        rt.queue.submit(["/films/a.mkv"])
+        until(lambda: rt.queue.jobs()[0].state == "failed")
+        (job,) = views.jobs_view(rt.queue.jobs())["jobs"]
+    finally:
+        rt.queue.close()
+    assert job["status"] == "failed" and job["reason"] == "couldn't reach the server"
+    assert "make tunnel" in job["hint"]
 
 
 @pytest.mark.media
