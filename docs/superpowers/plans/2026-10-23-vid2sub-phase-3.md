@@ -3364,7 +3364,7 @@ def test_a_job_may_bring_its_own_runner_and_the_rest_use_the_queues(runner):
 
 - [ ] **Step 2: Run it; watch it fail.** `uv run pytest tests/test_jobs.py -q`. Expected:
   `E       TypeError: Queue.submit() got an unexpected keyword argument 'runner'` and
-  `1 failed, 13 passed`.
+  `1 failed, 14 passed`.
 - [ ] **Step 3: Write the code.** Replace `src/vid2sub/jobs.py` with:
 
 ```python
@@ -3376,13 +3376,13 @@ finished results are already on disk (Dan, 2026-10-14). One worker runs one job 
 because the Spark's whisper serves one request at a time anyway. Cancel takes a queued job out of
 the queue, or asks the running one to stop at its next check, between chunks or translation
 batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7), and says it is `stopping` until
-then, so every tab can tell. Listeners are called after every
-change of state, stage or progress, on the thread that made it (the worker, or the caller of
-`submit`, `cancel` or `close`); one that raises is logged and the queue carries on, and one
-can stop listening (a tab that closed). A job may bring its own runner (Add's YouTube link that
-keeps its video, Review's Start with each file's own options: the Phase 3 plan, Tasks 2 and 3);
-others use the queue's. The log names jobs by id and errors by kind, never an input, a title or a
-path (spec §6.8).
+then, so every tab can tell; a job waiting out a refusal or a dropped connection says what it
+waits for (`waiting`). Listeners are called after every change of state, stage or progress, on
+the thread that made it (the worker, or the caller of `submit`, `cancel` or `close`); one that
+raises is logged and the queue carries on, and one can stop listening (a tab that closed). A job
+may bring its own runner (Add's YouTube link that keeps its video, Review's Start with each
+file's own options: the Phase 3 plan, Tasks 2 and 3); others use the queue's. The log names jobs
+by id and errors by kind, never an input, a title or a path (spec §6.8).
 """
 
 from __future__ import annotations
@@ -3396,7 +3396,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from vid2sub.pipeline import Cancelled, Event, InputResult
+from vid2sub.pipeline import Cancelled, Event, InputResult, Paused
 
 log = logging.getLogger(__name__)
 
@@ -3415,6 +3415,7 @@ class JobView:
     result: InputResult | None = None
     hint: str | None = None
     stopping: bool = False  # the running job was asked to stop: before its next chunk or batch
+    waiting: str | None = None  # the kind of error it is waiting out ("connection", "refused")
 
 
 class Queue:
@@ -3519,7 +3520,7 @@ class Queue:
             with self._lock:
                 while not self._waiting and not self._closed:
                     self._lock.wait()
-                if not self._waiting:
+                if self._closed or not self._waiting:
                     return
                 job_id = self._waiting.popleft()
                 self._running = job_id
@@ -3530,7 +3531,7 @@ class Queue:
             self._changed()
             final = self._run(job_id, source, runner)
             with self._lock:
-                self._set(job_id, stopping=False, **final)
+                self._set(job_id, stopping=False, waiting=None, **final)
                 self._runners.pop(job_id, None)
                 self._running = None
             self._changed()
@@ -3538,10 +3539,14 @@ class Queue:
     def _run(self, job_id: str, source: str, runner: Runner) -> dict[str, Any]:
         def event(kind: str, fields: dict[str, Any]) -> None:
             if kind == "stage":
-                changes = {"stage": fields.get("stage"), "progress": None}
+                changes = {"stage": fields.get("stage"), "progress": None, "waiting": None}
             elif kind in _IMPLIED_STAGE:
-                changes = {"stage": _IMPLIED_STAGE[kind],
+                changes = {"stage": _IMPLIED_STAGE[kind], "waiting": None,
                            "progress": (fields.get("index"), fields.get("of"))}
+            elif kind == "waiting":  # the stage and progress it had stay
+                changes = {"waiting": fields.get("kind")}
+            elif kind == "resumed":  # the call is tried again (the job runner's sleep ended)
+                changes = {"waiting": None}
             else:
                 return
             with self._lock:
@@ -3553,6 +3558,11 @@ class Queue:
         except Cancelled:
             log.info("job %s cancelled", job_id)
             return {"state": "cancelled"}
+        except Paused as err:  # the server never answered within the wait: its reason and fix
+            log.info("job %s failed: %s", job_id, err.error.kind)
+            result = InputResult(input=source, status="failed", reason=str(err),
+                                 hint=err.error.hint, kind=err.error.kind)
+            return {"state": "failed", "result": result, "hint": result.hint or None}
         except Exception as err:  # noqa: BLE001 - a bug fails one job, not the queue (§17.3)
             log.error("job %s failed: %s", job_id, type(err).__name__)
             return {"state": "failed", "hint": None}
@@ -3563,7 +3573,7 @@ class Queue:
 ```
 
 - [ ] **Step 4: Run the checks; they pass.** `uv run pytest tests/test_jobs.py -q` five times
-  (`14 passed` each: the queue tests use threads), then the guard checks, then `make check`.
+  (`15 passed` each: the queue tests use threads), then the guard checks, then `make check`.
   **Guard checks**, each reverted and restored, each with `uv run pytest tests/test_jobs.py -q
   -k own_runner`: in `_work`, replace `runner = self._runners.get(job_id, self._runner)` with
   `runner = self._runner` (`FAILED …test_a_job_may_bring_its_own_runner_and_the_rest_use_the_queues`);
@@ -3582,7 +3592,8 @@ Task 2: a YouTube link with keep video runs with keep_video set, while
 everything else runs as the queue's own runner runs it), and Review's
 Start later (Task 3: each file with its own options). The runner is
 dropped once its job ends, is cancelled while queued, or the queue
-closes; Phase 2's callers and its stopping flag are unchanged.
+closes; Phase 2's callers, its stopping flag and its waiting are
+unchanged.
 
 The new test failed first with: TypeError: Queue.submit() got an
 unexpected keyword argument 'runner'. Guard checks, each reverted and
@@ -3591,7 +3602,7 @@ runner after its job ran, each make it fail. The queue tests passed five
 runs in a row.
 
 Docs read: none beyond the code (Phase 2's jobs.Queue, with Task 19's
-stopping and stoppable listeners).
+stopping, waiting and stoppable listeners).
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-3.md Task 2
 Co-Authored-By: <the model's own line>
@@ -4060,8 +4071,10 @@ Pages too
                     PurePath(j.input).name or j.input, "path": j.input,
 ```
 
-  replace `                    "can_open": j.state == "done" and finished})` with
-  `                    "can_open": j.state == "done" and finished and not link})`, and above
+  replace `                    "waiting": j.waiting, "can_open": j.state == "done" and finished})`
+  with
+  `                    "waiting": j.waiting, "can_open": j.state == "done" and finished and not link})`,
+  and above
   `def capabilities_view(caps: Capabilities) -> dict[str, Any]:`, add:
 
 ```python
@@ -5208,7 +5221,9 @@ Co-Authored-By: <the model's own line>
 
 **Files:**
 - Create: `src/vid2sub/review.py`
-- Modify: `src/vid2sub/pipeline.py` (`RunContext.engine` checks the cloud on every call)
+- Modify: `src/vid2sub/pipeline.py` (`RunContext.engine` checks the cloud on every call;
+  `cancellable_sleep`, moved from Phase 2 Task 19's `runtime.job_runner`),
+  `src/vid2sub/web/runtime.py` (`job_runner` waits through `pipeline.cancellable_sleep`)
 - Test: `tests/test_review.py`
 
 **Interfaces:**
@@ -5226,6 +5241,11 @@ Co-Authored-By: <the model's own line>
   - `pipeline.RunContext.engine(name)` runs `clients.check_allowed` on every call, so an engine
     made for a run that allowed the cloud is refused to a copy of the context whose run
     doesn't (spec §7.2): per-job options share one engine cache.
+  - `pipeline.cancellable_sleep(events: Event, cancelled: Callable[[], bool]) ->
+    Callable[[float], None]` and `pipeline.CANCEL_POLL_S = 0.25`: a job's `RunContext.sleep`
+    that ends once `cancelled()` and then sends `resumed`, so Cancel ends a wait for the server
+    at once and the Jobs page's `waiting` clears (Phase 2 Task 19 built it inside
+    `runtime.job_runner`, which now calls it; Review's runners need it too).
   - `vid2sub.review`:
     - `RowState = Literal["waiting", "sampling", "ready", "failed"]`; `FIELDS` (`language`,
       `transcribe`, `translate`, `targets`, `formats`, `script`, `audio_track`);
@@ -5273,8 +5293,9 @@ Co-Authored-By: <the model's own line>
     - `run_options(review, row_id: str, base: RunOptions) -> RunOptions` (the row's choices on
       the server's options; `allow_cloud` from the review's box alone)
     - `runner_for(ctx: RunContext, options: RunOptions) -> jobs.Runner` (`run_one` on
-      `dataclasses.replace(ctx, options=…, events=…, cancelled=…)`, sharing the context's
-      engines and finished chunks, spec §8.9)
+      `dataclasses.replace(ctx, options=…, events=…, cancelled=…, sleep=…)`, sharing the
+      context's engines and finished chunks, spec §8.9, and waiting for the server through
+      `pipeline.cancellable_sleep`, as the queue's own jobs do)
     - `start(review, queue: jobs.Queue, ctx: RunContext, *, guard: Callable[[jobs.Runner],
       jobs.Runner] | None = None) -> list[str]` (every row that can run, in order, each with
       its own runner, wrapped by `guard` when given (the runtime's `job_guard`); nothing queued
@@ -6251,8 +6272,9 @@ Co-Authored-By: <the model's own line>
 
 - [ ] **Step 6: Write the failing tests.** In `tests/test_review.py`, add `import time` below
   `import threading`; replace `from vid2sub import review` with
-  `from vid2sub import jobs, review`, and `from vid2sub.pipeline import RunContext, RunOptions`
-  with `from vid2sub.pipeline import InputResult, RunContext, RunOptions`; then append, after
+  `from vid2sub import jobs, pipeline, review`, and
+  `from vid2sub.pipeline import RunContext, RunOptions` with
+  `from vid2sub.pipeline import InputResult, RunContext, RunOptions`; then append, after
   two blank lines:
 
 ```python
@@ -6325,6 +6347,32 @@ def test_start_queues_nothing_while_any_row_has_a_problem():
     assert queue.jobs() == []
 
 
+def test_a_started_row_waits_for_its_server_as_the_queues_own_jobs_do(monkeypatch):
+    # Phase 2 Task 19: a job waiting out a refusal says so, and Cancel ends the wait at once.
+    calls: list[int] = []
+
+    def run_one(source, ctx):
+        def refused():
+            calls.append(1)
+            raise EngineError("refused", "the Spark is loading a model", retry_after=20.0)
+
+        return pipeline._retrying(refused, ctx)
+
+    monkeypatch.setattr(review, "run_one", run_one)
+    rv = reviewed(file_row(1, language="ja", transcribe="spark-turbo", translate="spark-gemma"))
+    queue = jobs.Queue(lambda source, event, cancelled: InputResult(input=source, status="done"))
+    try:
+        (job,) = review.start(rv, queue, make_ctx())
+        until(lambda: queue.jobs()[0].waiting == "refused")
+        began = time.monotonic()
+        assert queue.cancel(job)
+        until(lambda: queue.jobs()[0].state == "cancelled", timeout=3)
+        assert time.monotonic() - began < 1
+    finally:
+        queue.close()
+    assert calls == [1]  # no second request was sent
+
+
 def test_an_engine_made_for_a_run_that_allowed_the_cloud_is_refused_to_one_that_doesnt():
     ctx = RunContext(config=CONFIG, tools=Tools.find(),
                      keys=KeyRing(environ={"OPENAI_API_KEY": "fake"}),
@@ -6338,10 +6386,11 @@ def test_an_engine_made_for_a_run_that_allowed_the_cloud_is_refused_to_one_that_
 
 - [ ] **Step 7: Run them; watch them fail.** `uv run pytest tests/test_review.py -q -k
   "start or engine_made"`. Expected:
-  `E       AttributeError: <module 'vid2sub.review' …> has no attribute 'run_one'` (twice),
+  `E       AttributeError: <module 'vid2sub.review' …> has no attribute 'run_one'` (three
+  times: the new wait test's among them),
   `E           AttributeError: module 'vid2sub.review' has no attribute 'start'`,
   `E       Failed: DID NOT RAISE EngineError` (the cached cloud engine), and
-  `4 failed, 2 passed, 37 deselected`.
+  `5 failed, 2 passed, 37 deselected`.
 - [ ] **Step 8: Write the code.** In `src/vid2sub/pipeline.py`, replace
   `from vid2sub.engines.clients import KeyRing, RunPolicy` with
   `from vid2sub.engines.clients import KeyRing, RunPolicy, check_allowed`, and in
@@ -6365,6 +6414,61 @@ def test_an_engine_made_for_a_run_that_allowed_the_cloud_is_refused_to_one_that_
         if name not in self.engines:
 ```
 
+  Below `Event = Callable[[str, dict[str, Any]], None]`, add
+  `CANCEL_POLL_S = 0.25  # how often a job's wait for the server looks for a Cancel`; and below
+  `def _never() -> bool:` / `    return False`, add, after two blank lines:
+
+```python
+def cancellable_sleep(events: Event, cancelled: Callable[[], bool]) -> Callable[[float], None]:
+    """A job's `RunContext.sleep`, for the app's queue (Phase 2 Task 19, which built it in
+    `web.runtime.job_runner`; here since Phase 3 Task 3, so Review's runners wait the same way).
+    It ends early once the job is cancelled, so Cancel during a wait for the server stops at
+    once, and `_retrying` raises Cancelled at its next check; a call in flight is never
+    interrupted (Decision 7). It tells the job's listeners that the wait is over (`resumed`)."""
+    def sleep(seconds: float) -> None:
+        end = time.monotonic() + seconds
+        while not cancelled() and (left := end - time.monotonic()) > 0:
+            time.sleep(min(CANCEL_POLL_S, left))
+        events("resumed", {})
+
+    return sleep
+```
+
+  In `src/vid2sub/web/runtime.py`, delete `import time` and the line
+  `CANCEL_POLL_S = 0.25  # how often a job's wait for the server looks for a Cancel`, and in
+  `job_runner`, replace
+
+```python
+    def run(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
+        def sleep(seconds: float) -> None:
+            """Ends early once the job is cancelled, so Cancel during a wait for the server stops
+            at once (Task 19's Spec review, I-2); the pipeline then raises Cancelled at its next
+            check. A call in flight is never interrupted (Decision 7). Tells the job's listeners
+            that the wait is over."""
+            end = time.monotonic() + seconds
+            while not cancelled() and (left := end - time.monotonic()) > 0:
+                time.sleep(min(CANCEL_POLL_S, left))
+            events("resumed", {})
+
+        defaults = session.defaults()
+        options = dataclasses.replace(ctx.options, targets=list(defaults.targets),
+                                      formats=list(defaults.formats))
+        return pipeline.run_one(source, dataclasses.replace(
+            ctx, options=options, events=events, cancelled=cancelled, sleep=sleep))
+```
+
+  with
+
+```python
+    def run(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
+        defaults = session.defaults()
+        options = dataclasses.replace(ctx.options, targets=list(defaults.targets),
+                                      formats=list(defaults.formats))
+        return pipeline.run_one(source, dataclasses.replace(
+            ctx, options=options, events=events, cancelled=cancelled,
+            sleep=pipeline.cancellable_sleep(events, cancelled)))
+```
+
   In `src/vid2sub/review.py`, in the module docstring, replace
 
 ```python
@@ -6382,16 +6486,18 @@ and nothing here logs (§6.8).
 
   Below `from vid2sub import detect as detecting`, add `from vid2sub import jobs`; replace
   `from vid2sub.pipeline import Cancelled, RunContext, RunOptions` with
-  `from vid2sub.pipeline import Cancelled, RunContext, RunOptions, run_one`; and above
+  `from vid2sub.pipeline import Cancelled, RunContext, RunOptions, cancellable_sleep, run_one`;
+  and above
   `def _is_cloud(c: Candidate) -> bool:`, add:
 
 ```python
 def runner_for(ctx: RunContext, options: RunOptions) -> jobs.Runner:
     """A job's runner: `run_one` with these options, on a copy of the server's context that
-    shares its engines and finished chunks (spec §8.9)."""
+    shares its engines and finished chunks (spec §8.9), waiting for the server as the queue's
+    own jobs do (`cancellable_sleep`: Cancel ends a wait at once; Phase 2 Task 19)."""
     def run(source: str, events, cancelled) -> Any:
-        return run_one(source, replace(ctx, options=options, events=events,
-                                       cancelled=cancelled))
+        return run_one(source, replace(ctx, options=options, events=events, cancelled=cancelled,
+                                       sleep=cancellable_sleep(events, cancelled)))
     return run
 
 
@@ -6417,7 +6523,8 @@ def start(review: Review, queue: jobs.Queue, ctx: RunContext, *,
 ```
 
 - [ ] **Step 9: Run the checks; they pass.** `uv run pytest tests/test_review.py
-  tests/test_jobs.py -q` first (`57 passed`; run it five times: the queue tests use threads),
+  tests/test_jobs.py tests/test_web_jobs.py -q` first (`70 passed`; run it five times: the
+  queue tests use threads),
   then the guard checks, then `make check`. **Guard checks**, each reverted and restored, each
   with `uv run pytest tests/test_review.py -q`: in `RunContext.engine`, replace the two lines
   `if entry is not None:` / `check_allowed(…)` with `pass` (`FAILED
@@ -6426,7 +6533,13 @@ def start(review: Review, queue: jobs.Queue, ctx: RunContext, *,
   …test_start_queues_nothing_while_any_row_has_a_problem`: the first row is queued before the
   second is refused); in `start`, submit `runner=runner` instead of
   `runner=guard(runner) if guard else runner` (`FAILED
-  …test_start_runs_each_row_through_the_runtimes_guard`). `make check`. Expected:
+  …test_start_runs_each_row_through_the_runtimes_guard`); in `runner_for`, drop
+  `sleep=cancellable_sleep(events, cancelled)` (`FAILED
+  …test_a_started_row_waits_for_its_server_as_the_queues_own_jobs_do`: Cancel waits out the
+  refusal's 20 s); and in `runtime.job_runner`, drop
+  `sleep=pipeline.cancellable_sleep(events, cancelled)` (`uv run pytest tests/test_web_jobs.py
+  -q`: `FAILED …test_cancel_ends_a_wait_for_the_server_at_once_and_sends_nothing_more`).
+  `make check`. Expected:
   `1176 passed, 8 skipped, 38 deselected` twice, `Test Files  20 passed (20)` and
   `Tests  91 passed (91)`, `All checks passed!` and `no leaks found`.
 - [ ] **Step 10: Commit.** Write the message to `.git/COMMIT_MSG`:
@@ -6450,22 +6563,32 @@ engine is made: a cloud engine made for a run that ticked the box would
 serve a later one that didn't (spec §7.2). RunContext.engine now runs
 clients.check_allowed on every call.
 
+Review's runners wait for the server as the queue's own jobs do (Phase
+2 Task 19): the cancel-aware sleep that Task 19 built inside
+runtime.job_runner is now pipeline.cancellable_sleep, which job_runner
+and runner_for both give their run, so Cancel ends a wait at once and
+the Jobs page's waiting clears when the call is tried again.
+
 The new tests failed first with: AttributeError: module
 'vid2sub.review' has no attribute 'start', and Failed: DID NOT RAISE
 EngineError (the cached cloud engine). Guard checks, each reverted and
 restored: without the check in RunContext.engine, with start ignoring
-the problems, and with start skipping the guard, their tests fail.
+the problems, with start skipping the guard, and with runner_for's or
+job_runner's run sleeping with time.sleep (Cancel then waits out a
+refusal's 20 s), their tests fail.
 
 Docs read: none beyond the code (jobs.Queue with Task 2's runner=,
 pipeline.RunContext and clients.check_allowed and transcription_client,
 where the cloud check ran only at construction; Phase 2's
-runtime.job_runner, whose session defaults a row's own runner skips).
+runtime.job_runner, whose session defaults a row's own runner skips and
+whose cancellable wait it now shares).
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-3.md Task 3
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/pipeline.py src/vid2sub/review.py tests/test_review.py`,
+  `git add src/vid2sub/pipeline.py src/vid2sub/review.py src/vid2sub/web/runtime.py
+  tests/test_review.py`,
   `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
 - [ ] **Step 11: Review, look forward, close.** The Tier 1 review from `$(cat .git/TASK_BASE)`
@@ -8044,18 +8167,22 @@ import { type DefaultsChange, SettingsDrawer } from "@/components/SettingsDrawer
 import { TopBar } from "@/components/TopBar";
 import { type AddRequest, type BrowseState, NOT_ASKED, answered, asked } from "@/lib/browse";
 import { LOST_MESSAGES, type Lost, whyLost } from "@/lib/connection";
-import { type Draft, type DraftStep, addStep, clearDraft, draftKey, draftStorage, dropRetranslation, loadDraft, replayable } from "@/lib/draft";
+import { type DraftStep, type Offer, type Replay, addStep, clearDraft, draftKey, draftStorage, dropStep, followHeads, heard, loadDraft, moveDraft, offersFor, replayable, tabId, tabStorage, trimSaved } from "@/lib/draft";
+import { randomHex, shownIds } from "@/lib/ids";
+import { announcement, spoken } from "@/lib/jobs";
 import { type Shown, addNotice, dismissNotice } from "@/lib/notices";
 import { retranslateNotice } from "@/lib/retranslate";
 import { type Changes, isReview } from "@/lib/review";
 import { pacer } from "@/lib/sends";
+import { dropQueuedKeys, pageConnected } from "@/lib/shinyPage";
 import { useSetShinyInput, useShinyInitialized, useShinyMessageHandler, useShinyOutputValue } from "@/sr";
-import type { AddResultMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, Progress, RetranslateResultMessage, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AddResultMessage, AppliedMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, Progress, RetranslateResultMessage, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 
 type Ask = { episode: string; n: number };
 
 const SCREENS = { editor: "Editor", add: "Add", review: "Review", jobs: "Jobs" } as const;
 type Screen = keyof typeof SCREENS;
+type Step = { edit: EditOp } | { undo: true } | { redo: true };
 
 type JQueryLike = (target: Document) => {
   on(event: string, handler: () => void): unknown;
@@ -8076,7 +8203,8 @@ export default function App() {
   const jobs = useShinyOutputValue<JobsView | null>("jobs");
   const reviewOut = useShinyOutputValue<ReviewOutput>("review");
   // Every input is set from here too. Each request carries a count, so the same path asked for
-  // twice is still two requests, and "event" sends it at once, never merged with the next.
+  // twice is still two requests. `debounceMs: 0` is still a trailing timer: two values set in one
+  // task send only the last.
   const setOpen = useSetShinyInput<{ path: string; n: number } | null>("open", null, { priority: "event", debounceMs: 0 });
   const setPlayback = useSetShinyInput<{ episode: string; n: number } | null>("playback", null, { priority: "event", debounceMs: 0 });
   const setEdit = useSetShinyInput<(Ask & { op: EditOp }) | null>("edit", null, { priority: "event", debounceMs: 0 });
@@ -8101,96 +8229,211 @@ export default function App() {
   // One request per task, in order: shinyreact's debounce keeps only the last value set in a task.
   const pace = useMemo(() => pacer(), []);
 
-  // The crash-recovery draft (spec §14.5, S34): every edit, undo and redo is also written to
-  // localStorage under the heads the episode was opened at, and offered back when it is opened
-  // again. When a Save or a pick moves the heads, the draft goes with them while edits are still
-  // unsaved (a pick keeps the other tracks' edits), and is cleared once everything is saved.
-  const [offer, setOffer] = useState<Draft | null>(null);
-  const drafted = useRef<{ id: string; key: string } | null>(null);
+  // The crash-recovery draft (spec §14.5, S34; Decision 31): every edit, undo and redo is also
+  // written to localStorage as sent, under the heads the episode was opened at and this tab's id,
+  // and the server's word that it refused one takes it out again. Opening an episode offers every
+  // tab's draft for its heads. Restoring one replays it through the server's rules and clears it
+  // only once every step was done again; otherwise it is kept and the editor says how many steps
+  // failed. This tab's own draft starts again then, or when the person edits or discards instead
+  // of restoring. When a Save or a pick moves the heads, this tab's draft always goes with them;
+  // a Save then takes out the steps it wrote (a pick writes none, and keeps the other tracks'
+  // edits). A draft on offer is the exception: a Save that moves the heads clears it (it was made
+  // on versions that are gone), a Save that changed nothing leaves it on offer (Q&A item 51). No
+  // other tab's draft is ever touched by it.
+  const tab = useMemo(() => tabId(tabStorage()), []);
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const offering = useRef(false); // offers are up and this tab's old draft not yet dropped
+  const drafted = useRef<{ id: string; key: string; heads: Record<string, string> } | null>(null);
+  const replaying = useRef<Replay | null>(null);
+  const saveSent = useRef<number | null>(null); // the count of the Save in flight
+  const saveInFlight = useRef(false); // a Save was sent and its result is not yet acted on
+  const saved = useRef(0); // the count of the last Save heard to have written (steps up to it are in a version)
   useEffect(() => {
     if (!episode) {
       drafted.current = null;
       return;
     }
-    const key = draftKey(episode.heads);
+    const key = draftKey(episode.heads, tab);
     const was = drafted.current;
     const store = draftStorage();
     if (was?.id === episode.id && was.key !== key) {
-      const kept = loadDraft(store, was.key);
-      clearDraft(store, was.key);
-      if (kept && episode.dirty) for (const step of kept.steps) addStep(store, key, step, new Date(kept.at));
+      // A Save or a pick moved the heads: this tab's draft goes with them, less what a Save has
+      // written (a Save's own result trims it too, whichever arrives first), and what is on offer
+      // is worked out again for the new heads (the Spec review's C-2, C-3).
+      if (offering.current) {
+        // A draft on offer is from an earlier page, whose request counts mean nothing here, so
+        // no Save's count trims it. A Save that moved the heads under it clears it (it was made
+        // on versions that are gone); a pick carries it.
+        if (saveInFlight.current) clearDraft(store, was.key);
+        else moveDraft(store, was.key, key);
+      } else {
+        followHeads(store, was.key, key, saved.current);
+      }
+      if (offering.current) {
+        const found = offersFor(store, episode.heads);
+        offering.current = found.length > 0;
+        setOffers(found);
+      }
     }
-    if (was?.id !== episode.id) setOffer(loadDraft(store, key));
-    drafted.current = { id: episode.id, key };
-  }, [episode]);
-  const record = useCallback((step: DraftStep) => {
-    const at = drafted.current;
-    if (!at) return;
-    if (offer) { // editing again without restoring: the old draft is discarded
-      clearDraft(draftStorage(), at.key);
-      setOffer(null);
+    if (was?.id !== episode.id) {
+      const found = offersFor(store, episode.heads);
+      offering.current = found.length > 0;
+      setOffers(found);
     }
-    addStep(draftStorage(), at.key, step);
-  }, [offer]);
+    drafted.current = { id: episode.id, key, heads: episode.heads };
+  }, [episode, tab]);
+  const dropOffers = useCallback(() => { // editing or discarding instead: this tab starts afresh
+    if (!offering.current) return;
+    offering.current = false;
+    setOffers([]);
+    if (drafted.current) clearDraft(draftStorage(), drafted.current.key);
+  }, []);
 
   // A retranslation goes in the draft as a marker only (never replayed: a restored draft asks no
   // model), dropped when the server says it changed nothing; `asking` remembers which were
   // "Retranslate stale", for the notice.
   const asking = useRef(new Map<number, { track: string; stale: boolean }>());
   const episodeId = episode?.id ?? null;
+  // The tracks with a retranslation sent whose result isn't back: from the click, not from when
+  // `busy` arrives (the request may wait in the queue behind a Save or the playback audio). The
+  // page opens no box on such a track and sends no second request (Task 17's Spec review, C-3,
+  // I-1). Another episode opened ends them: its results are for the old one.
+  const [pending, setPending] = useState<{ n: number; track: string }[]>([]);
+  useEffect(() => {
+    asking.current.clear();
+    setPending([]);
+  }, [episodeId]);
+  const steps = useMemo(() => {
+    const ask = (): Ask | null => (episodeId ? { episode: episodeId, n: ++sent.current } : null);
+    // Sends one edit, undo or redo, and keeps it in the draft as sent; returns its request's count.
+    return (step: Step): number | null => {
+      const a = ask();
+      if (!a) return null;
+      if (drafted.current) addStep(draftStorage(), drafted.current.key, { ...step, n: a.n } as DraftStep);
+      if ("edit" in step) pace(() => setEdit({ ...a, op: step.edit }));
+      else if ("undo" in step) pace(() => setUndo(a));
+      else pace(() => setRedo(a));
+      return a.n;
+    };
+  }, [episodeId, pace, setEdit, setUndo, setRedo]);
   const requests = useMemo<Requests>(() => {
     const ask = (): Ask | null => (episodeId ? { episode: episodeId, n: ++sent.current } : null);
     const send = <T,>(set: (v: T) => void, value: T | null) => value && pace(() => set(value));
     return {
-      edit: (op) => { record({ edit: op }); const a = ask(); send(setEdit, a && { ...a, op }); },
-      undo: () => { record({ undo: true }); send(setUndo, ask()); },
-      redo: () => { record({ redo: true }); send(setRedo, ask()); },
-      save: (formats) => { const a = ask(); send(setSave, a && { ...a, formats }); },
-      resolve: (track, rendition) => { const a = ask(); send(setResolve, a && { ...a, track, rendition }); },
+      edit: (op) => { dropOffers(); steps({ edit: op }); },
+      undo: () => { dropOffers(); steps({ undo: true }); },
+      redo: () => { dropOffers(); steps({ redo: true }); },
+      save: (formats) => {
+        const a = ask();
+        if (a) {
+          saveSent.current = a.n;
+          saveInFlight.current = true;
+        }
+        send(setSave, a && { ...a, formats });
+      },
+      resolve: (track, rendition) => {
+        saveInFlight.current = false; // a pick is not a Save's heads
+        const a = ask();
+        send(setResolve, a && { ...a, track, rendition });
+      },
       retranslate: (track, ids, allowCloud) => {
+        if (asking.current.size > 0) return; // one at a time: its buttons are disabled too
         const a = ask();
         if (!a) return;
-        record({ retranslate: a.n });
+        setPending((p) => [...p, { n: a.n, track }]);
+        dropOffers();
+        if (drafted.current) addStep(draftStorage(), drafted.current.key, { retranslate: true, n: a.n });
         asking.current.set(a.n, { track, stale: ids === null });
         send(setRetranslate, { ...a, track, ids, allow_cloud: allowCloud });
       },
     };
-  }, [episodeId, pace, record, setEdit, setUndo, setRedo, setSave, setResolve, setRetranslate]);
+  }, [episodeId, pace, dropOffers, steps, setSave, setResolve, setRetranslate]);
   useShinyMessageHandler("retranslate_result", (data: RetranslateResultMessage) => {
     if (!episode || data.episode !== episode.id || data.n === null) return;
     const asked = asking.current.get(data.n);
     asking.current.delete(data.n);
-    if (data.changed === 0 && drafted.current) dropRetranslation(draftStorage(), drafted.current.key, data.n);
+    setPending((p) => p.filter((r) => r.n !== data.n));
+    if (!(data.ok && data.changed > 0) && drafted.current) dropStep(draftStorage(), drafted.current.key, data.n);
     if (!asked) return;
     const label = episode.tracks.find((t) => t.key === asked.track)?.label ?? asked.track;
-    const n = retranslateNotice(data.changed, label, asked.stale);
+    const n = retranslateNotice(data, label, asked.stale);
     if (n) setNotices((shown) => addNotice(shown, n, nextId.current++));
   });
 
+  useShinyMessageHandler("applied", (data: AppliedMessage) => {
+    if (!episode || data.episode !== episode.id) return;
+    // refused, or changed nothing (it pushed no undo step): either way it replays to nothing
+    if (!(data.ok && data.changed) && drafted.current) dropStep(draftStorage(), drafted.current.key, data.n);
+    const now = replaying.current && heard(replaying.current, data.n, data.ok && data.changed);
+    if (!now) return;
+    let { replay, end } = now;
+    if (now.send) { // the next step, now that this one took
+      const { n: _, ...asSent } = now.send;
+      const n = steps(asSent as Step);
+      if (n !== null) {
+        replaying.current = { ...replay, waiting: n };
+        return;
+      }
+      end = "stopped";
+    }
+    replaying.current = null;
+    if (end === "clean") clearDraft(draftStorage(), replay.from);
+    else {
+      const rest = replay.total - replay.done;
+      setNotices((shown) => addNotice(shown, { kind: "error", text: `${rest} restored ${rest === 1 ? "step" : "steps"} of ${replay.total} couldn't be replayed: the draft is kept. ${replay.done} ${replay.done === 1 ? "step was" : "steps were"} restored, and Restore stopped at the next because it no longer fits this episode.` }, nextId.current++));
+    }
+  });
+
   const [conflictsFound, setConflictsFound] = useState(0);
+  const [savesHeard, setSavesHeard] = useState(0);
+  const [typing, setTyping] = useState(false); // a box open whose text isn't committed (C-1)
   useShinyMessageHandler("save_result", (data: SaveResultMessage) => {
     if (!episode || data.episode !== episode.id) return;
-    for (const n of resultNotices(data, episode.tracks)) setNotices((shown) => addNotice(shown, n, nextId.current++));
+    for (const n of resultNotices(data, episode.tracks, episode.video.name)) setNotices((shown) => addNotice(shown, n, nextId.current++));
     if (data.conflicts.length) setConflictsFound((k) => k + 1);
+    const at = drafted.current;
+    if (data.kind !== "save" || !at) return;
+    // What this Save wrote is no longer unsaved: the steps up to its count leave the draft, and
+    // the ones sent behind it stay. A draft on offer holds steps from an earlier page, not this
+    // Save's: it is left alone here (the effect on the heads clears it if they moved).
+    saved.current = Math.max(saved.current, saveSent.current ?? 0);
+    if (!offering.current) trimSaved(draftStorage(), at.key, saved.current);
+    setSavesHeard((k) => k + 1);
   });
-  const offered = offer ? replayable(offer.steps).length : 0; // the steps Restore would send
+  // Declared after the effect on the episode, so that once the episode this Save made has been
+  // seen (it is published before the result is sent), the Save no longer counts as in flight.
+  useEffect(() => {
+    if (savesHeard > 0) saveInFlight.current = false;
+  }, [savesHeard]);
+  // the cues the opened episode has: what a restored draft's edits can name (C-2)
+  const known = useMemo(() => (episode ? shownIds(episode.rows) : new Set<string>()), [episode]);
   const saving: Saving = {
-    draft: offer && offered ? { at: offer.at, steps: offered } : null,
+    // the steps Restore would send, for each draft that has any
+    drafts: offers.map((o) => ({ key: o.key, at: o.draft.at, steps: replayable(o.draft.steps, known).length })).filter((d) => d.steps > 0),
     conflictsFound,
-    onRestore: () => {
-      const steps = offer?.steps ?? [];
-      if (drafted.current) clearDraft(draftStorage(), drafted.current.key);
-      setOffer(null);
-      for (const step of replayable(steps)) {
-        if ("edit" in step) requests.edit(step.edit);
-        else if ("undo" in step) requests.undo();
-        else if ("redo" in step) requests.redo();
+    onTyping: setTyping,
+    onRestore: (key) => {
+      const at = drafted.current;
+      const store = draftStorage();
+      const draft = loadDraft(store, key);
+      if (!at || !draft) return;
+      offering.current = false;
+      setOffers([]);
+      let from = key;
+      if (key === at.key) { // this tab's own (a reload): set aside until the server has redone it
+        from = draftKey(at.heads, `t${randomHex(4)}`);
+        moveDraft(store, key, from);
+      } else {
+        clearDraft(store, at.key);
       }
+      // One step at a time: each is sent once the one before took (the `applied` handler)
+      const [first, ...next] = replayable(draft.steps, known);
+      const { n: _, ...asSent } = first ?? { n: 0 };
+      const n = first ? steps(asSent as Step) : null;
+      if (n !== null) replaying.current = { from, next, waiting: n, done: 0, total: next.length + 1 };
+      else if (!first) clearDraft(store, from);
     },
-    onDiscard: () => {
-      if (drafted.current) clearDraft(draftStorage(), drafted.current.key);
-      setOffer(null);
-    },
+    onDiscard: dropOffers,
   };
 
   // The settings drawer (spec §19.2, S35). A typed key is sent once, and null straight after, in
@@ -8204,8 +8447,15 @@ export default function App() {
   });
   const onTypedKey = (endpoint: string, key: string) => {
     const n = ++sent.current;
-    pace(() => setTypedKey({ endpoint, key, n }));
-    pace(() => setTypedKey(null));
+    // With no socket the key is dropped, not queued: shiny.js would hold it in $pendingMessages
+    // for good (vid2sub never reconnects). A key set just before the socket closed reaches
+    // $sendMsg a debounce (one timer) later, so once the paced null is set the queue is scrubbed
+    // again, whenever the socket is gone.
+    pace(() => { if (pageConnected()) setTypedKey({ endpoint, key, n }); });
+    pace(() => {
+      setTypedKey(null);
+      for (const ms of [0, 50, 250]) setTimeout(() => { if (!pageConnected()) dropQueuedKeys(); }, ms);
+    });
   };
   const onTest = (endpoint: string) => {
     setTests((t) => ({ ...t, [endpoint]: "testing" }));
@@ -8222,6 +8472,19 @@ export default function App() {
   // keeps its place.
   const [screen, setScreen] = useState<Screen>("editor");
   const generate = capabilities?.generate ?? false;
+  // The one polite live region for job progress (spec §19.3, S37), here and not in JobsPage so it
+  // speaks while the editor shows. It changes only when a job's state, stage, chunk, batch or
+  // wait does, and names a job that ended in the same change as the next one's start.
+  const [announced, setAnnounced] = useState("");
+  const heardJobs = useRef<{ key: string; list: readonly JobItem[] | null }>({ key: "", list: null });
+  const jobList = jobs?.jobs ?? null;
+  useEffect(() => {
+    if (!jobList) return;
+    const key = spoken(jobList);
+    if (key === heardJobs.current.key) return;
+    setAnnounced(announcement(jobList, heardJobs.current.list));
+    heardJobs.current = { key, list: jobList };
+  }, [jobList]);
   const onSubmitJobs = (paths: string[]) => {
     const n = ++sent.current;
     pace(() => setJobsSubmit({ paths, n }));
@@ -8273,7 +8536,7 @@ export default function App() {
 
   // Closing the tab with unsaved edits warns first (S34): listened for only while there are
   // some, as MDN advises; preventDefault, and returnValue for older browsers.
-  const dirty = episode?.dirty ?? false;
+  const dirty = (episode?.dirty ?? false) || typing;
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => {
@@ -8286,12 +8549,19 @@ export default function App() {
   const [notices, setNotices] = useState<Shown[]>([]);
   const nextId = useRef(1);
   useShinyMessageHandler("notice", (data: unknown) => {
+    // A refused Save sends no result, only a notice: it no longer moves the heads.
+    if ((data as { kind?: unknown } | null)?.kind === "error") saveInFlight.current = false;
     setNotices((shown) => addNotice(shown, data, nextId.current++));
   });
 
   // The websocket closed: ask the engine once why, and say so; never reconnect (Review Focus 5).
   const [lost, setLost] = useState<Lost | null>(null);
+  // Set the moment shiny.js says the socket closed, before `whyLost` has answered: the drawer
+  // sends nothing in that gap, and what shiny.js queued meanwhile goes (I-2).
+  const [disconnected, setDisconnected] = useState(false);
   const check = useCallback(() => {
+    setDisconnected(true);
+    dropQueuedKeys();
     void whyLost((input, init) => window.fetch(input, init)).then(setLost);
   }, []);
   useEffect(() => {
@@ -8306,7 +8576,7 @@ export default function App() {
   return (
     <div className="flex h-dvh flex-col" data-testid="app">
       <TopBar capabilities={capabilities} status={status} onSettings={capabilities?.generate ? () => setSettingsOpen(true) : undefined} />
-      <SettingsDrawer open={settingsOpen && Boolean(settings)} onClose={() => setSettingsOpen(false)} connected={lost === null} settings={settings ?? null}
+      <SettingsDrawer open={settingsOpen && Boolean(settings)} onClose={() => setSettingsOpen(false)} connected={!disconnected && lost === null} settings={settings ?? null}
         tests={tests} onTest={onTest} onTypedKey={onTypedKey} onDefaults={onDefaults} />
       {lost && (
         // Above Shiny's grey disconnected overlay (z-index 99998), which ignores the pointer.
@@ -8330,6 +8600,7 @@ export default function App() {
           ))}
         </nav>
       )}
+      {generate && <p role="status" aria-live="polite" className="sr-only" data-testid="jobs-announce">{announced}</p>}
       {generate && screen === "add" && (
         <section aria-label="Add" className="min-h-0 flex-1">
           <AddPage browse={browse} onBrowse={onBrowse} onAdd={onAdd} adding={adding !== null} error={addError} />
@@ -8350,6 +8621,7 @@ export default function App() {
           episode={episode ?? null}
           busy={busy ?? null}
           progress={progress ?? null}
+          retranslating={pending.map((p) => p.track)}
           pathInput={capabilities?.path_input ?? false}
           generate={generate}
           onOpen={(path) => setOpen({ path, n: ++sent.current })}
@@ -8491,7 +8763,8 @@ Co-Authored-By: <the model's own line>
   an unreachable folder pauses, round 5d; the first chunk's language, round 5e),
   `src/vid2sub/engines/base.py` (the `unreachable` error kind, round 5d), `tests/fakes.py`
   (`FakeServer`'s responder may return None to drop the connection)
-- Test: `tests/test_jobs.py`, `tests/test_awake.py`
+- Test: `tests/test_jobs.py`, `tests/test_awake.py`; `tests/test_web_jobs.py` (Phase 2 Task 19's
+  test of a job whose server never answers, which now pauses the queue)
 
 **Interfaces:**
 - Consumes: `pipeline.Paused` (`.error`, an `EngineError` with `.kind` and `.hint`, raised by
@@ -8499,9 +8772,13 @@ Co-Authored-By: <the model's own line>
   `pipeline.Cancelled`, `pipeline.run_one` and `RunContext.chunk_cache` (shared by every
   `dataclasses.replace` copy, so a resumed job's finished chunks are kept, spec §8.9);
   `awake.keep_awake` (M1); Task 2's `Queue.submit(…, runner=)`; Phase 2 Task 19's
-  `Queue.on_change(fn) -> stop` and `JobView.stopping` (set when Cancel is asked of the running
-  job, cleared when it ends). Pause and Resume tell the same listeners; `stopping` is Cancel's
-  alone, so Pause leaves it false and a requeued job always has it false.
+  `Queue.on_change(fn) -> stop`, `JobView.stopping` (set when Cancel is asked of the running
+  job, cleared when it ends) and `JobView.waiting` (the kind of error a running job waits out,
+  set by a `waiting` event and cleared by a stage, chunk or batch and by the job runner's
+  `resumed`). Pause and Resume tell the same listeners; `stopping` is Cancel's alone, so Pause
+  leaves it false and a requeued job always has it false, and `waiting` None. Phase 2 Task 19
+  fails a job that raises `Paused` with its reason and hint (Phase 2 has no pause); this task
+  replaces that.
 - Produces (`vid2sub.jobs`):
   - `QueueState = Literal["running", "paused"]`; `Awake = Callable[[],
     contextlib.AbstractContextManager]`
@@ -8860,11 +9137,45 @@ def test_a_tunnel_that_drops_mid_chunk_pauses_the_queue_and_resume_sends_that_ch
     may return None to drop the connection with no answer (a tunnel that dies mid-request)."""
 ```
 
+  In `tests/test_web_jobs.py`, replace the whole of
+  `test_a_job_whose_server_never_answers_fails_with_its_reason_and_its_fix` (Phase 2 Task 19's,
+  from before the queue could pause) with:
+
+```python
+def test_a_job_whose_server_never_answers_pauses_the_queue_with_its_reason_and_its_fix(
+        tmp_path, monkeypatch):
+    # Task 19's Spec review, I-1, as Phase 3 Task 5 has it: Paused (the wait spent) pauses the
+    # whole queue with the reason and the fix, and the job waits at its head (S41, spec §17.3).
+    def run_one(source, ctx):
+        def down():
+            raise EngineError("connection", "couldn't reach the server",
+                              hint="is it running? For the Spark: is `make tunnel` running?")
+
+        return pipeline._retrying(down, ctx)
+
+    monkeypatch.setattr(pipeline, "run_one", run_one)
+    tools, keys = Tools(None, None, None), KeyRing(environ={})
+    ctx = RunContext(config=Config(), tools=tools, keys=keys,
+                     options=RunOptions(wait_on_connection_s=0))  # nothing to wait with
+    rt = runtime.build(Config(), tools=tools, keys=keys, job_context=ctx,
+                       cache=Cache(tmp_path / "cache", max_bytes=0))
+    try:
+        rt.queue.submit(["/films/a.mkv"])
+        until(lambda: rt.queue.status().state == "paused")
+        status, (job,) = rt.queue.status(), views.jobs_view(rt.queue.jobs())["jobs"]
+    finally:
+        rt.queue.close()
+    assert (status.reason, status.kind) == ("couldn't reach the server", "connection")
+    assert "make tunnel" in status.hint and job["state"] == "queued"
+```
+
 - [ ] **Step 2: Run it; watch it fail.** `uv run pytest tests/test_jobs.py -q`. Expected:
   `AttributeError: 'Queue' object has no attribute 'status'` (five times),
   `E       AttributeError: 'Queue' object has no attribute 'pause'` (four times), two
   `E               AssertionError: timed out waiting` (a lost connection fails the job instead of
-  pausing the queue: the dropped tunnel's test among them), and `11 failed, 14 passed`.
+  pausing the queue: the dropped tunnel's test among them), and `11 failed, 15 passed`. Then
+  `uv run pytest tests/test_web_jobs.py -q`. Expected:
+  `E   AttributeError: 'Queue' object has no attribute 'status'` and `1 failed, 10 passed`.
 - [ ] **Step 3: Write the code.** Replace `src/vid2sub/jobs.py` with:
 
 ```python
@@ -8876,10 +9187,11 @@ finished results are already on disk (Dan, 2026-10-14). One worker runs one job 
 because the Spark's whisper serves one request at a time anyway. Cancel takes a queued job out of
 the queue, or asks the running one to stop at its next check, between chunks or translation
 batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7), and says it is `stopping` until
-then, so every tab can tell. Listeners are called after every change of state, stage or
-progress, and when the queue pauses or resumes, on the thread that made it (the worker, or the
-caller of `submit`, `cancel`, `pause`, `resume` or `close`); one that raises is logged and the
-queue carries on, and one can stop listening (a tab that closed). A job may bring its own runner
+then, so every tab can tell; a job waiting out a refusal or a dropped connection says what it
+waits for (`waiting`). Listeners are called after every change of state, stage or progress,
+and when the queue pauses or resumes, on the thread that made it (the worker, or the caller of
+`submit`, `cancel`, `pause`, `resume` or `close`); one that raises is logged and the queue
+carries on, and one can stop listening (a tab that closed). A job may bring its own runner
 (Add's YouTube link that keeps its video, Review's Start with each file's own options: the Phase
 3 plan, Tasks 2 and 3); others use the queue's.
 
@@ -8926,6 +9238,7 @@ class JobView:
     result: InputResult | None = None
     hint: str | None = None
     stopping: bool = False  # Cancel asked the running job to stop: before its next chunk or batch
+    waiting: str | None = None  # the kind of error it is waiting out ("connection", "refused")
 
 
 @dataclass(frozen=True)
@@ -9088,12 +9401,13 @@ class Queue:
             with self._lock:
                 paused = final.pop("pause", None)
                 if final.pop("again", False) and not self._closed:
-                    self._set(job_id, state="queued", stopping=False)
+                    self._set(job_id, state="queued", stopping=False, waiting=None)
                     self._waiting.appendleft(job_id)
                     if paused is not None:
                         self._status = paused
                 else:
-                    self._set(job_id, stopping=False, **(final or {"state": "cancelled"}))
+                    self._set(job_id, stopping=False, waiting=None,
+                              **(final or {"state": "cancelled"}))
                     self._runners.pop(job_id, None)
                 self._running = None
             self._changed()
@@ -9101,10 +9415,14 @@ class Queue:
     def _run(self, job_id: str, source: str, runner: Runner) -> dict[str, Any]:
         def event(kind: str, fields: dict[str, Any]) -> None:
             if kind == "stage":
-                changes = {"stage": fields.get("stage"), "progress": None}
+                changes = {"stage": fields.get("stage"), "progress": None, "waiting": None}
             elif kind in _IMPLIED_STAGE:
-                changes = {"stage": _IMPLIED_STAGE[kind],
+                changes = {"stage": _IMPLIED_STAGE[kind], "waiting": None,
                            "progress": (fields.get("index"), fields.get("of"))}
+            elif kind == "waiting":  # the stage and progress it had stay
+                changes = {"waiting": fields.get("kind")}
+            elif kind == "resumed":  # the call is tried again (the job runner's sleep ended)
+                changes = {"waiting": None}
             else:
                 return
             with self._lock:
@@ -9140,9 +9458,10 @@ class Queue:
 ```
 
 - [ ] **Step 4: Run the checks; they pass.** `uv run pytest tests/test_jobs.py -q` first
-  (`25 passed`; run it ten times, `for i in 1 2 3 4 5 6 7 8 9 10; do uv run pytest
-  tests/test_jobs.py -q | tail -1; done`, each `25 passed`: these tests use threads), then the
-  guard checks, then `make check`. **Guard checks**, each reverted and restored, each with
+  (`26 passed`; run it ten times, `for i in 1 2 3 4 5 6 7 8 9 10; do uv run pytest
+  tests/test_jobs.py -q | tail -1; done`, each `26 passed`: these tests use threads), then
+  `uv run pytest tests/test_web_jobs.py -q` (`11 passed`), then the guard checks, then
+  `make check`. **Guard checks**, each reverted and restored, each with
   `uv run pytest tests/test_jobs.py -q`: in `_work`, replace `self._waiting.appendleft(job_id)`
   with `self._waiting.append(job_id)` (the paused job goes to the back: `FAILED
   …test_a_dropped_connection_pauses_the_whole_queue_and_its_job_waits_first` and `…pause_stops…`);
@@ -9173,8 +9492,11 @@ of the same model (§17.4). Cancel beats Pause; a job cancelled while it
 lost its connection stays cancelled. Queue.status() returns a frozen
 QueueStatus; the listeners Queue.on_change registers (Phase 2 Task 19,
 each stoppable) hear pause and resume. JobView.stopping stays Cancel's
-alone: Pause never sets it, and a requeued job has it false. Other
-errors fail only their job, with their hint, and the queue runs on.
+alone: Pause never sets it, and a requeued job has it false and its
+waiting (Phase 2 Task 19) cleared. Other errors fail only their job,
+with their hint, and the queue runs on. Phase 2 Task 19 failed a job
+that raised Paused with its reason and fix; tests/test_web_jobs.py's
+test of it now asserts the pause, with the same reason and fix.
 
 Review Focus 3: a whisper.cpp fake on a real socket drops the connection
 with chunk 0 in flight (no answer at all, as a tunnel that dies or a
@@ -9205,7 +9527,8 @@ Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-3.md Task 5
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/jobs.py tests/test_jobs.py tests/fakes.py`, `git commit -F
+  `git add src/vid2sub/jobs.py tests/test_jobs.py tests/fakes.py tests/test_web_jobs.py`,
+  `git commit -F
   .git/COMMIT_MSG`, then
   `git log -1 --format='%(trailers)'` shows `Plan:`.
 
@@ -9371,10 +9694,11 @@ finished results are already on disk (Dan, 2026-10-14). One worker runs one job 
 because the Spark's whisper serves one request at a time anyway. Cancel takes a queued job out of
 the queue, or asks the running one to stop at its next check, between chunks or translation
 batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7), and says it is `stopping` until
-then, so every tab can tell. Listeners are called after every change of state, stage or
-progress, and when the queue pauses or resumes, on the thread that made it (the worker, or the
-caller of `submit`, `cancel`, `pause`, `resume` or `close`); one that raises is logged and the
-queue carries on, and one can stop listening (a tab that closed). A job may bring its own runner
+then, so every tab can tell; a job waiting out a refusal or a dropped connection says what it
+waits for (`waiting`). Listeners are called after every change of state, stage or progress,
+and when the queue pauses or resumes, on the thread that made it (the worker, or the caller of
+`submit`, `cancel`, `pause`, `resume` or `close`); one that raises is logged and the queue
+carries on, and one can stop listening (a tab that closed). A job may bring its own runner
 (Add's YouTube link that keeps its video, Review's Start with each file's own options: the Phase
 3 plan, Tasks 2 and 3); others use the queue's.
 
@@ -9426,6 +9750,7 @@ class JobView:
     result: InputResult | None = None
     hint: str | None = None
     stopping: bool = False  # Cancel asked the running job to stop: before its next chunk or batch
+    waiting: str | None = None  # the kind of error it is waiting out ("connection", "refused")
 
 
 @dataclass(frozen=True)
@@ -9621,12 +9946,13 @@ class Queue:
                 with self._lock:
                     paused = final.pop("pause", None)
                     if final.pop("again", False) and not self._closed:
-                        self._set(job_id, state="queued", stopping=False)
+                        self._set(job_id, state="queued", stopping=False, waiting=None)
                         self._waiting.appendleft(job_id)
                         if paused is not None:
                             self._status = paused
                     else:
-                        self._set(job_id, stopping=False, **(final or {"state": "cancelled"}))
+                        self._set(job_id, stopping=False, waiting=None,
+                                  **(final or {"state": "cancelled"}))
                         self._runners.pop(job_id, None)
                     self._running = None
                 self._changed()
@@ -9636,10 +9962,14 @@ class Queue:
     def _run(self, job_id: str, source: str, runner: Runner) -> dict[str, Any]:
         def event(kind: str, fields: dict[str, Any]) -> None:
             if kind == "stage":
-                changes = {"stage": fields.get("stage"), "progress": None}
+                changes = {"stage": fields.get("stage"), "progress": None, "waiting": None}
             elif kind in _IMPLIED_STAGE:
-                changes = {"stage": _IMPLIED_STAGE[kind],
+                changes = {"stage": _IMPLIED_STAGE[kind], "waiting": None,
                            "progress": (fields.get("index"), fields.get("of"))}
+            elif kind == "waiting":  # the stage and progress it had stay
+                changes = {"waiting": fields.get("kind")}
+            elif kind == "resumed":  # the call is tried again (the job runner's sleep ended)
+                changes = {"waiting": None}
             else:
                 return
             with self._lock:
@@ -9675,7 +10005,7 @@ class Queue:
 ```
 
 - [ ] **Step 9: Run the checks; they pass.** `uv run pytest tests/test_awake.py
-  tests/test_jobs.py -q` first (`31 passed`; ten runs, each `31 passed`), then the guard
+  tests/test_jobs.py -q` first (`32 passed`; ten runs, each `32 passed`), then the guard
   checks, then `make check`. **Guard checks**, each reverted and restored, each with
   `uv run pytest tests/test_awake.py -q`: in `_work`, replace `self._let_sleep()  # outside the
   lock` with `pass  # outside the lock` (the machine is never let sleep while idle: `3 failed`);
@@ -9900,7 +10230,7 @@ def test_a_dropped_connections_pause_brings_a_look_at_its_servers_model_list(tmp
 - [ ] **Step 12: Run them; watch them fail.** `uv run pytest tests/test_jobs.py -q`. Expected:
   `E       TypeError: Queue.__init__() got an unexpected keyword argument 'clock'` (five times),
   `E               AttributeError: 'Paused' object has no attribute 'check'`, and
-  `6 failed, 25 passed`.
+  `6 failed, 26 passed`.
 - [ ] **Step 13: Write the code.**
 
   In `src/vid2sub/jobs.py`, replace
@@ -10079,7 +10409,7 @@ class Queue:
 ```python
                     paused = final.pop("pause", None)
                     if final.pop("again", False) and not self._closed:
-                        self._set(job_id, state="queued", stopping=False)
+                        self._set(job_id, state="queued", stopping=False, waiting=None)
                         self._waiting.appendleft(job_id)
                         if paused is not None:
                             self._status = paused
@@ -10090,7 +10420,7 @@ class Queue:
 ```python
                     paused, check = final.pop("pause", None), final.pop("check", None)
                     if final.pop("again", False) and not self._closed:
-                        self._set(job_id, state="queued", stopping=False)
+                        self._set(job_id, state="queued", stopping=False, waiting=None)
                         self._waiting.appendleft(job_id)
                         if paused is not None and self._status.kind != "paused":
                             self._status = paused  # the person's own Pause, if pressed, stands
@@ -10398,7 +10728,7 @@ def _retrying(fn: Callable[[], Any], ctx: RunContext,
 ```
 
 - [ ] **Step 14: Run the checks; they pass.** `uv run pytest tests/test_jobs.py
-  tests/test_awake.py -q` first (`37 passed`; five runs, each `37 passed`), then the guard
+  tests/test_awake.py -q` first (`38 passed`; five runs, each `38 passed`), then the guard
   checks, then `make check`. **Guard checks**, each reverted and restored: in `_work`, replace
   `if check is not None:` with `if False:` (`uv run pytest tests/test_jobs.py -q -k "backoff or
   two_hours"`: both fail, the queue never looking again); in `_work`'s retry branch, call
@@ -10531,7 +10861,7 @@ def test_a_bad_file_in_a_folder_that_answers_fails_only_its_job_and_the_cli_neve
 
 - [ ] **Step 17: Run them; watch them fail.** `uv run pytest tests/test_jobs.py -q`. Expected:
   `E       TypeError: RunOptions.__init__() got an unexpected keyword argument
-  'pause_on_unreachable'` (twice) and `2 failed, 31 passed`.
+  'pause_on_unreachable'` (twice) and `2 failed, 32 passed`.
 - [ ] **Step 18: Write the code.**
 
   In `src/vid2sub/engines/base.py`, replace
@@ -10709,7 +11039,7 @@ def _youtube_dir(ctx: RunContext) -> Path:
 ```
 
 - [ ] **Step 19: Run the checks; they pass.** `uv run pytest tests/test_jobs.py
-  tests/test_awake.py -q` first (`39 passed`; three runs), then the guard checks, then
+  tests/test_awake.py -q` first (`40 passed`; three runs), then the guard checks, then
   `make check`. **Guard checks**, each reverted and restored: in `_guarded`, replace
   `if folder is not None and _unreachable(folder):` with `if False:` (`uv run pytest
   tests/test_jobs.py -q -k folder`: `E       AssertionError: assert ['failed', 'failed'] ==
@@ -10833,7 +11163,7 @@ def test_the_cli_and_a_job_that_detected_its_own_language_ask_nothing_more(tmp_p
   `E       TypeError: RunOptions.__init__() got an unexpected keyword argument
   'check_first_chunk'` (three times),
   `E       AttributeError: 'InputResult' object has no attribute 'heard'`, and
-  `4 failed, 33 passed`.
+  `4 failed, 34 passed`.
 - [ ] **Step 23: Write the code.**
 
   In `src/vid2sub/pipeline.py`, replace
@@ -10994,7 +11324,7 @@ def _heard_first(res: ChunkResult, transcriber: Engine, plan, samples, speech, e
 ```
 
 - [ ] **Step 24: Run the checks; they pass.** `uv run pytest tests/test_jobs.py
-  tests/test_awake.py -q` first (`43 passed`), then the guard checks, then `make check`.
+  tests/test_awake.py -q` first (`44 passed`), then the guard checks, then `make check`.
   **Guard checks**, each reverted and restored, each with `uv run pytest tests/test_jobs.py -q
   -k "first_chunk or detected_its_own"`: in `_transcribe`, replace
   `if first is not None and opts.check_first_chunk and "votes" not in detection:` with
@@ -11109,7 +11439,10 @@ Co-Authored-By: <the model's own line>
   (`state`, `reason`, `hint`, `kind`, `retry_at`, `gave_up`), `RunOptions.pause_on_unreachable`
   and `check_first_chunk`, `InputResult.heard` and the transcript's `meta["heard"]`; its listeners
   (Phase 2 Task 19's `on_change`, which already refresh every tab's `jobs` output), and a requeued
-  job's kept stage and progress. `JobView` ignores `waiting` events, as before.
+  job's kept stage and progress. Phase 2 Task 19's `JobView.waiting` and `jobLine` already show a
+  running job waiting out a dropped connection or a refusal ("waiting for the server
+  (connection), 3/9") until the call is tried again; its `announcement(jobs, before)` and
+  `spoken(jobs)` drive the one polite live region, which lives in `App`, outside the screens.
 - Produces:
   - `web.runtime.APP_WAIT_S = 30.0`: the job context `runtime.build` makes has
     `RunOptions(wait_on_connection_s=APP_WAIT_S, pause_on_unreachable=True,
@@ -11130,7 +11463,9 @@ Co-Authored-By: <the model's own line>
     `lib/jobs.ts`: `jobLine` says a requeued job is `waiting: stopped at <stage> <i>/<n>`,
     `pausedLine(queue)`, `retryLine(queue, time?)` ("Checking again by itself at <time>", or
     "Checked for 2 hours: press Resume once it answers"; `typedPaths` stays, for Add), and
-    `announcement(jobs, queue?)` announces the pause first. Test ids: `queue-pause` (while jobs
+    `announcement(jobs, before?, queue?)` announces the pause first, and `spoken(jobs, queue?)`
+    changes when the queue pauses or resumes (never when only `retry_at` moves), so `App`'s live
+    region says it. Test ids: `queue-pause` (while jobs
     wait or run), `queue-paused` (the banner, `data-kind`), `queue-reason`, `queue-hint` (only
     when `kind != "paused"`), `queue-retry`, `queue-resume`; `jobs-paths` and `jobs-start` are
     gone.
@@ -11145,21 +11480,21 @@ Co-Authored-By: <the model's own line>
   - Decision 23, as Dan's answer to Q&A item 20 has it: **the app's jobs retry a dropped
     connection for 30 seconds, then pause the queue** with its reason, fix and Resume, where the
     CLI keeps M1's ten minutes, **and the paused queue checks by itself** (Task 5 round 5c),
-    which the banner says, with the time of the next check. The `waiting` events stay unshown:
-    half a minute needs no countdown.
+    which the banner says, with the time of the next check. A running job's wait stays shown as
+    Phase 2 Task 19 built it ("waiting for the server"), with no countdown: a refusal can ask
+    for longer than half a minute.
 
 - [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1: Write the failing tests.** In `tests/test_web_jobs.py`, below
-  `from vid2sub.config import Config`, add `from vid2sub.engines.base import EngineError`;
-  replace `from vid2sub.jobs import JobView` with `from vid2sub.jobs import JobView, QueueStatus`,
-  and `from vid2sub.pipeline import Cancelled, InputResult` with
-  `from vid2sub.pipeline import Cancelled, InputResult, Paused`; in
+- [ ] **Step 1: Write the failing tests.** In `tests/test_web_jobs.py` (which imports
+  `EngineError` already, since Phase 2 Task 19), replace `from vid2sub.jobs import JobView` with
+  `from vid2sub.jobs import JobView, QueueStatus`, and
+  `from vid2sub.pipeline import Cancelled, InputResult, RunContext, RunOptions` with
+  `from vid2sub.pipeline import Cancelled, InputResult, Paused, RunContext, RunOptions`; in
   `test_the_jobs_view_names_each_job_by_its_file_with_its_stage_and_progress`, replace the
-  expected view's last line,
-  `         "written": [], "notes": [], "stopping": False, "can_open": False}]}`, with:
+  expected view's last line, `         "can_open": False}]}`, with:
 
 ```python
-         "written": [], "notes": [], "stopping": False, "can_open": False}],
+         "can_open": False}],
         "queue": {"state": "running", "reason": None, "hint": None, "kind": None,
                   "retry_at": None, "gave_up": False}}
 ```
@@ -11269,7 +11604,7 @@ def test_the_apps_jobs_retry_a_dropped_connection_for_half_a_minute_then_pause(t
   `E       KeyError: 'queue'` (twice), the view without its queue (`Right contains 1 more
   item:` `{'queue': {'hint': None, 'kind': None, 'reason': None, 'state': 'running'}}`),
   `E           AttributeError: module 'vid2sub.web.runtime' has no attribute 'APP_WAIT_S'`
-  (the half-minute wait isn't there yet), and `5 failed, 8 passed`.
+  (the half-minute wait isn't there yet), and `5 failed, 10 passed`.
 - [ ] **Step 3: Write the code.** In `src/vid2sub/web/runtime.py`, in the module docstring,
   below `` (§8.9). Nothing here presets `allow_cloud` (§7.2): a job never uses a cloud model in Phase 2. ``,
   add:
@@ -11377,7 +11712,7 @@ the worker thread, so each tab's hands the change to its own loop.
 ```
 
 - [ ] **Step 4: Run the checks; they pass.** `uv run pytest tests/test_web_jobs.py -q` first
-  (`13 passed`; three times: the queue runs on a thread), then the guard checks, then
+  (`15 passed`; three times: the queue runs on a thread), then the guard checks, then
   `make check`. **Guard checks**, each reverted and restored, each with
   `uv run pytest tests/test_web_jobs.py -q`: in `build`, make the job context with
   `options=RunOptions()` (`FAILED
@@ -11440,9 +11775,9 @@ import { describe, expect, it } from "vitest";
 
 import type { JobItem } from "@/types";
 
-import { announcement, jobLine, pausedLine, retryLine, typedPaths } from "./jobs";
+import { announcement, jobLine, pausedLine, retryLine, spoken, typedPaths } from "./jobs";
 
-const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 
 describe("a job in words (spec §19.2: \"transcribing 7/11\")", () => {
   it("names the stage and the chunk or batch it is on", () => {
@@ -11455,9 +11790,15 @@ describe("a job in words (spec §19.2: \"transcribing 7/11\")", () => {
     expect(jobLine({ ...JOB, stage: "transcribe", progress: [7, 11] })).toBe("waiting: stopped at transcribing 7/11");
   });
 
+  it("says a job is waiting for the server, with the kind of wait and where it was", () => {
+    expect(jobLine({ ...JOB, state: "running", stage: "transcribe", progress: [1, 3], waiting: "connection" })).toBe("waiting for the server (connection), 1/3");
+    expect(jobLine({ ...JOB, state: "running", stage: "detect", waiting: "refused" })).toBe("waiting for the server (refused)");
+  });
+
   it("says what a finished job did, why one failed, and that one was cancelled", () => {
     expect(jobLine({ ...JOB, state: "done", status: "done", written: ["a.en.srt", "a.ja.srt"] })).toBe("done: wrote a.en.srt, a.ja.srt");
     expect(jobLine({ ...JOB, state: "done", status: "done" })).toBe("done: the subtitles were up to date");
+    expect(jobLine({ ...JOB, state: "done", status: "skipped" })).toBe("skipped: its subtitles are already there");
     expect(jobLine({ ...JOB, state: "done", status: "uncertain", reason: "ja or zh?" })).toBe("the language is unclear: ja or zh?");
     expect(jobLine({ ...JOB, state: "failed", status: "failed", reason: "couldn't reach the server" })).toBe("failed: couldn't reach the server");
     expect(jobLine({ ...JOB, state: "failed" })).toBe("failed: see the log");
@@ -11474,12 +11815,30 @@ describe("what the polite live region says (spec §19.3, S37)", () => {
     expect(announcement([JOB])).toBe("");
   });
 
+  it("names the job that ended before the one that started in the same change, so a failure is heard", () => {
+    const before = [{ ...JOB, state: "running" as const, stage: "transcribe", progress: [3, 3] as [number, number] }, { ...JOB, id: "j2", name: "b.mkv" }];
+    const failed = { ...before[0], state: "failed" as const, status: "failed", reason: "couldn't reach the server" };
+    const started = { ...before[1], state: "running" as const };
+    expect(announcement([failed, started], before)).toBe("a.mkv: failed: couldn't reach the server; b.mkv: starting");
+    expect(announcement([{ ...failed, state: "done" as const, status: "done", written: ["a.en.srt"] }, { ...started, state: "queued" as const }], before)).toBe("a.mkv: done: wrote a.en.srt");
+    // nothing ended in this change: only the running job
+    expect(announcement([failed, started], [failed, started])).toBe("b.mkv: starting");
+  });
+
   it("is the pause, when the queue is paused (S41)", () => {
     const running = { ...JOB, state: "running" as const, stage: "transcribe", progress: [2, 3] as [number, number] };
     const down = { state: "paused" as const, reason: "couldn't reach the server", hint: "is `make tunnel` running?", kind: "connection", retry_at: null, gave_up: false };
-    expect(announcement([running], down)).toBe("The queue is paused. couldn't reach the server");
-    expect(announcement([running], { state: "paused", reason: null, hint: null, kind: "paused", retry_at: null, gave_up: false })).toBe("The queue is paused. nothing starts until you resume");
-    expect(announcement([running], { state: "running", reason: null, hint: null, kind: null, retry_at: null, gave_up: false })).toBe("a.mkv: transcribing 2/3");
+    expect(announcement([running], null, down)).toBe("The queue is paused. couldn't reach the server");
+    expect(announcement([running], null, { state: "paused", reason: null, hint: null, kind: "paused", retry_at: null, gave_up: false })).toBe("The queue is paused. nothing starts until you resume");
+    expect(announcement([running], null, { state: "running", reason: null, hint: null, kind: null, retry_at: null, gave_up: false })).toBe("a.mkv: transcribing 2/3");
+  });
+
+  it("speaks again when the queue pauses or resumes, never when only its next check moves", () => {
+    const running = { state: "running" as const, reason: null, hint: null, kind: null, retry_at: null, gave_up: false };
+    const down = { state: "paused" as const, reason: "couldn't reach the server", hint: null, kind: "connection", retry_at: 1000030, gave_up: false };
+    expect(spoken([JOB], down)).not.toBe(spoken([JOB], running));
+    expect(spoken([JOB], { ...down, retry_at: 1000090 })).toBe(spoken([JOB], down));
+    expect(spoken([JOB], { ...down, kind: "paused", reason: null })).not.toBe(spoken([JOB], down));
   });
 });
 
@@ -11520,7 +11879,7 @@ import type { JobItem, QueueState } from "@/types";
 
 import { JobsPage } from "./JobsPage";
 
-const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 
 const RUNNING: QueueState = { state: "running", reason: null, hint: null, kind: null, retry_at: null, gave_up: false };
 
@@ -11530,12 +11889,12 @@ function render(jobs: JobItem[], queue: QueueState = RUNNING): string {
 }
 
 describe("the Jobs page (spec §19.2, §19.3; S36)", () => {
-  it("shows a running job's stage and chunk, with a bar and Cancel, and announces it politely", () => {
+  it("shows a running job's stage and chunk, with a bar and Cancel, and leaves the live region to App", () => {
     const html = render([JOB]);
     expect(html).toContain("transcribing 7/11");
     expect(html).toMatch(/<progress[^>]*value="7"[^>]*max="11"/);
     expect(html).toContain('data-testid="job-cancel"');
-    expect(html).toMatch(/role="status" aria-live="polite"[^>]*data-testid="jobs-announce">&lt;img src=x&gt;\.mkv: transcribing 7\/11</);
+    expect(html).not.toContain("jobs-announce"); // the one region is App's, so it speaks in the editor too
   });
 
   it("shows names, reasons and hints as text, never markup", () => {
@@ -11574,7 +11933,6 @@ describe("the Jobs page (spec §19.2, §19.3; S36)", () => {
     expect(mine).not.toContain('data-testid="queue-retry"');
     expect(mine).toContain("Paused: nothing starts until you resume");
     expect(mine).not.toContain('data-testid="queue-hint"');
-    expect(mine).toMatch(/data-testid="jobs-announce">The queue is paused\. nothing starts until you resume</);
   });
 
   it("says there are no jobs yet", () => {
@@ -11671,10 +12029,11 @@ export type JobsView = { jobs: JobItem[]; queue: QueueState };
 
 ```ts
 // The Jobs page's words (spec §17.2, §19.2, §19.3; S36, S41): each job's stage, with the chunk or
-// translation batch it is on ("transcribing 7/11"), where a job a pause sent back stopped, what a
-// finished one did, why one failed (its hint is shown beside it), the paused banner, when a paused
-// queue checks again by itself (Decision 23), and the one line the polite live region announces:
-// the pause, else the running job, else the one that finished last. Paths are typed one a line.
+// translation batch it is on ("transcribing 7/11") or the server it is waiting for, where a job a
+// pause sent back stopped, what a finished one did, why one failed (its hint is shown beside it),
+// the paused banner, when a paused queue checks again by itself (Decision 23), and the one line
+// the polite live region announces: the pause, else the running job, else the one that finished
+// last. Paths are typed one a line.
 
 import type { JobItem, QueueState } from "@/types";
 
@@ -11697,7 +12056,11 @@ function stageLine(j: JobItem): string {
 export function jobLine(j: JobItem): string {
   switch (j.state) {
     case "queued": return j.stage ? `waiting: stopped at ${stageLine(j)}` : "waiting";
-    case "running": return j.stage ? stageLine(j) : "starting";
+    case "running": {
+      if (!j.stage) return "starting";
+      if (j.waiting) return `waiting for the server (${j.waiting})${j.progress ? `, ${j.progress[0]}/${j.progress[1]}` : ""}`;
+      return stageLine(j);
+    }
     case "done":
       if (j.status === "uncertain") return `the language is unclear: ${j.reason ?? ""}`.trim();
       if (j.status === "skipped") return "skipped: its subtitles are already there";
@@ -11726,11 +12089,33 @@ function clockTime(seconds: number): string {
   return new Date(seconds * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
-export function announcement(jobs: readonly JobItem[], queue?: QueueState): string {
+/** The one line the polite live region says: the pause (S41), else the running job, else the one
+ * that finished last. Given the jobs as they were before this change, a job that ended in it comes
+ * first, so when one ends and the next starts in the same change a failure in the middle of a batch
+ * is still heard ("a.mkv: failed: couldn't reach the server; b.mkv: starting"). */
+export function announcement(jobs: readonly JobItem[], before: readonly JobItem[] | null = null, queue?: QueueState): string {
   if (queue?.state === "paused") return `The queue is paused. ${pausedLine(queue).replace(/^Paused: /, "")}`.trim();
+  const live = (state: string) => state === "queued" || state === "running";
+  const wasLive = (id: string) => {
+    const was = before?.find((b) => b.id === id);
+    return was === undefined || live(was.state); // a job unseen before ended within this change
+  };
+  const ended = before === null ? [] : jobs.filter((j) => !live(j.state) && wasLive(j.id));
   const running = jobs.find((j) => j.state === "running");
-  const shown = running ?? [...jobs].reverse().find((j) => j.state !== "queued");
-  return shown ? `${shown.name}: ${jobLine(shown)}` : "";
+  const shown = [...ended, ...(running ? [running] : [])];
+  if (shown.length === 0) {
+    const last = [...jobs].reverse().find((j) => j.state !== "queued");
+    if (last) shown.push(last);
+  }
+  return shown.map((j) => `${j.name}: ${jobLine(j)}`).join("; ");
+}
+
+/** What the live region speaks of: whether the queue is paused and why (never when it checks
+ * again, which would only say the pause again), and each job's state, stage, chunk or batch, and
+ * any wait. */
+export function spoken(jobs: readonly JobItem[], queue?: QueueState): string {
+  const paused = queue?.state === "paused" ? `paused|${queue.kind}|${queue.reason}` : "running";
+  return [paused, ...jobs.map((j) => `${j.id}|${j.state}|${j.stage}|${j.progress}|${j.waiting}`)].join(",");
 }
 
 export function typedPaths(text: string): string[] {
@@ -11743,7 +12128,7 @@ export function typedPaths(text: string): string[] {
 ```tsx
 import { type FormEvent, useState } from "react";
 
-import { announcement, jobLine, pausedLine, retryLine, typedPaths } from "@/lib/jobs";
+import { jobLine, pausedLine, retryLine, typedPaths } from "@/lib/jobs";
 import type { JobItem, QueueState } from "@/types";
 
 const button = "rounded-md border border-input bg-background px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50";
@@ -11751,15 +12136,16 @@ const button = "rounded-md border border-input bg-background px-2 py-1 text-sm f
 /** The minimal Jobs page (spec §19.2, S36): full paths typed into a box, one a line, become jobs
  * on the engine's queue, which runs one at a time (§17.1). Each job shows its stage and the chunk
  * or translation batch it is on ("transcribing 7/11"), with a bar for the chunks; the running job,
- * else the last to finish, is announced in a polite live region (§19.3, S37). Cancel takes a
- * queued job out, or stops the running one before its next chunk or batch (Decision 7), so it
- * says "Stopping…" until then, in every tab (the engine's `stopping`). A failed job shows its reason and the fix (§17.3); a finished one
- * opens in the editor. The jobs are the engine's, so every tab shows them and closing a tab
- * cancels nothing. Every name and reason is plain text (§6.3). Pause stops the running job at its
- * next chunk and starts nothing until Resume; a connection that stays down pauses the queue too,
- * and the banner says why and how to fix it, with Resume (§17.3, S41), and when the queue checks
- * again by itself, or that it stopped after two hours (Decision 23); a job a pause sent back
- * waits, saying where it stopped. The live region announces the pause. */
+ * else the last to finish, is announced in App's polite live region (§19.3, S37), which speaks
+ * in the editor too. Cancel takes a queued job out, or stops the running one before its next
+ * chunk or batch (Decision 7), so it says "Stopping…" until then, in every tab (the engine's
+ * `stopping`). A failed job shows its reason and the fix (§17.3); a finished one opens in the
+ * editor. The jobs are the engine's, so every tab shows them and closing a tab cancels nothing.
+ * Every name and reason is plain text (§6.3). Pause stops the running job at its next chunk and
+ * starts nothing until Resume; a connection that stays down pauses the queue too, and the banner
+ * says why and how to fix it, with Resume (§17.3, S41), and when the queue checks again by
+ * itself, or that it stopped after two hours (Decision 23); a job a pause sent back waits, saying
+ * where it stopped. App's live region announces the pause. */
 export function JobsPage({ jobs, queue, onSubmit, onCancel, onOpen, onPause, onResume }: {
   jobs: readonly JobItem[];
   queue: QueueState;
@@ -11806,7 +12192,6 @@ export function JobsPage({ jobs, queue, onSubmit, onCancel, onOpen, onPause, onR
           </div>
         )
       )}
-      <p role="status" aria-live="polite" className="sr-only" data-testid="jobs-announce">{announcement(jobs, queue)}</p>
       {jobs.length === 0 ? (
         <p className="text-muted-foreground">No jobs yet.</p>
       ) : (
@@ -11846,6 +12231,44 @@ export function JobsPage({ jobs, queue, onSubmit, onCancel, onOpen, onPause, onR
   `QueueState, ` before `ReviewOutput`; below
   `type Screen = keyof typeof SCREENS;`, add
   `const RUNNING: QueueState = { state: "running", reason: null, hint: null, kind: null, retry_at: null, gave_up: false };`;
+  replace
+
+```tsx
+  // The one polite live region for job progress (spec §19.3, S37), here and not in JobsPage so it
+  // speaks while the editor shows. It changes only when a job's state, stage, chunk, batch or
+  // wait does, and names a job that ended in the same change as the next one's start.
+  const [announced, setAnnounced] = useState("");
+  const heardJobs = useRef<{ key: string; list: readonly JobItem[] | null }>({ key: "", list: null });
+  const jobList = jobs?.jobs ?? null;
+  useEffect(() => {
+    if (!jobList) return;
+    const key = spoken(jobList);
+    if (key === heardJobs.current.key) return;
+    setAnnounced(announcement(jobList, heardJobs.current.list));
+    heardJobs.current = { key, list: jobList };
+  }, [jobList]);
+```
+
+  with (App's one live region, Phase 2 Task 19's, says the pause too)
+
+```tsx
+  // The one polite live region for job progress (spec §19.3, S37), here and not in JobsPage so it
+  // speaks while the editor shows. It changes only when a job's state, stage, chunk, batch or
+  // wait does, or the queue pauses or resumes, which it says first (S41), and names a job that
+  // ended in the same change as the next one's start.
+  const [announced, setAnnounced] = useState("");
+  const heardJobs = useRef<{ key: string; list: readonly JobItem[] | null }>({ key: "", list: null });
+  const jobList = jobs?.jobs ?? null;
+  const jobQueue = jobs?.queue ?? RUNNING;
+  useEffect(() => {
+    if (!jobList) return;
+    const key = spoken(jobList, jobQueue);
+    if (key === heardJobs.current.key) return;
+    setAnnounced(announcement(jobList, heardJobs.current.list, jobQueue));
+    heardJobs.current = { key, list: jobList };
+  }, [jobList, jobQueue]);
+```
+
   below the `setJobCancel` line, add:
 
 ```tsx
@@ -11883,8 +12306,10 @@ nothing starts until you resume" for the person's Pause, else the
 reason the queue paused itself ("Paused: couldn't reach the server")
 with its fix ("→ is `make tunnel` running?"), and Resume. A job a pause
 sent back says where it carries on from ("waiting: stopped at
-transcribing 2/2"). The polite live region announces the pause ("The
-queue is paused. …") ahead of any job (§19.3, S37). Names, reasons and
+transcribing 2/2"). App's polite live region (Phase 2 Task 19's, which
+speaks in the editor too) announces the pause ("The queue is paused.
+…") ahead of any job (§19.3, S37), and announcement keeps Task 19's
+before, so a job that ended as the next started is still named. Names, reasons and
 hints are plain text; Pause and Resume are buttons, so the keyboard
 reaches them. A queue paused by a dropped connection or folder also says
 when it checks again by itself ("Checking again by itself at 2:14 AM",
@@ -12170,8 +12595,17 @@ def test_a_demo_job_runs_to_done_and_opens_in_the_editor_and_another_video_is_re
         page, server, tmp_path):
     copy = next(server.tmp.glob("vid2sub-demo-*/demo"))
     open_jobs(page)
+    expect(page.get_by_test_id("main")).to_be_hidden()  # the editor stays mounted, out of sight
     expect(page.get_by_text("No jobs yet.")).to_be_visible()
     start(page, copy / "jfk.mp4", tmp_path / "mine.mkv")
+    # The polite live region speaks in the editor too (S37), and names how the batch ended
+    page.get_by_test_id("nav-editor").click()
+    expect(page.get_by_test_id("jobs-page")).to_have_count(0)
+    expect(page.get_by_test_id("main")).to_be_visible()
+    expect(page.get_by_test_id("jobs-announce")).to_have_text(
+        "jfk.mp4: done: the subtitles were up to date; "
+        "mine.mkv: failed: the demo runs only its own clip", timeout=30_000)
+    open_jobs(page)
     jobs = page.get_by_test_id("job")
     expect(jobs).to_have_count(2)
     expect(jobs.first).to_have_attribute("data-state", "done", timeout=30_000)
@@ -12203,6 +12637,7 @@ def test_a_demo_job_runs_to_done_and_opens_in_the_editor_and_another_video_never
         page, server, tmp_path):
     copy = next(server.tmp.glob("vid2sub-demo-*/demo"))
     open_jobs(page)
+    expect(page.get_by_test_id("main")).to_be_hidden()  # the editor stays mounted, out of sight
     expect(page.get_by_text("No jobs yet: add videos and folders on the Add screen.")
            ).to_be_visible()
     expect(page.get_by_test_id("jobs-paths")).to_have_count(0)  # Add takes paths (Decision 28)
@@ -12212,6 +12647,13 @@ def test_a_demo_job_runs_to_done_and_opens_in_the_editor_and_another_video_never
     expect(page.get_by_test_id("add-error")).to_have_text(
         "vid2sub browses your home folder, your drives and network shares only")
     start(page, copy / "jfk.mp4")
+    # The polite live region speaks in the editor too (S37)
+    page.get_by_test_id("nav-editor").click()
+    expect(page.get_by_test_id("jobs-page")).to_have_count(0)
+    expect(page.get_by_test_id("main")).to_be_visible()
+    expect(page.get_by_test_id("jobs-announce")).to_have_text(
+        "jfk.mp4: done: the subtitles were up to date", timeout=30_000)
+    open_jobs(page)
     jobs = page.get_by_test_id("job")
     expect(jobs).to_have_count(1)
     expect(jobs.first).to_have_attribute("data-state", "done", timeout=30_000)
@@ -12256,8 +12698,8 @@ def test_a_demo_job_runs_to_done_and_opens_in_the_editor_and_another_video_never
 ```
 
 - [ ] **Step 12: Run them; watch them fail.** `uv run pytest tests/test_web_jobs.py -q`.
-  Expected: the box still queueing (`E       AssertionError: assert ([JobView(id='...opping=False)]
-  == []`) and `1 failed, 12 passed`. `make test-js`. Expected: its typecheck stops at
+  Expected: the box still queueing (`E       AssertionError: assert ([JobView(id='...waiting=None)]
+  == []`) and `1 failed, 14 passed`. `make test-js`. Expected: its typecheck stops at
   `src/components/JobsPage.test.ts(15,55): error TS2769: No overload matches this call.` (the page
   still needs `onSubmit`). Then `make build` and `uv run pytest -m e2e tests/e2e/test_jobs.py -q`.
   Expected: `E       AssertionError: Locator expected to be visible`, `waiting for get_by_text("No
@@ -12373,14 +12815,15 @@ NO_SUBTITLES = "no subtitles yet: make them with vid2sub run or Add first"
   In `frontend/src/lib/jobs.ts`, replace
 
 ```ts
-// the pause, else the running job, else the one that finished last. Paths are typed one a line.
+// the polite live region announces: the pause, else the running job, else the one that finished
+// last. Paths are typed one a line.
 ```
 
   with
 
 ```ts
-// the pause, else the running job, else the one that finished last. Add's typed paths are one a
-// line (`typedPaths`, which `lib/browse` takes).
+// the polite live region announces: the pause, else the running job, else the one that finished
+// last. Add's typed paths are one a line (`typedPaths`, which `lib/browse` takes).
 ```
 
   In `frontend/src/components/JobsPage.tsx`, replace
@@ -12388,7 +12831,7 @@ NO_SUBTITLES = "no subtitles yet: make them with vid2sub run or Add first"
 ```tsx
 import { type FormEvent, useState } from "react";
 
-import { announcement, jobLine, pausedLine, retryLine, typedPaths } from "@/lib/jobs";
+import { jobLine, pausedLine, retryLine, typedPaths } from "@/lib/jobs";
 ```
 
   with
@@ -12396,7 +12839,7 @@ import { announcement, jobLine, pausedLine, retryLine, typedPaths } from "@/lib/
 ```tsx
 import { useState } from "react";
 
-import { announcement, jobLine, pausedLine, retryLine } from "@/lib/jobs";
+import { jobLine, pausedLine, retryLine } from "@/lib/jobs";
 ```
 
   Replace
@@ -12542,7 +12985,7 @@ at a time; it has no box for typing paths, which Add takes. Each job shows its s
   `  server -->|"job_cancel"| runtime` (the input is gone; Task 11 draws Phase 3's others).
 
 - [ ] **Step 14: Run the checks; they pass.** `uv run pytest tests/test_web_jobs.py
-  tests/test_backend_open.py -q` first (`39 passed`), `make test-js` (`Test Files  21 passed
+  tests/test_backend_open.py -q` first (`44 passed`), `make test-js` (`Test Files  21 passed
   (21)`, `Tests  101 passed (101)`), then `make check` and `make e2e`. Expected: `make check`:
   `1214 passed, 8 skipped, 41 deselected` twice, `Test Files  21 passed (21)` and
   `Tests  101 passed (101)`, `All checks passed!` and `no leaks found`; `make e2e`:
@@ -12628,13 +13071,16 @@ describe("the first chunk's language badge (spec §10 step 6; Decision 30)", () 
         {"id": "j00000002", "name": "b.mkv", "path": "/films/b.mkv", "state": "failed",
          "stage": "transcribe", "progress": [1, 3], "status": "failed",
          "reason": "couldn't reach the server", "hint": "is `make tunnel` running?",
-         "written": [], "notes": [], "stopping": False, "can_open": False},
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False},
         {"id": "j00000003", "name": "c.mkv", "path": "/films/c.mkv", "state": "running",
          "stage": "transcribe", "progress": [7, 11], "status": None, "reason": None,
-         "hint": None, "written": [], "notes": [], "stopping": False, "can_open": False},
+         "hint": None, "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False},
         {"id": "j00000004", "name": "d.mkv", "path": "/films/d.mkv", "state": "queued",
          "stage": None, "progress": None, "status": None, "reason": None, "hint": None,
-         "written": [], "notes": [], "stopping": False, "can_open": False}],
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False}],
 ```
 
   with
@@ -12644,16 +13090,16 @@ describe("the first chunk's language badge (spec §10 step 6; Decision 30)", () 
         {"id": "j00000002", "name": "b.mkv", "path": "/films/b.mkv", "state": "failed",
          "stage": "transcribe", "progress": [1, 3], "status": "failed",
          "reason": "couldn't reach the server", "hint": "is `make tunnel` running?",
-         "written": [], "notes": [], "stopping": False, "can_open": False,
-         "heard": None},
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False, "heard": None},
         {"id": "j00000003", "name": "c.mkv", "path": "/films/c.mkv", "state": "running",
          "stage": "transcribe", "progress": [7, 11], "status": None, "reason": None,
-         "hint": None, "written": [], "notes": [], "stopping": False, "can_open": False,
-         "heard": None},
+         "hint": None, "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False, "heard": None},
         {"id": "j00000004", "name": "d.mkv", "path": "/films/d.mkv", "state": "queued",
          "stage": None, "progress": None, "status": None, "reason": None, "hint": None,
-         "written": [], "notes": [], "stopping": False, "can_open": False,
-         "heard": None}],
+         "written": [], "notes": [], "stopping": False, "waiting": None,
+         "can_open": False, "heard": None}],
 ```
 
   Replace
@@ -12777,13 +13223,13 @@ def test_an_episode_whose_first_chunk_was_heard_in_another_language_opens_saying
   In `frontend/src/components/JobsPage.test.ts`, replace
 
 ```ts
-const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 ```
 
   with
 
 ```ts
-const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false, heard: null };
+const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<img src=x>.mkv", state: "running", stage: "transcribe", progress: [7, 11], status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false, heard: null };
 ```
 
   Replace
@@ -12809,13 +13255,13 @@ const JOB: JobItem = { id: "j00000001", name: "<img src=x>.mkv", path: "/films/<
   In `frontend/src/lib/jobs.test.ts`, replace
 
 ```ts
-const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false };
+const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false };
 ```
 
   with
 
 ```ts
-const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, can_open: false, heard: null };
+const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", state: "queued", stage: null, progress: null, status: null, reason: null, hint: null, written: [], notes: [], stopping: false, waiting: null, can_open: false, heard: null };
 ```
 
 - [ ] **Step 17: Run them; watch them fail.** `uv run pytest tests/test_web_jobs.py
@@ -12823,7 +13269,7 @@ const JOB: JobItem = { id: "j00000001", name: "a.mkv", path: "/films/a.mkv", sta
   (`E       AssertionError: assert {'jobs': [{'i...': None, ...}} == {'jobs': [{'i...': None,
   ...}}`), `E       KeyError: 'heard'`, `E       TypeError: Episode.__init__() got an unexpected
   keyword argument 'heard'. Did you mean 'heads'?`, `E       AttributeError: 'Episode' object has
-  no attribute 'heard'. Did you mean: 'heads'?`, and `4 failed, 62 passed`. `make test-js`.
+  no attribute 'heard'. Did you mean: 'heads'?`, and `4 failed, 70 passed`. `make test-js`.
   Expected: its typecheck stops at `src/components/HeardBadge.test.ts(5,28): error TS2307: Cannot
   find module './HeardBadge' or its corresponding type declarations.` and `…'heard' does not exist
   in type 'JobItem'.` three times.
@@ -12929,15 +13375,13 @@ def _audio_track(p: Probe, transcript: RenditionRecord | None, info: naming.Trac
   Replace
 
 ```python
-                    "notes": list(r.notes) if r else [], "stopping": j.stopping,
-                    "can_open": j.state == "done" and finished and not link})
+                    "waiting": j.waiting, "can_open": j.state == "done" and finished and not link})
 ```
 
   with
 
 ```python
-                    "notes": list(r.notes) if r else [], "stopping": j.stopping,
-                    "heard": heard_line(r.heard if r is not None else None),
+                    "waiting": j.waiting, "heard": heard_line(r.heard if r is not None else None),
                     "can_open": j.state == "done" and finished and not link})
 ```
 
@@ -13016,14 +13460,14 @@ import { HeardBadge } from "./HeardBadge";
   Replace
 
 ```tsx
- * waits, saying where it stopped. The live region announces the pause. */
+ * where it stopped. App's live region announces the pause. */
 ```
 
   with
 
 ```tsx
- * waits, saying where it stopped. The live region announces the pause. A job whose first chunk
- * was heard in another language than it transcribed in wears a badge saying so (Decision 30). */
+ * where it stopped. App's live region announces the pause. A job whose first chunk was heard in
+ * another language than it transcribed in wears a badge saying so (Decision 30). */
 ```
 
   Replace
@@ -13073,7 +13517,7 @@ import { Player } from "./Player";
 
 - [ ] **Step 19: Run the checks; they pass.** `uv run pytest tests/test_web_jobs.py
   tests/test_views.py tests/test_backend_open.py tests/test_pages_imports.py -q` first
-  (`71 passed`), `make test-js` (`Test Files  22 passed (22)`, `Tests  103 passed (103)`), then
+  (`99 passed`), `make test-js` (`Test Files  22 passed (22)`, `Tests  103 passed (103)`), then
   the guard checks, then `make check` and `make e2e`. **Guard checks**, each reverted and
   restored: make `heard_line` return None (`uv run pytest tests/test_web_jobs.py
   tests/test_views.py tests/test_backend_open.py -q`: `3 failed`); open the episode without
@@ -15220,13 +15664,13 @@ function EpisodeEditor({ episode, busy, progress, generate, requests, saving, on
   replace
 
 ```tsx
-import type { AddResultMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AddResultMessage, AppliedMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 ```
 
   with
 
 ```tsx
-import type { AddResultMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AddResultMessage, AppliedMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 ```
 
   replace
@@ -16510,13 +16954,13 @@ import { ModelsPage } from "@/components/ModelsPage";
   Then replace
 
 ```tsx
-import type { AddResultMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AddResultMessage, AppliedMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 ```
 
   with
 
 ```tsx
-import type { AddResultMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, ModelsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AddResultMessage, AppliedMessage, BrowseResult, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, ModelsView, PreviewProgress, Progress, RetranslateResultMessage, QueueState, ReviewOutput, ReviewStartedMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 ```
 
   Then replace
@@ -19625,9 +20069,12 @@ and deno only as real programs (`.exe` or `.com`), never a `.cmd` or `.bat` wrap
 **Jobs**, beside **Editor** under the top bar, runs the jobs **Add** and **Review** queue, one
 at a time; it has no box for typing paths, which Add takes. Each job shows its stage and chunk
 ("transcribing 7/11"). **Cancel** takes a waiting job out, or stops the running
-one before its next chunk or translation batch. The jobs belong to the engine, so every tab
-shows them and closing a tab cancels nothing; **Open in editor** opens a finished one. In the
-demo, jobs run only on the demo's own clip.
+one before its next chunk or translation batch. A job waiting for its server (a dropped
+connection, or the Spark loading a model) says so, and **Cancel** ends that wait at once. The
+jobs belong to the engine, so every tab shows them and closing a tab cancels nothing, while
+stopping vid2sub cancels every job not yet finished; **Open in editor** opens a finished one.
+Progress is also announced to a screen reader, in the editor too. In the demo, jobs run only on
+the demo's own clip.
 ```
 
   with
@@ -19677,7 +20124,8 @@ and models are decided when it runs.
 Add takes. Each job shows its stage and chunk ("transcribing 7/11"). **Cancel** takes a waiting job
 out, or stops the running one before its next chunk or translation batch. **Pause** stops the
 running job at its next chunk and starts nothing until **Resume**. When a server stops answering
-(the Spark's tunnel down, the laptop asleep), the job retries for 30 seconds, then the whole queue
+(the Spark's tunnel down, the laptop asleep), the job retries for 30 seconds, saying it is waiting
+for the server (**Cancel** ends that wait at once), then the whole queue
 pauses, with a banner saying why and how to fix it, rather than failing every remaining episode in
 turn (the CLI waits ten minutes); a season's folder that can't be reached (a NAS share that dropped)
 pauses it at once. The paused queue then checks the server or the folder by itself, half a minute
@@ -19687,8 +20135,9 @@ the chunk that failed. While the queue has work, or is paused and checking, vid2
 computer awake; paused by you or no longer checking, or idle, it lets it sleep. A job whose first
 chunk sounded like another language than the one it transcribed in says so ("heard Japanese;
 transcribed as English"), on the Jobs page and when its episode opens in the editor, and carries on.
-The jobs belong to the engine, so every tab shows them and closing a tab cancels nothing;
-**Open in editor** opens a finished one.
+The jobs belong to the engine, so every tab shows them and closing a tab cancels nothing, while
+stopping vid2sub cancels every job not yet finished; **Open in editor** opens a finished one.
+Progress, and a pause, are also announced to a screen reader, in the editor too.
 
 **Models** shows the catalog, each model in `vid2sub.toml` marked usable on this machine now or
 why not (a server not answering, a key not set, an extra not installed), as `vid2sub models`
@@ -20009,7 +20458,8 @@ vid2sub serve
   Spark, stop the tunnel to it (local-ai's), wait a minute, then start it again. Turning the Wi-Fi
   off would also drop the NAS share, which is a different failure. Expected: about 30 seconds
   after the tunnel stops (Decision 23), the whole queue pauses with a banner giving the reason,
-  "Checking again by itself at <a time>", and **Resume**; no job is marked failed. Once the
+  "Checking again by itself at <a time>", and **Resume**; no job is marked failed. Before the
+  pause, the job's line says "waiting for the server (connection)" (Phase 2 Task 19's wait). Once the
   tunnel is back, at the banner's next check (the first 30 seconds after the pause, then twice as
   far apart), the queue resumes by itself; the job carries on from the chunk that failed (its
   progress doesn't start again at 1), and the queue moves on.
