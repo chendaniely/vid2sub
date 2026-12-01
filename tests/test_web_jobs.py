@@ -7,6 +7,7 @@ and translation; and the Pages editor has no jobs."""
 
 import dataclasses
 import json
+import os
 import threading
 import time
 
@@ -36,6 +37,11 @@ from vid2sub.web import demo, runtime, server, views
 from vid2sub.web.app import create_app
 from vid2sub.web.settings import Defaults
 
+# A path typed into the box is refused unless it is fully qualified on the system the test
+# runs on (spec §6.5). On Windows "/films/a.mkv" has no drive, so these take the current one
+# there, and stay "/films/…" elsewhere (Python 3.13 made Windows' os.path.isabs say so).
+A_MKV = os.path.abspath(os.path.join(os.sep, "films", "a.mkv"))
+B_MKV = os.path.abspath(os.path.join(os.sep, "films", "b.mkv"))
 OUTPUTS = {"jobs"}
 
 
@@ -278,7 +284,7 @@ def test_paths_typed_into_the_box_become_jobs_whose_progress_reaches_every_tab(
     with tab(client, OUTPUTS) as a, tab(client, OUTPUTS) as b:
         a.until(lambda t: t.has("jobs"))
         assert a.value("jobs") == {"jobs": []}
-        a.set(jobs_submit={"n": 1, "paths": ["/films/a.mkv", "~/films/b.mkv"]})
+        a.set(jobs_submit={"n": 1, "paths": [A_MKV, "~/films/b.mkv"]})
         running = b.until(lambda t: listed(t) and listed(t)[0]["progress"] == [1, 2]
                           and listed(t))
         assert [(j["name"], j["state"]) for j in running] == [("a.mkv", "running"),
@@ -286,7 +292,7 @@ def test_paths_typed_into_the_box_become_jobs_whose_progress_reaches_every_tab(
         assert running[0]["stage"] == "transcribe"
         a.set(job_cancel={"n": 2, "job": running[1]["id"]})  # queued: taken out
         a.until(lambda t: listed(t)[1]["state"] == "cancelled")
-        gated.gate("/films/a.mkv").set()
+        gated.gate(A_MKV).set()
         finished = b.until(lambda t: listed(t)[0]["state"] == "done" and listed(t))
         assert finished[0]["written"] == ["a.en.srt"] and finished[0]["can_open"] is True
         assert finished[1]["state"] == "cancelled"
@@ -298,7 +304,7 @@ def test_paths_typed_into_the_box_become_jobs_whose_progress_reaches_every_tab(
 def test_cancelling_the_running_job_stops_it_and_the_next_one_starts(client, rt, gated):
     with tab(client, OUTPUTS) as t:
         t.until(lambda t: t.has("jobs"))
-        t.set(jobs_submit={"n": 1, "paths": ["/films/a.mkv", "/films/b.mkv"]})
+        t.set(jobs_submit={"n": 1, "paths": [A_MKV, B_MKV]})
         first = t.until(lambda t: listed(t) and listed(t)[0]["state"] == "running"
                         and listed(t)[0])
         assert first["stopping"] is False
