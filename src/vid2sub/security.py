@@ -31,7 +31,7 @@ _ENV_KEEP = ("PATH", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR", "LANG", "LC
              "LC_CTYPE", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "XDG_CACHE_HOME",
              "DENO_DIR", "SSL_CERT_FILE", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
              "http_proxy", "https_proxy", "no_proxy")
-_TAILNET = ipaddress.ip_network("100.64.0.0/10")
+_TAILNET = ipaddress.ip_network("100.64.0.0/10")  # leakcheck: allow
 _WINDOWS = os.name == "nt"
 
 
