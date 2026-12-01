@@ -44,6 +44,13 @@ def test_a_demo_job_runs_to_done_and_opens_in_the_editor_and_another_video_is_re
     open_jobs(page)
     expect(page.get_by_text("No jobs yet.")).to_be_visible()
     start(page, copy / "jfk.mp4", tmp_path / "mine.mkv")
+    # The polite live region speaks in the editor too (S37), and names how the batch ended
+    page.get_by_test_id("nav-editor").click()
+    expect(page.get_by_test_id("jobs-page")).to_have_count(0)
+    expect(page.get_by_test_id("jobs-announce")).to_have_text(
+        "jfk.mp4: done: the subtitles were up to date; "
+        "mine.mkv: failed: the demo runs only its own clip", timeout=30_000)
+    open_jobs(page)
     jobs = page.get_by_test_id("job")
     expect(jobs).to_have_count(2)
     expect(jobs.first).to_have_attribute("data-state", "done", timeout=30_000)

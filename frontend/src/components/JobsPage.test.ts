@@ -14,12 +14,12 @@ function render(jobs: JobItem[]): string {
 }
 
 describe("the Jobs page (spec §19.2, §19.3; S36)", () => {
-  it("shows a running job's stage and chunk, with a bar and Cancel, and announces it politely", () => {
+  it("shows a running job's stage and chunk, with a bar and Cancel, and leaves the live region to App", () => {
     const html = render([JOB]);
     expect(html).toContain("transcribing 7/11");
     expect(html).toMatch(/<progress[^>]*value="7"[^>]*max="11"/);
     expect(html).toContain('data-testid="job-cancel"');
-    expect(html).toMatch(/role="status" aria-live="polite"[^>]*data-testid="jobs-announce">&lt;img src=x&gt;\.mkv: transcribing 7\/11</);
+    expect(html).not.toContain("jobs-announce"); // the one region is App's, so it speaks in the editor too
   });
 
   it("shows names, reasons and hints as text, never markup", () => {

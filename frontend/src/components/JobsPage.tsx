@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 
-import { announcement, jobLine, typedPaths } from "@/lib/jobs";
+import { jobLine, typedPaths } from "@/lib/jobs";
 import type { JobItem } from "@/types";
 
 const button = "rounded-md border border-input bg-background px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-50";
@@ -8,12 +8,12 @@ const button = "rounded-md border border-input bg-background px-2 py-1 text-sm f
 /** The minimal Jobs page (spec §19.2, S36): full paths typed into a box, one a line, become jobs
  * on the engine's queue, which runs one at a time (§17.1). Each job shows its stage and the chunk
  * or translation batch it is on ("transcribing 7/11"), with a bar for the chunks; the running job,
- * else the last to finish, is announced in a polite live region (§19.3, S37). Cancel takes a
- * queued job out, or stops the running one before its next chunk or batch (Decision 7), so it
- * says "Stopping…" until then, in every tab (the engine's `stopping`). A failed job shows its
- * reason and the fix (§17.3); a finished one opens in the editor. The jobs are the engine's, so
- * every tab shows them and closing a tab cancels nothing. Every name and reason is plain text
- * (§6.3). */
+ * else the last to finish, is announced in App's polite live region (§19.3, S37), which speaks
+ * in the editor too. Cancel takes a queued job out, or stops the running one before its next
+ * chunk or batch (Decision 7), so it says "Stopping…" until then, in every tab (the engine's
+ * `stopping`). A failed job shows its reason and the fix (§17.3); a finished one opens in the
+ * editor. The jobs are the engine's, so every tab shows them and closing a tab cancels nothing.
+ * Every name and reason is plain text (§6.3). */
 export function JobsPage({ jobs, onSubmit, onCancel, onOpen }: {
   jobs: readonly JobItem[];
   onSubmit: (paths: string[]) => void;
@@ -43,7 +43,6 @@ export function JobsPage({ jobs, onSubmit, onCancel, onOpen }: {
           <span className="text-muted-foreground">They run one at a time, with the session's targets and formats (Settings). Closing this tab cancels nothing.</span>
         </div>
       </form>
-      <p role="status" aria-live="polite" className="sr-only" data-testid="jobs-announce">{announcement(jobs)}</p>
       {jobs.length === 0 ? (
         <p className="text-muted-foreground">No jobs yet.</p>
       ) : (

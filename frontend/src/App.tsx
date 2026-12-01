@@ -8,12 +8,13 @@ import { TopBar } from "@/components/TopBar";
 import { LOST_MESSAGES, type Lost, whyLost } from "@/lib/connection";
 import { type DraftStep, type Offer, type Replay, addStep, clearDraft, draftKey, draftStorage, dropStep, followHeads, heard, loadDraft, moveDraft, offersFor, replayable, tabId, tabStorage, trimSaved } from "@/lib/draft";
 import { randomHex, shownIds } from "@/lib/ids";
+import { announcement, spoken } from "@/lib/jobs";
 import { type Shown, addNotice, dismissNotice } from "@/lib/notices";
 import { retranslateNotice } from "@/lib/retranslate";
 import { pacer } from "@/lib/sends";
 import { dropQueuedKeys, pageConnected } from "@/lib/shinyPage";
 import { useSetShinyInput, useShinyInitialized, useShinyMessageHandler, useShinyOutputValue } from "@/sr";
-import type { AppliedMessage, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, Progress, RetranslateResultMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AppliedMessage, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobItem, JobsView, Progress, RetranslateResultMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 
 type Ask = { episode: string; n: number };
 type Step = { edit: EditOp } | { undo: true } | { redo: true };
@@ -297,6 +298,19 @@ export default function App() {
   // it, §21). The editor stays mounted while it shows, so the player keeps its place.
   const [screen, setScreen] = useState<"editor" | "jobs">("editor");
   const generate = capabilities?.generate ?? false;
+  // The one polite live region for job progress (spec §19.3, S37), here and not in JobsPage so it
+  // speaks while the editor shows. It changes only when a job's state, stage, chunk, batch or
+  // wait does, and names a job that ended in the same change as the next one's start.
+  const [announced, setAnnounced] = useState("");
+  const heardJobs = useRef<{ key: string; list: readonly JobItem[] | null }>({ key: "", list: null });
+  const jobList = jobs?.jobs ?? null;
+  useEffect(() => {
+    if (!jobList) return;
+    const key = spoken(jobList);
+    if (key === heardJobs.current.key) return;
+    setAnnounced(announcement(jobList, heardJobs.current.list));
+    heardJobs.current = { key, list: jobList };
+  }, [jobList]);
   const onSubmitJobs = (paths: string[]) => {
     const n = ++sent.current;
     pace(() => setJobsSubmit({ paths, n }));
@@ -376,6 +390,7 @@ export default function App() {
           ))}
         </nav>
       )}
+      {generate && <p role="status" aria-live="polite" className="sr-only" data-testid="jobs-announce">{announced}</p>}
       {generate && screen === "jobs" && (
         <section aria-label="Jobs" className="min-h-0 flex-1">
           <JobsPage jobs={jobs?.jobs ?? []} onSubmit={onSubmitJobs} onCancel={onCancelJob} onOpen={onOpenJob} />

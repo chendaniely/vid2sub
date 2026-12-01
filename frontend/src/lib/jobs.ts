@@ -34,10 +34,29 @@ export function jobLine(j: JobItem): string {
   }
 }
 
-export function announcement(jobs: readonly JobItem[]): string {
+/** The one line the polite live region says: the running job, else the one that finished last.
+ * Given the jobs as they were before this change, a job that ended in it comes first, so when one
+ * ends and the next starts in the same change a failure in the middle of a batch is still heard
+ * ("a.mkv: failed: couldn't reach the server; b.mkv: starting"). */
+export function announcement(jobs: readonly JobItem[], before: readonly JobItem[] | null = null): string {
+  const live = (state: string) => state === "queued" || state === "running";
+  const wasLive = (id: string) => {
+    const was = before?.find((b) => b.id === id);
+    return was === undefined || live(was.state); // a job unseen before ended within this change
+  };
+  const ended = before === null ? [] : jobs.filter((j) => !live(j.state) && wasLive(j.id));
   const running = jobs.find((j) => j.state === "running");
-  const shown = running ?? [...jobs].reverse().find((j) => j.state !== "queued");
-  return shown ? `${shown.name}: ${jobLine(shown)}` : "";
+  const shown = [...ended, ...(running ? [running] : [])];
+  if (shown.length === 0) {
+    const last = [...jobs].reverse().find((j) => j.state !== "queued");
+    if (last) shown.push(last);
+  }
+  return shown.map((j) => `${j.name}: ${jobLine(j)}`).join("; ");
+}
+
+/** What of a job the live region speaks of: its state, stage, chunk or batch, and any wait. */
+export function spoken(jobs: readonly JobItem[]): string {
+  return jobs.map((j) => `${j.id}|${j.state}|${j.stage}|${j.progress}|${j.waiting}`).join(",");
 }
 
 export function typedPaths(text: string): string[] {

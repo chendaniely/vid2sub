@@ -39,6 +39,16 @@ describe("what the polite live region says (spec §19.3, S37)", () => {
     expect(announcement([done, { ...JOB, id: "j3", name: "c.mkv" }])).toBe("a.mkv: done: wrote a.en.srt");
     expect(announcement([JOB])).toBe("");
   });
+
+  it("names the job that ended before the one that started in the same change, so a failure is heard", () => {
+    const before = [{ ...JOB, state: "running" as const, stage: "transcribe", progress: [3, 3] as [number, number] }, { ...JOB, id: "j2", name: "b.mkv" }];
+    const failed = { ...before[0], state: "failed" as const, status: "failed", reason: "couldn't reach the server" };
+    const started = { ...before[1], state: "running" as const };
+    expect(announcement([failed, started], before)).toBe("a.mkv: failed: couldn't reach the server; b.mkv: starting");
+    expect(announcement([{ ...failed, state: "done" as const, status: "done", written: ["a.en.srt"] }, { ...started, state: "queued" as const }], before)).toBe("a.mkv: done: wrote a.en.srt");
+    // nothing ended in this change: only the running job
+    expect(announcement([failed, started], [failed, started])).toBe("b.mkv: starting");
+  });
 });
 
 describe("the paths box", () => {
