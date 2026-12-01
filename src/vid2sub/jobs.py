@@ -5,7 +5,8 @@ cancels nothing and reopening shows the progress; when the engine exits the list
 finished results are already on disk (Dan, 2026-10-14). One worker runs one job at a time,
 because the Spark's whisper serves one request at a time anyway. Cancel takes a queued job out of
 the queue, or asks the running one to stop at its next check, between chunks or translation
-batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7). Listeners are called after every
+batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7), and says it is `stopping` until
+then, so every tab can tell. Listeners are called after every
 change of state, stage or progress, on the thread that made it (the worker, or the caller of
 `submit`, `cancel` or `close`); one that raises is logged and the queue carries on, and one
 can stop listening (a tab that closed). The log names
@@ -41,6 +42,7 @@ class JobView:
     progress: tuple[int, int] | None = None  # (index, of): a chunk or a translation batch
     result: InputResult | None = None
     hint: str | None = None
+    stopping: bool = False  # the running job was asked to stop: before its next chunk or batch
 
 
 class Queue:
@@ -76,11 +78,12 @@ class Queue:
             job = self._jobs.get(job_id)
             if job is None or job.state not in ("queued", "running"):
                 return False
-            if job.state == "running":
+            if job.state == "running":  # it stops at its next check; every tab can say so
                 self._stop.set()
-                return True
-            self._waiting.remove(job_id)
-            self._set(job_id, state="cancelled")
+                self._set(job_id, stopping=True)
+            else:
+                self._waiting.remove(job_id)
+                self._set(job_id, state="cancelled")
         self._changed()
         return True
 
@@ -147,7 +150,7 @@ class Queue:
             self._changed()
             final = self._run(job_id, source)
             with self._lock:
-                self._set(job_id, **final)
+                self._set(job_id, stopping=False, **final)
                 self._running = None
             self._changed()
 

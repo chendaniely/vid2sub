@@ -56,6 +56,29 @@ export type SettingsView = {
   toml: string;
 };
 
+/** One job on the engine's queue (views.jobs_view; spec §17, S36): `name` is the file's bare
+ * name, `path` the path as typed (Open in editor sends it to `open`); `progress` is the chunk or
+ * translation batch it is on; `status`, `reason`, `written` and `notes` are the pipeline's, once
+ * it has run, and `hint` names the fix (§17.3); `stopping` until a cancelled job stops. */
+export type JobItem = {
+  id: string;
+  name: string;
+  path: string;
+  state: "queued" | "running" | "done" | "failed" | "cancelled";
+  stage: string | null;
+  progress: [number, number] | null;
+  status: string | null;
+  reason: string | null;
+  hint: string | null;
+  written: string[];
+  notes: string[];
+  stopping: boolean; // cancelled while running: it stops before its next chunk or batch
+  can_open: boolean;
+};
+
+/** The `jobs` output, or null where there are no jobs (the Pages editor). */
+export type JobsView = { jobs: JobItem[] };
+
 /** The `endpoint_test_result` message: what an endpoint's /v1/models said, or why it failed. */
 export type EndpointTestResult = { endpoint: string; n: number | null; ok: boolean; models: string[]; more: number; error: string | null };
 

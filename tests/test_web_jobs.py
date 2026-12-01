@@ -57,17 +57,18 @@ def test_the_jobs_view_names_each_job_by_its_file_with_its_stage_and_progress():
         {"id": "j00000001", "name": "Show - S01E01.mkv", "path": "/films/Show - S01E01.mkv",
          "state": "done", "stage": "translate", "progress": [2, 2], "status": "done",
          "reason": None, "hint": None, "written": ["Show - S01E01.en.srt"],
-         "notes": ["used ja like the others"], "can_open": True},
+         "notes": ["used ja like the others"], "stopping": False,
+         "can_open": True},
         {"id": "j00000002", "name": "b.mkv", "path": "/films/b.mkv", "state": "failed",
          "stage": "transcribe", "progress": [1, 3], "status": "failed",
          "reason": "couldn't reach the server", "hint": "is `make tunnel` running?",
-         "written": [], "notes": [], "can_open": False},
+         "written": [], "notes": [], "stopping": False, "can_open": False},
         {"id": "j00000003", "name": "c.mkv", "path": "/films/c.mkv", "state": "running",
          "stage": "transcribe", "progress": [7, 11], "status": None, "reason": None,
-         "hint": None, "written": [], "notes": [], "can_open": False},
+         "hint": None, "written": [], "notes": [], "stopping": False, "can_open": False},
         {"id": "j00000004", "name": "d.mkv", "path": "/films/d.mkv", "state": "queued",
          "stage": None, "progress": None, "status": None, "reason": None, "hint": None,
-         "written": [], "notes": [], "can_open": False}]}
+         "written": [], "notes": [], "stopping": False, "can_open": False}]}
 
 
 def test_a_job_whose_language_was_unclear_says_so_and_cant_be_opened():
@@ -243,8 +244,10 @@ def test_cancelling_the_running_job_stops_it_and_the_next_one_starts(client, rt,
         t.set(jobs_submit={"n": 1, "paths": ["/films/a.mkv", "/films/b.mkv"]})
         first = t.until(lambda t: listed(t) and listed(t)[0]["state"] == "running"
                         and listed(t)[0])
+        assert first["stopping"] is False
         t.set(job_cancel={"n": 2, "job": first["id"]})
         t.until(lambda t: [j["state"] for j in listed(t)] == ["cancelled", "running"])
+        assert listed(t)[0]["stopping"] is False  # stopped: no longer stopping
 
 
 def test_anything_but_full_paths_is_refused_whole_and_echoes_nothing(client, rt):

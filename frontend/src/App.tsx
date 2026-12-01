@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Editor, type Requests, type Saving } from "@/components/Editor";
+import { JobsPage } from "@/components/JobsPage";
 import { resultNotices } from "@/components/SaveBar";
 import { type DefaultsChange, SettingsDrawer } from "@/components/SettingsDrawer";
 import { TopBar } from "@/components/TopBar";
@@ -12,7 +13,7 @@ import { retranslateNotice } from "@/lib/retranslate";
 import { pacer } from "@/lib/sends";
 import { dropQueuedKeys, pageConnected } from "@/lib/shinyPage";
 import { useSetShinyInput, useShinyInitialized, useShinyMessageHandler, useShinyOutputValue } from "@/sr";
-import type { AppliedMessage, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, Progress, RetranslateResultMessage, SaveResultMessage, SettingsView, Status } from "@/types";
+import type { AppliedMessage, Busy, Capabilities, EditOp, EndpointTestResult, EpisodeView, JobsView, Progress, RetranslateResultMessage, SaveResultMessage, SettingsView, Status } from "@/types";
 
 type Ask = { episode: string; n: number };
 type Step = { edit: EditOp } | { undo: true } | { redo: true };
@@ -33,6 +34,7 @@ export default function App() {
   const busy = useShinyOutputValue<Busy>("busy");
   const progress = useShinyOutputValue<Progress>("progress");
   const settings = useShinyOutputValue<SettingsView | null>("settings");
+  const jobs = useShinyOutputValue<JobsView | null>("jobs");
   // Every input is set from here too. Each request carries a count, so the same path asked for
   // twice is still two requests. `debounceMs: 0` is still a trailing timer: two values set in one
   // task send only the last.
@@ -47,6 +49,8 @@ export default function App() {
   const setTypedKey = useSetShinyInput<{ endpoint: string; key: string; n: number } | null>("typed_key", null, { priority: "event", debounceMs: 0 });
   const setEndpointTest = useSetShinyInput<{ endpoint: string; n: number } | null>("endpoint_test", null, { priority: "event", debounceMs: 0 });
   const setDefaults = useSetShinyInput<(DefaultsChange & { n: number }) | null>("session_defaults", null, { priority: "event", debounceMs: 0 });
+  const setJobsSubmit = useSetShinyInput<{ paths: string[]; n: number } | null>("jobs_submit", null, { priority: "event", debounceMs: 0 });
+  const setJobCancel = useSetShinyInput<{ job: string; n: number } | null>("job_cancel", null, { priority: "event", debounceMs: 0 });
   const sent = useRef(0);
   // One request per task, in order: shinyreact's debounce keeps only the last value set in a task.
   const pace = useMemo(() => pacer(), []);
@@ -289,6 +293,23 @@ export default function App() {
     pace(() => setDefaults({ ...change, n }));
   };
 
+  // The Jobs page (spec §19.2, S36), where the engine makes subtitles (`generate`; Pages hides
+  // it, §21). The editor stays mounted while it shows, so the player keeps its place.
+  const [screen, setScreen] = useState<"editor" | "jobs">("editor");
+  const generate = capabilities?.generate ?? false;
+  const onSubmitJobs = (paths: string[]) => {
+    const n = ++sent.current;
+    pace(() => setJobsSubmit({ paths, n }));
+  };
+  const onCancelJob = (job: string) => {
+    const n = ++sent.current;
+    pace(() => setJobCancel({ job, n }));
+  };
+  const onOpenJob = (path: string) => {
+    setOpen({ path, n: ++sent.current });
+    setScreen("editor");
+  };
+
   // Closing the tab with unsaved edits warns first (S34): listened for only while there are
   // some, as MDN advises; preventDefault, and returnValue for older browsers.
   const dirty = (episode?.dirty ?? false) || typing;
@@ -345,14 +366,29 @@ export default function App() {
           )}
         </div>
       )}
-      <main className="min-h-0 flex-1" data-testid="main">
+      {generate && (
+        <nav aria-label="Screens" className="flex gap-1 border-b border-border bg-card px-4 text-sm">
+          {(["editor", "jobs"] as const).map((s) => (
+            <button key={s} type="button" aria-current={screen === s ? "page" : undefined} onClick={() => setScreen(s)}
+              className={`border-b-2 px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring ${screen === s ? "border-(--brand-orange) font-bold" : "border-transparent"}`} data-testid={`nav-${s}`}>
+              {s === "editor" ? "Editor" : "Jobs"}
+            </button>
+          ))}
+        </nav>
+      )}
+      {generate && screen === "jobs" && (
+        <section aria-label="Jobs" className="min-h-0 flex-1">
+          <JobsPage jobs={jobs?.jobs ?? []} onSubmit={onSubmitJobs} onCancel={onCancelJob} onOpen={onOpenJob} />
+        </section>
+      )}
+      <main className="min-h-0 flex-1" hidden={generate && screen === "jobs"} data-testid="main">
         <Editor
           episode={episode ?? null}
           busy={busy ?? null}
           progress={progress ?? null}
           retranslating={pending.map((p) => p.track)}
           pathInput={capabilities?.path_input ?? false}
-          generate={capabilities?.generate ?? false}
+          generate={generate}
           onOpen={(path) => setOpen({ path, n: ++sent.current })}
           onCantPlay={() => episode && setPlayback({ episode: episode.id, n: ++sent.current })}
           requests={requests}

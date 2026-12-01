@@ -75,7 +75,8 @@ def jobs_view(jobs: Sequence[JobView]) -> dict[str, Any]:
     with the path as typed, which Open in editor sends back to `open`; its state, stage and
     progress (a chunk or a translation batch: index, of); and once it has run, the pipeline's
     status, the reason where it didn't finish, the fix (§17.3), the files written and the
-    notes. A job opens in the editor once it is done and its subtitles are there."""
+    notes; `stopping` while a cancelled job finishes its chunk (Decision 7). A job opens in the
+    editor once it is done and its subtitles are there."""
     out = []
     for j in jobs:
         r = j.result
@@ -86,7 +87,7 @@ def jobs_view(jobs: Sequence[JobView]) -> dict[str, Any]:
                     "status": r.status if r else None,
                     "reason": (r.reason or None) if r is not None and not finished else None,
                     "hint": j.hint or None, "written": list(r.written) if r else [],
-                    "notes": list(r.notes) if r else [],
+                    "notes": list(r.notes) if r else [], "stopping": j.stopping,
                     "can_open": j.state == "done" and finished})
     return {"jobs": out}
 

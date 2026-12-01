@@ -226,3 +226,15 @@ def test_a_listener_that_stops_listening_hears_nothing_more(queue, runner):
     runner.gate("a.mkv").set()
     until(lambda: queue.jobs()[0].state == "done")
     assert len(heard) == count
+
+
+def test_the_running_job_says_it_is_stopping_until_it_stops(queue, runner):
+    # Phase 2 Task 19: Cancel stops a running job at its next check (Decision 7), so until then
+    # every tab shows it stopping.
+    heard = []
+    queue.on_change(lambda: heard.append([(j.state, j.stopping) for j in queue.jobs()]))
+    (job,) = queue.submit(["a.mkv"])
+    until(lambda: state(queue, job) == "running")
+    assert queue.cancel(job) is True
+    until(lambda: state(queue, job) == "cancelled")
+    assert [("running", True)] in heard and view(queue, job).stopping is False
