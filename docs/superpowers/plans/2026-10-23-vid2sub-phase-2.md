@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 20: The Spark's Qwen3-ASR endpoint, open.
+**Now:** Task 19: The Jobs page, open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
@@ -38174,7 +38174,7 @@ Co-Authored-By: <the model's own line>
   tests/e2e/test_jobs.py`, `git commit -F .git/COMMIT_MSG`, then `git log -1
   --format='%(trailers)'` shows `Plan:`.
 
-- [x] **Step 11: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
+- [ ] **Step 11: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
   (`AGENTS.md`, *Reviews*). Worth the reviewers' time: the threads (listeners on the worker
   thread hand changes to each tab's loop, in that session's context, and a closed tab stops
   listening); that a job reads the session's defaults when it starts, never `allow_cloud`; that
