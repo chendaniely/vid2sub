@@ -153,9 +153,6 @@ test names.
   Japanese routing item above); and the Spark's Qwen3-ASR is a by-hand service that looped on TV drama, so S22 still waits.
 - **Open for Dan since 2026-10-14** (§28): no embedded YouTube player in v1; Intel Macs
   unsupported.
-- **The workflow's own gaps:** plan-driven-development hasn't built its git hooks, its leak check
-  (the denylist) or its CI templates yet. Until it does, every push waits for Dan's OK after
-  `make leaks` passes.
 
 ## Revisions
 
@@ -190,6 +187,11 @@ test names.
   loads on demand on the Spark (Q&A item 56); §17.4 names the refusals waited out and how long
   (local-ai #41, #42); §5.1's starter gains `spark-large-v3`; an open item records Q&A item 58
   (`53a54b8`, `f38dc3c`, `ecac6b5`, `5f2f0e6`).
+- 2026-11-30: vid2sub takes plan-driven-development 71a6b6b: the git hooks, the leak check with
+  Dan's private denylist, and `docs/agents/`, so the open item on the workflow's own gaps closes
+  and `phase-2` has a standing push OK; §23.1's leak scans add the leak check, which CI runs over
+  commits from a baseline on; §23.2 gains `shellcheck`; vid2sub's one gitleaks allow moves into
+  `.githooks/gitleaks.toml` ([Q&A items 62–67](2026-10-14-vid2sub-qa.md)).
 
 ## Contents
 
@@ -1523,12 +1525,14 @@ through the real Spark or the Mac engine.
 
 Every action pinned by SHA with a version comment; `persist-credentials: false`; per-job
 `permissions` and `timeout-minutes`; `ubuntu-24.04`; uv pinned with `UV_FROZEN=1`; Node 22 from
-`.nvmrc`; gitleaks pinned and checksum-verified, scanning the whole history; Dependabot on Fridays.
+`.nvmrc`; gitleaks pinned and checksum-verified, scanning the whole history, and the leak check
+over every tracked file and every commit since the baseline Dan set (Q&A item 65); Dependabot on
+Fridays, with a week's cooldown.
 
 ### 23.2 `ci.yml`
 
 `python` (Ubuntu, macOS 14 and Windows × Python 3.12 and 3.14 for the core), `floor`, `pyodide`,
-`frontend` (typecheck, Vitest, build), `e2e`, `leaks`.
+`frontend` (typecheck, Vitest, build), `e2e`, `leaks`, `shellcheck` (the git hooks).
 
 ### 23.3 `pages.yml`
 

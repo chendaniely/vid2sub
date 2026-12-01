@@ -1,8 +1,8 @@
-title = "vid2sub"
-
+# gitleaks config: the default rules, nothing removed (AGENTS.md, Docs and security).
 [extend]
 useDefault = true
 
+# vid2sub's one allow, from the root .gitleaks.toml this file replaces (714ca0a; Q&A item 66).
 [[allowlists]]
 # fake fixtures from tests/test_config.py; never a real key
 description = "the fake key used by the config tests, matched exactly and never by path"

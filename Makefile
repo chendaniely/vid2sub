@@ -1,3 +1,12 @@
+# vid2sub: the front door for every command, for agents and people alike. `make help` lists the
+# targets. The hooks and leaks recipes, and the three settings below, come from the
+# plan-driven-development template; the rest is vid2sub's own. Kept to GNU make 3.81 features, so
+# it runs on macOS as well as Linux. Its docs are read on GitHub, so there is no docs target
+# (AGENTS.md, Commands). A command anyone will run more than once becomes a target here.
+
+SHELL := /bin/bash
+LEAKCHECK := uv run --quiet --script scripts/leakcheck.py
+.DEFAULT_GOAL := help
 .PHONY: setup build test test-utc test-js e2e demo demo-sidecar lint leaks check hooks live readme brand skills help
 
 FRONTEND := frontend
@@ -35,15 +44,24 @@ demo-sidecar: ## Remake demo/'s canned sidecar and subtitles with the pipeline a
 lint: ## Lint with ruff
 	uv run ruff check src tests
 
-leaks: ## Scan the whole git history for secrets with gitleaks
-	gitleaks git --redact --no-banner .
+leaks: ## The leak check over every tracked file (with this machine's denylist), then gitleaks over the whole history
+	$(LEAKCHECK) --tracked
+	gitleaks git --redact --no-banner -v --ignore-gitleaks-allow --log-opts="--all --full-history -m" --config .githooks/gitleaks.toml .
 
 # CI sets VID2SUB_REQUIRE_FFMPEG=1, so check does too: a media test fails instead of skipping.
 check: export VID2SUB_REQUIRE_FFMPEG = 1
 check: test test-utc test-js lint leaks ## Everything CI checks: the suite, again under UTC, the frontend's tests, lint, leaks
 
-hooks: ## Install the git hooks (none are built yet)
-	@echo "no git hooks are installed yet: plan-driven-development has not built them"
+hooks: ## Turn this clone's leak and commit-message hooks on, after checking their tools and the denylist
+	@command -v gitleaks >/dev/null || { echo "install gitleaks 8.19 or later first"; exit 1; }
+	@gitleaks git --help >/dev/null 2>&1 || { echo "this gitleaks has no 'git' command: the hooks need 8.19 or later"; exit 1; }
+	@command -v uv >/dev/null || { echo "install uv first"; exit 1; }
+	@$(LEAKCHECK) --message /dev/null || { echo "the denylist is missing or invalid: stop and tell Dan"; exit 1; }
+	@for hook in pre-commit commit-msg pre-push pre-merge-commit; do \
+	  [ -x ".githooks/$$hook" ] || { echo ".githooks/$$hook is missing or not executable: copy the hooks in first"; exit 1; }; \
+	done
+	git config core.hooksPath .githooks
+	@echo "hooks on for this clone"
 
 live: ## The opt-in live tests against real models (tests/README.md)
 	uv run pytest -m live

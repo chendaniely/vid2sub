@@ -14958,7 +14958,7 @@ status line and scenario rows are each task's close.
   Models and Make preview copy among what the Pages editor leaves out (each is shown only where
   `capabilities.generate` is true); the status line names Phases 1 to 4.
 - **The diagrams:** the first diagram's Pages node was dashed "(Phase 4)"; built now, it is solid.
-  The new diagram draws only what is built, every name taken from the files (ci.yml's seven jobs,
+  The new diagram draws only what is built, every name taken from the files (ci.yml's eight jobs,
   Phase 3's `whisper` among them,
   release.yml's `build` and `publish`, pages.yml's `build`, `deploy` and `smoke`, the
   `workflow_dispatch` release.yml makes on `main`, `start.js`, the bundle's parts,
@@ -15108,14 +15108,14 @@ index e5ab0fb..e234b3d 100644
                     # lint, the leak scan
  make lint          # ruff
 @@ -316,6 +379,8 @@ make actionlint    # lint the GitHub workflows
- make leaks         # gitleaks over the whole history
+ make leaks         # the leak check over every tracked file, then gitleaks over the history
  make demo          # build, then vid2sub serve --demo
  make demo-sidecar  # remake demo/'s canned sidecar and subtitles with the pipeline
 +make dist          # build the wheel and sdist into dist/, the frontend inside, as a release does
 +make build-constraints  # re-pin make dist's build backend (hatchling), with hashes
  make brand         # regenerate frontend/src/theme.css from _brand.yml
  make skills        # install the shinyreact and shadcn agent skills (never committed)
- make hooks         # install the git hooks (none are built yet)
+ make hooks         # turn this clone's leak and commit-message hooks on
 @@ -325,6 +390,27 @@ make readme        # refresh the model table above from the catalog
  
  `make readme` keeps the model table in step with `src/vid2sub/catalog.py`: run it whenever the
@@ -15188,7 +15188,7 @@ index 58f78e6..f765ed8 100644
 +```mermaid
 +flowchart LR
 +  subgraph repo["github.com/chendaniely/vid2sub"]
-+    ci["ci.yml<br/>python · whisper · floor · pyodide ·<br/>frontend · e2e · leaks"]
++    ci["ci.yml<br/>python · whisper · floor · pyodide ·<br/>frontend · e2e · leaks · shellcheck"]
 +    release["release.yml<br/>on a v* tag: build (make dist) ·<br/>publish (attest, gh release create,<br/>gh workflow run pages.yml)"]
 +    pagesyml["pages.yml<br/>build: make pages · make pages-test · the index<br/>deploy, main only · smoke, 3 systems, on a manual run"]
 +    releases[("GitHub Releases<br/>wheel and sdist, www/ inside,<br/>build-provenance attestations")]
@@ -15285,7 +15285,7 @@ Phase 4 Task 10. What Tasks 1–9 built, written where a person looks for it:
   permissions).
 - docs/architecture.md: the first diagram's Pages node is built, so solid; a new section draws
   the Pages site (start.js, Shinylive and Pyodide in a worker, the app bundle, the demo clip,
-  simple/), the workflows (ci.yml's seven jobs, Phase 3's whisper among them, release.yml's
+  simple/), the workflows (ci.yml's eight jobs, Phase 3's whisper among them, release.yml's
   build and publish, pages.yml's build, deploy and smoke, the workflow_dispatch release.yml makes
   on main) and the index's links to GitHub Releases.
   Every name in it was checked against the code; mermaid 11's parser reads all four diagrams.
@@ -15452,11 +15452,9 @@ gives it, in the project's root folder on `phase-4`. A step ends with its commit
 sets **Now** to `Phase end, step K+1: <its title>.` After a crash, resume at the first unticked
 box; never re-run a ticked one.
 
-If the hooks and `scripts/leakcheck.py` still don't exist by then (`AGENTS.md`'s interim line),
-two steps differ: step 8's text scans run `gitleaks stdin` only, and the merge waits for Dan, as
-every push does. Phase 4 is the last phase, so step 5 offers the spec's Later rows to Dan, and
-step 9's results go out in a short PR of their own, since no phase start follows to carry the
-status line's `merged` entry (Decision 1).
+Phase 4 is the last phase, so step 5 offers the spec's Later rows to Dan, and step 9's results
+go out in a short PR of their own, since no phase start follows to carry the status line's
+`merged` entry (Decision 1).
 
 - [ ] **1. The final whole-branch review:** Matt Pocock's two-axis `code-review` from
   `git merge-base main HEAD`; then one fix dispatch and one scoped re-review (`AGENTS.md`,
@@ -15501,12 +15499,14 @@ git log --format= --numstat origin/main..HEAD |
   awk '$1 == "-" { print "not scanned, check by eye: " $3 }'
 ```
 
-  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, then, after Dan's OK to
-  push and open it:
+  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, and the branch pushed as
+  `AGENTS.md`'s *Pushing* allows, the scans and the PR:
 
 ```bash
-if cat .git/PR_TITLE .git/PR_BODY.md |
-     gitleaks stdin --redact --no-banner --config .gitleaks.toml; then
+if uv run --quiet --script scripts/leakcheck.py --message .git/PR_TITLE &&
+   uv run --quiet --script scripts/leakcheck.py --message .git/PR_BODY.md &&
+   cat .git/PR_TITLE .git/PR_BODY.md |
+     gitleaks stdin --redact --no-banner --ignore-gitleaks-allow --config .githooks/gitleaks.toml; then
   gh pr create --base main --head phase-4 \
     --title "$(cat .git/PR_TITLE)" --body-file .git/PR_BODY.md
 else

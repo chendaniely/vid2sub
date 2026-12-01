@@ -20568,10 +20568,6 @@ gives it, in the project's root folder on `phase-3`. A step ends with its commit
 sets **Now** to `Phase end, step K+1: <its title>.` After a crash, resume at the first unticked
 box; never re-run a ticked one.
 
-If the hooks and `scripts/leakcheck.py` still don't exist by then (`AGENTS.md`'s interim line),
-two steps differ: step 8's text scans run `gitleaks stdin` only, and the merge waits for Dan, as
-every push does.
-
 - [ ] **1. The final whole-branch review:** Matt Pocock's two-axis `code-review` from
   `git merge-base main HEAD`; then one fix dispatch and one scoped re-review (`AGENTS.md`,
   *Reviews*), with a ruling on whatever is left. Each fix is its own commit.
@@ -20612,12 +20608,14 @@ git log --format= --numstat origin/main..HEAD |
   awk '$1 == "-" { print "not scanned, check by eye: " $3 }'
 ```
 
-  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, then, after Dan's OK to
-  push and open it:
+  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, and the branch pushed as
+  `AGENTS.md`'s *Pushing* allows, the scans and the PR:
 
 ```bash
-if cat .git/PR_TITLE .git/PR_BODY.md |
-     gitleaks stdin --redact --no-banner --config .gitleaks.toml; then
+if uv run --quiet --script scripts/leakcheck.py --message .git/PR_TITLE &&
+   uv run --quiet --script scripts/leakcheck.py --message .git/PR_BODY.md &&
+   cat .git/PR_TITLE .git/PR_BODY.md |
+     gitleaks stdin --redact --no-banner --ignore-gitleaks-allow --config .githooks/gitleaks.toml; then
   gh pr create --base main --head phase-3 \
     --title "$(cat .git/PR_TITLE)" --body-file .git/PR_BODY.md
 else

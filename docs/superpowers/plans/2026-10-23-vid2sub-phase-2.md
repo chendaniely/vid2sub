@@ -40071,12 +40071,13 @@ def test_dependabot_watches_the_frontends_npm_lock_on_fridays_as_it_does_the_oth
   `Extra items in the right set: ('npm', '/frontend')`, and `1 failed`.
 - [ ] **Step 12: Watch the npm lock.** At the end of `.github/dependabot.yml`, add (in its other
   entries' form, as GitHub's Dependabot options reference gives `package-ecosystem: npm`, the
-  manifest's `directory` and `schedule.day`):
+  manifest's `directory`, `schedule.day` and `cooldown.default-days`):
 
 ```yaml
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly, day: friday }
+    cooldown: { default-days: 7 }
 ```
 
 - [ ] **Step 13: Run the checks; they pass.** `uv run pytest tests/test_dependabot.py -q` first
@@ -40413,12 +40414,12 @@ make check         # everything CI checks: the suite, again under UTC, the front
                    # lint, the leak scan
 make lint          # ruff
 make actionlint    # lint the GitHub workflows
-make leaks         # gitleaks over the whole history
+make leaks         # the leak check over every tracked file, then gitleaks over the history
 make demo          # build, then vid2sub serve --demo
 make demo-sidecar  # remake demo/'s canned sidecar and subtitles with the pipeline
 make brand         # regenerate frontend/src/theme.css from _brand.yml
 make skills        # install the shinyreact and shadcn agent skills (never committed)
-make hooks         # install the git hooks (none are built yet)
+make hooks         # turn this clone's leak and commit-message hooks on
 make live          # opt-in tests against real models; see tests/README.md
 make readme        # refresh the model table above from the catalog
 ```
@@ -40857,10 +40858,6 @@ gives it, in the project's root folder on `phase-2`. A step ends with its commit
 sets **Now** to `Phase end, step K+1: <its title>.` After a crash, resume at the first unticked
 box; never re-run a ticked one.
 
-Two parts of the skill aren't built yet, so two steps differ (`AGENTS.md`, the interim line):
-there is no `scripts/leakcheck.py`, so step 8's text scans run `gitleaks stdin` only, and the
-merge waits for Dan, as every push does.
-
 - [ ] **1. The final whole-branch review:** Matt Pocock's two-axis `code-review` from
   `git merge-base main HEAD`; then one fix dispatch and one scoped re-review (`AGENTS.md`,
   *Reviews*), with a ruling on whatever is left. Each fix is its own commit.
@@ -40901,12 +40898,14 @@ git log --format= --numstat origin/main..HEAD |
   awk '$1 == "-" { print "not scanned, check by eye: " $3 }'
 ```
 
-  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, then, after Dan's OK to
-  push and open it:
+  With the title in `.git/PR_TITLE` and the body in `.git/PR_BODY.md`, and the branch pushed as
+  `AGENTS.md`'s *Pushing* allows, the scans and the PR:
 
 ```bash
-if cat .git/PR_TITLE .git/PR_BODY.md |
-     gitleaks stdin --redact --no-banner --config .gitleaks.toml; then
+if uv run --quiet --script scripts/leakcheck.py --message .git/PR_TITLE &&
+   uv run --quiet --script scripts/leakcheck.py --message .git/PR_BODY.md &&
+   cat .git/PR_TITLE .git/PR_BODY.md |
+     gitleaks stdin --redact --no-banner --ignore-gitleaks-allow --config .githooks/gitleaks.toml; then
   gh pr create --base main --head phase-2 \
     --title "$(cat .git/PR_TITLE)" --body-file .git/PR_BODY.md
 else

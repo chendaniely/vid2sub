@@ -1,14 +1,21 @@
 name: ci
+# Made from plan-driven-development's template: its leaks and shellcheck jobs and its concurrency,
+# but the leak check reads commits from a baseline (Q&A item 65), and gitleaks.toml carries one
+# allow (Q&A item 66). The python and floor jobs are vid2sub's own, in place of the template's
+# tests job. Its docs are read on GitHub, so there are no site or pages jobs (AGENTS.md, Commands).
 on:
   push:
   pull_request:
   workflow_dispatch:
+# A newer push cancels a branch's older runs, except on main, where a deploy may be running; a task
+# counts as closed when any run from its closing commit onward is green (AGENTS.md, Each task's loop).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 
+# Every job gets a time limit, so a hung step fails instead of holding a runner for six hours.
 jobs:
   python:
     strategy:
@@ -64,6 +71,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with: { version: "0.13.1", enable-cache: false }
+      # Three gitleaks steps, so a red one names its cause: a failed download is a network problem,
+      # a failed checksum is a tampered or corrupt download, and only the scan reports leaks.
       - name: download gitleaks
         run: curl -fsSL --retry 3 --max-time 120 -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
       - name: check gitleaks against its pinned checksum, then unpack it
@@ -71,4 +82,28 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
       - name: gitleaks over the whole history
-        run: ./gitleaks git --redact --no-banner -v .
+        run: ./gitleaks git --redact --no-banner -v --ignore-gitleaks-allow --log-opts="--all --full-history -m" --config .githooks/gitleaks.toml .
+      - name: the leak check over every tracked file
+        env:
+          CI: "true"
+        run: uv run --script scripts/leakcheck.py --tracked --ci
+      # gitleaks' rules don't cover addresses, so the leak check also reads every commit's patches
+      # (--cc adds a merge's conflict resolutions) and messages, not only today's tree. It reads
+      # them from the baseline on: Dan reviewed the history before it and fixed it forward (Q&A
+      # item 65). A baseline that isn't an ancestor of HEAD fails the step.
+      - name: the leak check over every commit's patches and messages since the baseline
+        env:
+          CI: "true"
+          BASELINE: "5d1b6931e85b38c00bdfee6c8c2d4d17e2dff1e9"
+        run: |
+          git merge-base --is-ancestor "$BASELINE" HEAD
+          git log -p --cc --format='%H%n%B' "$BASELINE..HEAD" > "$RUNNER_TEMP/history.txt"
+          uv run --script scripts/leakcheck.py --message "$RUNNER_TEMP/history.txt" --ci
+
+  shellcheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: shellcheck .githooks/pre-commit .githooks/commit-msg .githooks/pre-push .githooks/pre-merge-commit

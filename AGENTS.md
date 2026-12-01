@@ -7,12 +7,7 @@ runs each session, and as a user instruction it outranks every skill's defaults 
 **Size:** large · **Visibility:** public · **Demo:** the Pages editor (Phase 4) ·
 **Mode:** attended · **Check:** `make check` · **Work in place:** this folder checks out the
 phase branch. Attended: phase PRs and the fifth stop wait for Dan; fully vibed: the agent merges
-and decides. Made from plan-driven-development 65072f9.
-
-Until the hooks and the leak check exist, `make hooks` installs nothing and there is no denylist:
-every push waits for Dan's OK, after `make leaks` passes, and there is no standing push OK.
-`docs/agents/` isn't built yet either: a close or wip message carries the parts *Commits* lists,
-and Matt's `code-review` has no tracker doc.
+and decides. Made from plan-driven-development 71a6b6b.
 
 ## Commands
 
@@ -95,8 +90,9 @@ restart, re-read the repo before acting, in this order; a summary drops details,
 2. **This file:** size, visibility, demo, mode, any worktree.
 3. **git:** `git fetch` (if it fails, say so in one line); the active branch, the newest non-`main`
    one in `git for-each-ref --sort=-committerdate refs/heads`, matching the newest `Plan:` trailer;
-   ahead (`git log origin/<branch>..HEAD`) and behind (`git log HEAD..origin/<branch>`), upstream
-   set or not; worktrees, stashes, a merge or rebase stopped halfway.
+   `git rev-list --left-right --count origin/<branch>...HEAD`, upstream set or not (behind, then
+   ahead; no such ref, nothing to compare); worktrees, stashes, a merge or rebase stopped halfway. **Two counts above zero is a
+   diverged branch: stop here, before building anything** (*Stops*).
 4. **GitHub:** the phase PR; CI since the branch's last green run.
 5. **`docs/superpowers/`:** the spec's status lines; the plan's Now and boxes, Phase end's included.
 6. **Commits since the newest `close Task`:** a `Plan: … Task N` after it means Task N is open; a
@@ -285,6 +281,7 @@ its list; diagrams never wait. Keep this table true, and extend it as files appe
 |---|---|
 | a name, flag, command or interface | every doc and later listing that names it (grep), the README included |
 | a part or a path: a service, port, account or link | the Architecture diagrams |
+| on a site project, a new `.md` under `docs/superpowers/` (a Q&A page, a retro) | its wrapper and its line on the Design page (the skill's `references/docs-site.md`) |
 | a task's state | the plan's boxes and Now; the spec's status line and scenario statuses |
 
 Never read or create the leak-check denylist: `make hooks` proves it exists and parses. A leak
