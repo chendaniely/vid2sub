@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 19: The Jobs page, open.
+**Now:** Task 20: The Spark's Qwen3-ASR endpoint, open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
@@ -38174,7 +38174,7 @@ Co-Authored-By: <the model's own line>
   tests/e2e/test_jobs.py`, `git commit -F .git/COMMIT_MSG`, then `git log -1
   --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 11: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
+- [x] **Step 11: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
   (`AGENTS.md`, *Reviews*). Worth the reviewers' time: the threads (listeners on the worker
   thread hand changes to each tab's loop, in that session's context, and a closed tab stops
   listening); that a job reads the session's defaults when it starts, never `allow_cloud`; that
@@ -41087,3 +41087,4 @@ fi
 | Task 19 (re-review) | Minor | `frontend/src/lib/jobs.ts` | N-5: every job that ended in one change is named in one announcement, a very long line when a batch fails at once or every queued job is cancelled at shutdown; name the first and count the rest | open |
 | Task 19 (close) | Minor | `tests/e2e/test_jobs.py`, `tests/test_cli_serve.py` | Couldn't verify: the new serve test on Linux and Windows until CI runs, and the jobs browser tests anywhere but this Mac (CI has no e2e job until Task 21); a real Spark's wait and refusals (only loopback fakes and the canned demo); a screen reader on the moved live region | open |
 | Task 19 (close) | Minor | `docs/superpowers/plans/2026-10-23-vid2sub-phase-3.md`, `…-phase-4.md` | Listings stale before Task 19, found by its forward review, for each phase's start: Phase 3 Task 2 Step 8's `runtime.py`, `views.py` and `demo.py` docstring anchors (wrapped or reworded since Tasks 17 and 18; Tasks 4 and 7 chain on them), its `from vid2sub.web.backend import LocalBackend` anchor (twice in the file), Task 5 Step 13's `self._let_sleep()` anchor (unique only as a whole line), Task 6 round 6d's `Editor.tsx` anchor (Tasks 16 to 18); Phase 4 Task 3's `App.tsx` hunks (from before Tasks 16 to 18; a rebase keeps Task 19's jobs import, `JobItem`, the live region), Task 5's `demo.py` import hunk (from before Task 13; keep Task 19's `Runner` and `Callable`), and the Tasks 2 and 3 `server.py` hunks (stale against Phase 3 Task 6 round 6c) | open |
+| Task 19 (CI) | Minor | `src/vid2sub/web/backend.py`, `src/vid2sub/web/server.py` | On Windows with Python 3.12, a path rooted on the current drive (`\films\a.mkv`, no drive letter) passes the fully-qualified check (`os.path.isabs`), which Python 3.13 and later refuse, so the editor's path box (Task 14, `backend`) and the Jobs page's (Task 19, `server._full_paths`) accept it on 3.12 only (spec §6.5 asks for fully qualified); use a check that doesn't depend on the version (a drive and a root, or a UNC share), with a test | open |

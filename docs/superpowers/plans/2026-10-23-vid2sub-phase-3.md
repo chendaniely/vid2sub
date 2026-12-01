@@ -12382,7 +12382,7 @@ def test_paths_typed_into_the_box_become_jobs_whose_progress_reaches_every_tab(
     with tab(client, OUTPUTS) as a, tab(client, OUTPUTS) as b:
         a.until(lambda t: t.has("jobs"))
         assert a.value("jobs")["jobs"] == []
-        a.set(jobs_submit={"n": 1, "paths": ["/films/a.mkv", "~/films/b.mkv"]})
+        a.set(jobs_submit={"n": 1, "paths": [A_MKV, "~/films/b.mkv"]})
 ```
 
   with
@@ -12392,19 +12392,19 @@ def test_queued_jobs_and_their_progress_reach_every_tab(client, rt, gated):
     with tab(client, OUTPUTS) as a, tab(client, OUTPUTS) as b:
         a.until(lambda t: t.has("jobs"))
         assert a.value("jobs")["jobs"] == []
-        rt.queue.submit(["/films/a.mkv", "~/films/b.mkv"])  # as Review's Start queues them
+        rt.queue.submit([A_MKV, "~/films/b.mkv"])  # as Review's Start queues them
 ```
 
   Replace
 
 ```python
-        t.set(jobs_submit={"n": 1, "paths": ["/films/a.mkv", "/films/b.mkv"]})
+        t.set(jobs_submit={"n": 1, "paths": [A_MKV, B_MKV]})
 ```
 
   with
 
 ```python
-        rt.queue.submit(["/films/a.mkv", "/films/b.mkv"])
+        rt.queue.submit([A_MKV, B_MKV])
 ```
 
   Replace
