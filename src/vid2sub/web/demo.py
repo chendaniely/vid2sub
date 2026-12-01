@@ -39,7 +39,7 @@ import re
 import shutil
 import sys
 import tempfile
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -48,6 +48,7 @@ from vid2sub.cache import Cache
 from vid2sub.config import Config, ModelEntry
 from vid2sub.engines.base import ChunkResult, EngineError, ModelStamp
 from vid2sub.engines.clients import KeyRing, RunPolicy
+from vid2sub.jobs import Runner
 from vid2sub.media.identity import full_sha256, identify
 from vid2sub.media.probe import probe
 from vid2sub.media.tools import Tools, input_args, run_tool
@@ -250,11 +251,11 @@ def runtime_for(copy: Path, tools: Tools) -> runtime.Runtime:
     return replace(built, backend=backend)
 
 
-def only_inside(copy: Path, runner):
+def only_inside(copy: Path, runner: Runner) -> Runner:
     """`runner`, for sources in the demo's copy; any other fails without being touched."""
     folder = copy.resolve()
 
-    def run(source: str, events: Event, cancelled) -> InputResult:
+    def run(source: str, events: Event, cancelled: Callable[[], bool]) -> InputResult:
         try:
             inside = Path(source).expanduser().resolve().is_relative_to(folder)
         except (OSError, ValueError):

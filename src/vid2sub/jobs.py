@@ -6,11 +6,11 @@ finished results are already on disk (Dan, 2026-10-14). One worker runs one job 
 because the Spark's whisper serves one request at a time anyway. Cancel takes a queued job out of
 the queue, or asks the running one to stop at its next check, between chunks or translation
 batches (`pipeline.Cancelled`; the Phase 2 plan's Decision 7), and says it is `stopping` until
-then, so every tab can tell. Listeners are called after every
-change of state, stage or progress, on the thread that made it (the worker, or the caller of
-`submit`, `cancel` or `close`); one that raises is logged and the queue carries on, and one
-can stop listening (a tab that closed). The log names
-jobs by id and errors by kind, never an input, a title or a path (spec §6.8).
+then, so every tab can tell; a job waiting out a refusal or a dropped connection says what it
+waits for (`waiting`). Listeners are called after every change of state, stage or progress, on
+the thread that made it (the worker, or the caller of `submit`, `cancel` or `close`); one that
+raises is logged and the queue carries on, and one can stop listening (a tab that closed). The
+log names jobs by id and errors by kind, never an input, a title or a path (spec §6.8).
 """
 
 from __future__ import annotations

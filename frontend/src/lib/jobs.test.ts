@@ -24,6 +24,7 @@ describe("a job in words (spec §19.2: \"transcribing 7/11\")", () => {
   it("says what a finished job did, why one failed, and that one was cancelled", () => {
     expect(jobLine({ ...JOB, state: "done", status: "done", written: ["a.en.srt", "a.ja.srt"] })).toBe("done: wrote a.en.srt, a.ja.srt");
     expect(jobLine({ ...JOB, state: "done", status: "done" })).toBe("done: the subtitles were up to date");
+    expect(jobLine({ ...JOB, state: "done", status: "skipped" })).toBe("skipped: its subtitles are already there");
     expect(jobLine({ ...JOB, state: "done", status: "uncertain", reason: "ja or zh?" })).toBe("the language is unclear: ja or zh?");
     expect(jobLine({ ...JOB, state: "failed", status: "failed", reason: "couldn't reach the server" })).toBe("failed: couldn't reach the server");
     expect(jobLine({ ...JOB, state: "failed" })).toBe("failed: see the log");
