@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import atexit
 import contextlib
+import logging
 import os
 import shutil
 import signal
@@ -45,13 +46,15 @@ import socket
 import subprocess
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from vid2sub import exitcodes
 from vid2sub.commands._common import CommandError, Output, fail, load
 from vid2sub.web import WWW
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     import uvicorn
@@ -165,7 +168,10 @@ def run(args: argparse.Namespace) -> int:
             rt.queue.close()
         raise
     browser = config.server.open_browser and not args.no_browser
-    return serve(app, sock, token=token, open_browser=browser, out=out)
+    # No queued job starts once shutdown begins, after a first or a second Ctrl-C (a second skips
+    # the lifespan, where the queue is also closed and joined on a graceful stop); never waits.
+    return serve(app, sock, token=token, open_browser=browser, out=out,
+                 on_stop=lambda: rt.queue.close(timeout=0))
 
 
 def _demo() -> tuple[Path, Tools]:
@@ -187,15 +193,40 @@ def _demo() -> tuple[Path, Tools]:
 
 
 def serve(app: ASGIApp, sock: socket.socket, *, token: str, open_browser: bool,
-          out: Output) -> int:
+          out: Output, on_stop: Callable[[], None] | None = None) -> int:
     """Run `app` on the listening `sock` until Ctrl-C or SIGTERM, with the link printed and, if
-    asked, the browser opened on the redirect file. Blocks; call it from the main thread."""
+    asked, the browser opened on the redirect file. Blocks; call it from the main thread.
+    `on_stop` runs once, as shutdown begins: when the signal arrives (uvicorn 0.54 `handle_exit`),
+    since a Ctrl-C that also ends the running job's child would otherwise let the next job start
+    in the 0.1 s before `main_loop` calls `shutdown`, and again at the top of `Server.shutdown`
+    for a stop that came by other means, before its wait for open responses. What it raises is
+    logged by type and never stops the shutdown."""
     import uvicorn
 
     from vid2sub.web import auth
 
     port = sock.getsockname()[1]
+
+    stopped = [False]
+
+    def stop() -> None:
+        if on_stop is None or stopped[0]:
+            return
+        stopped[0] = True
+        try:
+            on_stop()
+        except Exception as err:  # noqa: BLE001 - nothing here may stop the shutdown
+            log.error("the stop hook raised %s", type(err).__name__)
+
     class Server(uvicorn.Server):
+        def handle_exit(self, sig: int, frame: object) -> None:
+            stop()
+            super().handle_exit(sig, frame)
+
+        async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+            stop()
+            await super().shutdown(sockets)
+
         @contextlib.contextmanager
         def capture_signals(self) -> Iterator[None]:
             """uvicorn's, and when it has handed the signals back (and replayed any it caught

@@ -11,8 +11,10 @@ so a request to localhost could never sign in anyway. FastAPI's own pages (`/doc
 `/openapi.json`) are off: they load scripts from a CDN, and the engine makes no third-party
 requests (§6.3). `/healthz` says only `{"ok": true}` (§6.1). The Shiny app is passed in, made by
 its own module once `runtime.configure()` has run; the mount doesn't pass lifespan events on, so
-anything that must happen at shutdown goes in this app's lifespan. Stopping the engine closes the
-job queue, which cancels what waits and asks the running job to stop (§17.1).
+anything that must happen at shutdown goes in this app's lifespan. `vid2sub serve` closes the job
+queue as shutdown begins (its stop hook), which cancels what waits and asks the running job to
+stop (§17.1), and this lifespan joins it on a graceful stop; a running job's child process is
+left to finish its step (Decision 7), and a second Ctrl-C skips the lifespan.
 """
 
 from __future__ import annotations

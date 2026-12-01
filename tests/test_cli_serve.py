@@ -120,7 +120,8 @@ class Serving:
         return self.log.read_text(encoding="utf-8", errors="replace")
 
 
-def _child(tmp_path: Path, n: int, args: tuple[str, ...], toml: str, env: dict | None):
+def _child(tmp_path: Path, n: int, args: tuple[str, ...], toml: str, env: dict | None,
+           code: str = CHILD):
     www = tmp_path / "www"
     www.mkdir(exist_ok=True)
     (www / "ui.js").write_text("// built\n", encoding="utf-8")
@@ -130,7 +131,7 @@ def _child(tmp_path: Path, n: int, args: tuple[str, ...], toml: str, env: dict |
     config.write_text(toml, encoding="utf-8")
     child_env = {k: v for k, v in os.environ.items() if k != "BROWSER"}
     child_env.update({"TMPDIR": str(scratch), **(env or {})})
-    command = [sys.executable, "-c", CHILD, str(www), "serve", "--config", str(config), *args]
+    command = [sys.executable, "-c", code, str(www), "serve", "--config", str(config), *args]
     return command, child_env, scratch
 
 
@@ -151,14 +152,15 @@ def start(tmp_path):
     printed, so it is read from the redirect file whose path is."""
     started: list[Serving] = []
 
-    def run(*args: str, toml: str = "", env: dict | None = None,
-            ignore_hangup: bool = False) -> Serving:
-        command, child_env, scratch = _child(tmp_path, len(started), args, toml, env)
+    def run(*args: str, toml: str = "", env: dict | None = None, ignore_hangup: bool = False,
+            code: str = CHILD, own_group: bool = False) -> Serving:
+        command, child_env, scratch = _child(tmp_path, len(started), args, toml, env, code)
         log = tmp_path / f"serve{len(started)}.log"
         with log.open("wb") as out:
             if ignore_hangup:  # `nohup`'s doing: an ignored signal stays ignored across exec
                 command = [sys.executable, "-c", NOHUP, *command]
-            proc = subprocess.Popen(command, env=child_env, stdout=out, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(command, env=child_env, stdout=out, stderr=subprocess.STDOUT,
+                                    start_new_session=own_group)
         stopper = Serving(proc, log, scratch, 0, "")  # tracked at once, so a run that never
         started.append(stopper)  # names a redirect file is still stopped at teardown
         deadline = time.monotonic() + 60
@@ -548,3 +550,81 @@ def test_open_browser_false_or_no_browser_opens_nothing(start, tmp_path, args, t
         time.sleep(0.1)
     assert len(serving.folders()) == 1  # the redirect file still works by hand
     serving.stop()
+
+
+# Task 19's ruling (the Spec review's last section): the queue closes as shutdown begins, so a
+# Ctrl-C that reaches the running job's child (a terminal sends it to the whole process group)
+# doesn't let the next queued job start, and nothing it starts outlives the engine. This child
+# runs the real `vid2sub serve` with a stand-in runner: each job starts a long child through
+# `run_tool`, its command line carrying a marker, after leaving a file saying it started.
+JOBS_PATCH = r"""
+import os
+import sys
+from pathlib import Path
+
+from vid2sub.media.tools import run_tool
+from vid2sub.pipeline import InputResult
+from vid2sub.web import runtime
+
+MARKER = os.environ["JOBS_MARKER"]
+MARKS = Path(os.environ["JOBS_MARKS"])
+
+
+def standin(source, events, cancelled):
+    (MARKS / f"{source}.started").write_text("x")
+    run_tool([sys.executable, "-c", "import time; time.sleep(60)", MARKER], cwd=MARKS,
+             timeout=90, check=False)
+    return InputResult(input=source, status="done")
+
+
+_build = runtime.build
+runtime.build = lambda config, **kw: _build(config, runner=standin, **kw)
+_shiny = serve.shiny_app
+
+
+def shiny_app():
+    runtime.current().queue.submit(["first", "second"])
+    return _shiny()
+
+
+serve.shiny_app = shiny_app
+"""
+JOBS_CHILD = CHILD.replace("raise SystemExit(main(", JOBS_PATCH + "raise SystemExit(main(")
+
+
+def _marked(marker: str) -> list[str]:
+    listing = subprocess.run(["ps", "-axo", "pid=,args="], capture_output=True, text=True,
+                             check=True).stdout
+    return [line for line in listing.splitlines() if marker in line]
+
+
+@POSIX
+@pytest.mark.parametrize("presses", [1, 2])
+def test_ctrl_c_stops_the_queue_so_no_job_starts_after_it_and_no_child_outlives_the_engine(
+        start, tmp_path, presses):
+    marker = f"vid2sub-test-marker-{os.urandom(6).hex()}"
+    marks = tmp_path / "marks"
+    marks.mkdir()
+    serving = start("--port", "0", "--no-browser", code=JOBS_CHILD, own_group=True,
+                    env={"JOBS_MARKER": marker, "JOBS_MARKS": str(marks)})
+    try:
+        deadline = time.monotonic() + 30
+        while not (marks / "first.started").exists():
+            assert time.monotonic() < deadline, "the first job never started"
+            time.sleep(0.05)
+        cookie = _cookie(serving)
+        with socket.create_connection(("127.0.0.1", serving.port), timeout=10) as held:
+            held.sendall(f"GET /stream HTTP/1.1\r\nHost: 127.0.0.1:{serving.port}\r\n"
+                         f"Cookie: {cookie}\r\n\r\n".encode())
+            held.recv(1024)  # streaming: uvicorn's grace wait for open responses will run
+            os.killpg(serving.proc.pid, signal.SIGINT)  # what a terminal's Ctrl-C does
+            if presses == 2:
+                time.sleep(1)
+                os.killpg(serving.proc.pid, signal.SIGINT)
+            serving.proc.wait(timeout=30)
+        time.sleep(0.5)  # a job that was going to start has had its chance
+        assert not (marks / "second.started").exists(), "a job started after Ctrl-C"
+        assert _marked(marker) == [], "a child outlived the engine"
+    finally:
+        for line in _marked(marker):
+            os.kill(int(line.split()[0]), signal.SIGKILL)
