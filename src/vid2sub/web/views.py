@@ -87,8 +87,8 @@ def jobs_view(jobs: Sequence[JobView]) -> dict[str, Any]:
                     "status": r.status if r else None,
                     "reason": (r.reason or None) if r is not None and not finished else None,
                     "hint": j.hint or None, "written": list(r.written) if r else [],
-                    "notes": list(r.notes) if r else [], "stopping": j.stopping, "waiting": j.waiting,
-                    "can_open": j.state == "done" and finished})
+                    "notes": list(r.notes) if r else [], "stopping": j.stopping,
+                    "waiting": j.waiting, "can_open": j.state == "done" and finished})
     return {"jobs": out}
 
 

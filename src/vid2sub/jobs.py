@@ -141,7 +141,7 @@ class Queue:
             with self._lock:
                 while not self._waiting and not self._closed:
                     self._lock.wait()
-                if not self._waiting:
+                if self._closed or not self._waiting:
                     return
                 job_id = self._waiting.popleft()
                 self._running = job_id

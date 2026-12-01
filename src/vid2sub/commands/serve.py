@@ -196,11 +196,11 @@ def serve(app: ASGIApp, sock: socket.socket, *, token: str, open_browser: bool,
           out: Output, on_stop: Callable[[], None] | None = None) -> int:
     """Run `app` on the listening `sock` until Ctrl-C or SIGTERM, with the link printed and, if
     asked, the browser opened on the redirect file. Blocks; call it from the main thread.
-    `on_stop` runs once, as shutdown begins: when the signal arrives (uvicorn 0.54 `handle_exit`),
-    since a Ctrl-C that also ends the running job's child would otherwise let the next job start
-    in the 0.1 s before `main_loop` calls `shutdown`, and again at the top of `Server.shutdown`
-    for a stop that came by other means, before its wait for open responses. What it raises is
-    logged by type and never stops the shutdown."""
+    `on_stop` runs once, as shutdown begins, whichever of two places comes first: when the signal
+    arrives (uvicorn 0.54 `handle_exit`), since a Ctrl-C that also ends the running job's child
+    would otherwise let the next job start in the 0.1 s before `main_loop` calls `shutdown`; or
+    at the top of `Server.shutdown`, for a stop that came by other means, before its wait for
+    open responses. What it raises is logged by type and never stops the shutdown."""
     import uvicorn
 
     from vid2sub.web import auth

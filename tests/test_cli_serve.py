@@ -593,7 +593,7 @@ JOBS_CHILD = CHILD.replace("raise SystemExit(main(", JOBS_PATCH + "raise SystemE
 
 
 def _marked(marker: str) -> list[str]:
-    listing = subprocess.run(["ps", "-axo", "pid=,args="], capture_output=True, text=True,
+    listing = subprocess.run(["ps", "-A", "-o", "pid=,args="], capture_output=True, text=True,
                              check=True).stdout
     return [line for line in listing.splitlines() if marker in line]
 
