@@ -1,12 +1,16 @@
 """The endpoint engine: any OpenAI-shaped /v1/audio/transcriptions server (spec §9.3).
 
-The Spark's whisper.cpp behind llama-swap, OpenAI, or a local whisper.cpp server. The entry's
-`parser` picks the response shape. Requests ask for `verbose_json`, send the language and prompt
-when given, the entry's `request_extra` as further form fields (spec §9.3; Dan, Q&A item 55: the
-Spark's whisper.cpp gets `max_context = 0`), and the chunk as `chunk-NNNN.flac`. If the server
-says which model answered (local-ai Phase 3's `x-spark-model`), a different model from the one
-asked for fails the chunk: vid2sub never accepts a substitute (spec §9.6, §17.4). The Spark
-reports no model revision today, so stamps say `unknown`.
+The Spark's whisper.cpp behind llama-swap, local-ai's speech service (Qwen3-ASR with its forced
+aligner, answering in OpenAI's shape), OpenAI, or a local whisper.cpp server. The entry's `parser`
+picks the response shape. Requests ask for `verbose_json`, send the language and prompt when
+given, the entry's `request_extra` as further form fields (spec §9.3; Dan, Q&A item 55: the
+Spark's whisper.cpp gets `max_context = 0`), and the chunk as `chunk-NNNN.flac`. The engine is
+named for its parser, except that a Qwen3-ASR model is `qwen3-asr` whatever its parser (spec
+§9.1): local-ai's how-to configures its speech service with `parser = "openai"`, and detection
+must not take Qwen's `zh` for Whisper's ambiguous one (Phase 2 plan, Task 20). If the server says
+which model answered (local-ai Phase 3's `x-spark-model`), a different model from the one asked
+for fails the chunk: vid2sub never accepts a substitute (spec §9.6, §17.4). The Spark reports no
+model revision today, so stamps say `unknown`.
 """
 
 from __future__ import annotations
@@ -25,8 +29,9 @@ class EndpointEngine:
                  policy: clients.RunPolicy, keys: clients.KeyRing):
         self.model_name = name
         self.entry = entry
-        self.name = entry.parser or "openai"
         catalog = CATALOG.get(entry.catalog or "")
+        qwen = catalog is not None and catalog.family == "qwen3-asr"
+        self.name = "qwen3-asr" if qwen else (entry.parser or "openai")
         self.max_chunk_s = catalog.max_chunk_s if catalog else 300.0
         self.supports_prompt = catalog.supports_prompt if catalog else True
         self._key_env = config.endpoints[entry.endpoint].key_env

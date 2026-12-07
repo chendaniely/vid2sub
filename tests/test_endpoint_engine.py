@@ -1,10 +1,13 @@
+import json
 from email import policy
 from email.parser import BytesParser
+from pathlib import Path
 
 import numpy as np
 import pytest
 from fakes import FakeServer, closed_port_url
 
+from vid2sub import detect
 from vid2sub.config import Config, Endpoint, ModelEntry
 from vid2sub.engines.base import Chunk, EngineError
 from vid2sub.engines.clients import KeyRing, RunPolicy
@@ -167,3 +170,55 @@ def test_whisper_cpp_detection_without_probabilities_knows_nothing():
 def test_openai_detection_reports_the_language_it_decoded_in():
     with FakeServer([(200, {"language": "japanese", "segments": []}, {})]) as srv:
         assert openai_engine(srv.url).detect_language(chunk()) == {"ja": 1.0}
+
+
+# Phase 2, Task 20: local-ai's speech service, Qwen3-ASR with its forced aligner (S22)
+
+SPEECH_ANSWER = json.loads((Path(__file__).parent / "fixtures" / "speech-service"
+                            / "documented-shape.en.json").read_text(encoding="utf-8"))
+ZH_ANSWER = {"language": "zh", "text": "我们走吧。", "duration": 2.0,
+             "segments": [{"id": 0, "start": 0.1, "end": 0.9, "text": "我们走吧。"}],
+             "words": [{"word": ch, "start": 0.1 + i * 0.2, "end": 0.3 + i * 0.2}
+                       for i, ch in enumerate("我们走吧")]}
+
+
+def speech_engine(url):
+    """local-ai's how-to config for its speech service (no key, `parser = "openai"`), beside the
+    Spark's front, whose key must never reach it."""
+    cfg = Config(endpoints={"spark": Endpoint(base_url=url, key_env="SPARK_API_KEY"),
+                            "spark-speech": Endpoint(base_url=url)},
+                 models={"spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b",
+                                                  endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                  parser="openai", local=True)})
+    return EndpointEngine("spark-qwen", cfg.models["spark-qwen"], cfg, RunPolicy(),
+                          KeyRing(environ={"SPARK_API_KEY": SECRET}))
+
+
+def test_a_qwen3_asr_model_is_named_qwen3_asr_whatever_its_parser_and_takes_qwens_chunk_limit():
+    e = speech_engine("http://127.0.0.1:9/v1")
+    assert e.name == "qwen3-asr" and e.max_chunk_s == 180
+    assert e.stamp().engine == "qwen3-asr" and e.stamp().label == "qwen3-asr-1.7b@unknown"
+
+
+def test_the_speech_service_gets_vid2subs_own_codes_and_no_key_and_its_words_come_back_timed():
+    with FakeServer([(200, SPEECH_ANSWER, {})]) as srv:
+        result = speech_engine(srv.url).transcribe(chunk(), language="yue", prompt="")
+    req = srv.requests[0]
+    form = req.form()
+    assert req.path == "/v1/audio/transcriptions"
+    assert form["file"] == ("chunk-0003.flac", b"fLaC-fake")
+    assert form["model"][1] == b"qwen3-asr-1.7b" and form["language"][1] == b"yue"
+    assert SECRET not in json.dumps(req.headers)
+    words = result.parsed.segments[0].words
+    assert [w.text for w in words[:3]] == ["be", " very", " brief."]
+    assert all(w.timed for w in words) and result.parsed.language == "en"
+
+
+def test_chinese_the_speech_service_hears_is_mandarin_not_whispers_ambiguous_zh():
+    samples = np.zeros(16 * 60_000, dtype=np.int16)
+    with FakeServer(responder=lambda req: (200, ZH_ANSWER, {})) as srv:
+        found = detect.detect(speech_engine(srv.url), samples, [(0, 60_000)], 60_000,
+                              encode=lambda s: b"fLaC-fake")
+    assert len(srv.requests) == 3 and all("language" not in r.form() for r in srv.requests)
+    assert (found.language, found.ambiguous_zh_yue, found.uncertain) == ("zh", False, False)
+    assert found.detector == "qwen3-asr"
