@@ -129,7 +129,13 @@ def _endpoints(config: Config, environ: Mapping[str, str], offline: bool) -> lis
             out.append(Check(f"endpoint {name}", True, f"serves {len(served)} model(s)",
                              essential=False))
         except EngineError as err:
-            out.append(Check(f"endpoint {name}", False, str(err), err.hint, essential=False))
+            hint = err.hint
+            if err.kind == "connection":
+                # The fix for where the endpoint's model is, as `vid2sub models` names it: local-ai's
+                # speech service needs `make speech`, not only the tunnel.
+                hint = clients.unreachable_hint(
+                    next((m for m in config.models.values() if m.endpoint == name), None))
+            out.append(Check(f"endpoint {name}", False, str(err), hint, essential=False))
     return out
 
 

@@ -2,10 +2,12 @@ import json
 import sys
 
 import pytest
+from fakes import closed_port_url
 
 from vid2sub import config as c
 from vid2sub.cli import main
 from vid2sub.commands import doctor
+from vid2sub.config import Config, Endpoint, ModelEntry
 from vid2sub.media.tools import Tools
 
 
@@ -74,3 +76,21 @@ def test_a_passing_check_shows_no_fix_and_a_failing_one_does(tmp_path, monkeypat
         lambda cls: Tools(ffmpeg=None, ffprobe=None, deno=None)))
     lines = doctor_lines(capsys, tmp_path)
     assert lines["ffmpeg"].startswith("✗") and "→ install ffmpeg 6 or later" in lines["ffmpeg"]
+
+
+def test_doctor_names_make_speech_for_the_speech_service_and_the_tunnel_for_any_other_endpoint():
+    # Task 20, Spec review Important 1: the hint is the model's, as `vid2sub models` gives it.
+    url = closed_port_url()
+    cfg = Config(endpoints={"spark": Endpoint(base_url=url), "spark-speech": Endpoint(base_url=url)},
+                 models={"turbo": ModelEntry(catalog="whisper-large-v3-turbo", endpoint="spark",
+                                             model="whisper-large-v3-turbo", parser="whisper.cpp",
+                                             local=True),
+                         "spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b",
+                                                  endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                  parser="openai", local=True)})
+    found = {ch.name: ch for ch in doctor._endpoints(cfg, {}, offline=False)}
+    assert not found["endpoint spark-speech"].ok
+    assert "make speech" in found["endpoint spark-speech"].hint
+    assert "phase-2a" in found["endpoint spark-speech"].hint
+    assert "make tunnel" in found["endpoint spark"].hint
+    assert "make speech" not in found["endpoint spark"].hint
