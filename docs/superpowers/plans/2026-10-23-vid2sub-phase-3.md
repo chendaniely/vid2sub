@@ -19444,8 +19444,7 @@ def test_the_fakes_have_the_fields_of_the_installed_faster_whisper():
 
 ```
 
-  In `tests/README.md`, below the `make check` item (its second line is
-  `  gitleaks. It runs no browser or live test.`), add:
+  In `tests/README.md`, below the `make check` item (its last line is `  own.`), add:
 
 ```markdown
 - faster-whisper's field and signature checks (`tests/test_faster_whisper_engine.py`) need the
@@ -19458,14 +19457,15 @@ def test_the_fakes_have_the_fields_of_the_installed_faster_whisper():
   replace
 
 ```markdown
-`frontend` (typecheck, Vitest, build), `e2e`, `leaks`.
+`frontend` (typecheck, Vitest, build), `e2e`, `leaks`, `shellcheck` (the git hooks).
 ```
 
   with
 
 ```markdown
-`frontend` (typecheck, Vitest, build), `e2e`, `leaks`, and `whisper` (Ubuntu and Windows ×
-Python 3.12, with the `whisper` extra, so faster-whisper's field check runs instead of skipping).
+`frontend` (typecheck, Vitest, build), `e2e`, `leaks`, `shellcheck` (the git hooks), and
+`whisper` (Ubuntu and Windows × Python 3.12, with the `whisper` extra, so faster-whisper's field
+check runs instead of skipping).
 ```
 
 - [ ] **Step 4: Run the checks; they pass.** `uv run pytest tests/test_ci_workflow.py

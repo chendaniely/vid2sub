@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 22: The docs, open.
+**Now:** Task 23: The M2 exit test (with Dan), open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
@@ -40805,6 +40805,16 @@ and the web app's parts as built, solid.
 - **Left alone:** the CHANGELOG (the phase end's step 7), the spec's status line (the phase end's)
   and its scenario rows (each task's close sets its own).
 
+**Built differently** (the listing's own steps stay as planned). The build applied every edit as
+listed (31b48ce, e2e890a). The close's self-review checked each claim against the code (a
+subagent's pass, `task-22-claims-check.md` in the SDD workspace) and corrected three in the close
+commit: **Insert** makes a 2-second cue that starts at the playhead, or at the selected cue's end
+when the playhead is inside a cue (`Editor.tsx`'s `insert`), not always at the playhead;
+Ctrl/⌘+Shift+S splits only in a source cell; and `make check` is not everything CI checks since
+Task 21's `e2e` job, so the README's Develop list, `tests/README.md` and `make help` say CI also
+runs the browser tests. It also rewrapped the README lines earlier forward rewrites left past 100
+columns.
+
 **Files:**
 - Modify: `README.md` (the status line; the frontend build under Install; `vid2sub cache clear`
   and `vid2sub serve` under Use; a new section, The editor; Develop), `tests/README.md` (`make
@@ -40823,8 +40833,8 @@ The `make check` counts below come from a clone with Tasks 2–21 and Task 20's 
 42 deselected, so the Run order note gives the offset from these to the real ones. What matters is
 no failure, ruff's `All checks passed!` and gitleaks' `no leaks found`.
 
-- [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1: The README.** Five edits, each anchor once in the file. Replace the status line
+- [x] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
+- [x] **Step 1: The README.** Five edits, each anchor once in the file. Replace the status line
 
 ```markdown
 Status: Phase 1 (M1, the command line) is built; Phase 2 (M2, the web editor) is being planned.
@@ -41036,7 +41046,7 @@ macOS and Windows, typechecks, tests and builds the frontend, and runs the brows
 Chromium.
 ````
 
-- [ ] **Step 2: Check it.** The model table and the targets:
+- [x] **Step 2: Check it.** The model table and the targets:
 
 ```bash
 cp README.md .git/README.edited && make readme && cmp README.md .git/README.edited && echo "model table unchanged"
@@ -41047,7 +41057,7 @@ diff <(grep -oE '^make [a-z0-9-]+' README.md | cut -d' ' -f2 | sort) <(make help
   `make help` lists, and no other). Then `make check`. Expected:
   `1064 passed, 2 skipped, 40 deselected` twice, `Test Files  20 passed (20)`,
   `Tests  99 passed (99)`, `All checks passed!`, `no leaks found`.
-- [ ] **Step 3: Commit.** Write the message to `.git/COMMIT_MSG`:
+- [x] **Step 3: Commit.** Write the message to `.git/COMMIT_MSG`:
 
 ```text
 docs(readme): 🤖 the README says how to build and run the editor, what its keys and screens do, and every make target
@@ -41099,7 +41109,7 @@ Co-Authored-By: <the model's own line>
   `git add README.md`, `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'`
   shows `Plan:`.
 
-- [ ] **Step 4: `tests/README.md`.** Replace its first item
+- [x] **Step 4: `tests/README.md`.** Replace its first item
 
 ```markdown
 - `uv run pytest` runs everything except live tests. Tests marked `media` need ffmpeg and
@@ -41140,7 +41150,7 @@ Co-Authored-By: <the model's own line>
   and keeps them when the job fails.
 ```
 
-- [ ] **Step 5: `docs/architecture.md`.** Task 12 made the first diagram's browser and
+- [x] **Step 5: `docs/architecture.md`.** Task 12 made the first diagram's browser and
   `vid2sub serve` solid (their labels, their two arrows and the class line), so nothing in that
   diagram changes here. At the end of the file, after the first diagram's closing fence, append,
   one blank line first:
@@ -41215,7 +41225,7 @@ flowchart TB
 ```
 ````
 
-- [ ] **Step 6: Check it.** Every name the new section uses is in the code:
+- [x] **Step 6: Check it.** Every name the new section uses is in the code:
 
 ```bash
 uv run python - <<'PY'
@@ -41250,7 +41260,7 @@ grep -c -- '-\.->' docs/architecture.md
   `missing: ['jobs.Queues']`), then `2`, the dashed arrows to faster-whisper and Pages (Task 20
   drew local-ai's speech service solid). The diagrams render on GitHub's view of the file; this listing's were rendered with mermaid 11.4.1
   in Chromium. Then `make check`. Expected: as in Step 2.
-- [ ] **Step 7: Commit.** Write the message to `.git/COMMIT_MSG`:
+- [x] **Step 7: Commit.** Write the message to `.git/COMMIT_MSG`:
 
 ```text
 docs: 🤖 the tests README covers Vitest and the browser tests, and the architecture page draws the web app as built
@@ -41289,7 +41299,7 @@ Co-Authored-By: <the model's own line>
   `git add tests/README.md docs/architecture.md`, `git commit -F .git/COMMIT_MSG`, then
   `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 8: Review, look forward, close.** The Tier 3 self-review from
+- [x] **Step 8: Review, look forward, close.** The Tier 3 self-review from
   `$(cat .git/TASK_BASE)` (*Standards*, *Spec*) plus `make check`. Worth checking: each claim
   against the code it describes (a label, a key, a limit); no edit inside the model table or the
   Spark's nodes; every `make` target named; British spelling. Grep `README.md`, `tests/README.md`,

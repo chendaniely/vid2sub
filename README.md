@@ -243,24 +243,25 @@ While a cell is being edited, typing goes to the text and only these act:
 | Key | What it does |
 |---|---|
 | Ctrl/⌘+Enter | keep the text |
-| Ctrl/⌘+Shift+S | split the cue at the caret |
+| Ctrl/⌘+Shift+S | split the cue at the caret (in a source cell) |
 | Ctrl/⌘+M | merge with the next cue |
 | Esc | stop editing, leaving the text as it was |
 
 A key pressed while a Japanese or Chinese input method is composing never acts, so Enter commits
 the candidate and nothing else. The buttons above the cue list do the same, plus **Insert** (a
-cue reading "…" at the playhead, opened for editing), **Delete**, and **Find and replace** across
-tracks, with **Add to glossary**. Beside the player: which captions show, the speed (0.75×, 1×,
-1.25×), **Loop this cue** and **Follow playback**.
+2-second cue reading "…", opened for editing: it starts at the playhead, or at the selected cue's
+end when the playhead is inside a cue, and stops short of the next one), **Delete**, and **Find
+and replace** across tracks, with **Add to glossary**. Beside the player: which captions show, the
+speed (0.75×, 1×, 1.25×), **Loop this cue** and **Follow playback**.
 
 **Retranslate** asks the translation model again. **Retranslate this cue**, or **Retranslate N
 cues** for a run selected with Shift+↑/↓ (the selected cue: "the current cue" is the one playing),
 replaces those translations, even ones you edited; **Retranslate stale** redoes every stale or
 untranslated cue of the translation shown, and never one you edited. While it runs, that
 translation's lines can't be edited and a line says so; other edits wait and apply when it
-finishes. A box open when you press it is saved first. It uses the translation model your configuration's route picks. **Allow cloud
-models** starts unticked and unticks itself after every request, so a cloud model is used only
-for the request you ticked it for.
+finishes. A box open when you press it is saved first. It uses the translation model your
+configuration's route picks. **Allow cloud models** starts unticked and unticks itself after
+every request, so a cloud model is used only for the request you ticked it for.
 
 **Save** writes a version of each changed track into the sidecar, then the subtitle files: SRT
 always, and ASS too when **ASS too** is ticked (it starts ticked where the episode had ASS files,
@@ -277,10 +278,10 @@ the cue list stays empty until you pick. A subtitle file edited in another progr
 a version of its own when you open the episode again, and the editor says it kept your outside
 edit. Unsaved edits are kept in the browser too, each tab's on its own: after a crash, opening
 the episode offers every tab's, each with its time, to restore (**Restore them**) or set aside
-(**Discard**). A restored draft is replayed one step at a time, and cleared once every step of it was done
-again; at the first step that no longer fits the episode (a line a retranslation replaced, say)
-it stops, says how many steps were restored, and keeps the draft. Closing the tab with unsaved edits asks
-first.
+(**Discard**). A restored draft is replayed one step at a time, and cleared once every step of it
+was done again; at the first step that no longer fits the episode (a line a retranslation
+replaced, say) it stops, says how many steps were restored, and keeps the draft. Closing the tab
+with unsaved edits asks first.
 
 **Settings**, in the top bar, shows the endpoints and models `vid2sub.toml` declares, read-only
 (change them in the file), with each endpoint's key shown only as set or not. **Test** asks an
@@ -336,8 +337,8 @@ make test          # pytest, without the live and browser tests (media tests nee
 make test-utc      # the same under TZ=UTC, as on CI's Ubuntu runners
 make test-js       # typecheck the frontend and run its Vitest tests
 make e2e           # build, then the browser tests in Playwright's Chromium
-make check         # everything CI checks: the suite, again under UTC, the frontend's tests,
-                   # lint, the leak scan
+make check         # the suite, again under UTC, the frontend's tests, lint, the leak scan
+                   # (CI runs these, and the browser tests: make e2e)
 make lint          # ruff
 make actionlint    # lint the GitHub workflows
 make leaks         # the leak check over every tracked file, then gitleaks over the history

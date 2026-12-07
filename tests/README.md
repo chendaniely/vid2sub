@@ -3,8 +3,9 @@
 - `uv run pytest` (`make test`) runs everything except the live and browser tests: `addopts` in
   `pyproject.toml` deselects the `live` and `e2e` markers. Tests marked `media` need ffmpeg and
   ffprobe; they skip without them unless `VID2SUB_REQUIRE_FFMPEG=1` (`make check` and CI set it).
-- `make check` is what CI checks: the suite, again under `TZ=UTC`, the frontend's tests, ruff and
-  gitleaks. It runs no browser or live test.
+- `make check` runs the suite, again under `TZ=UTC`, the frontend's tests, ruff and the leak
+  scan, as CI does. It runs no browser or live test; CI runs the browser tests in a job of their
+  own.
 - Live tests (`make live`, or `uv run pytest -m live`) use real models and networks, opt-in:
   - `VID2SUB_LIVE_MLX=1` on an Apple Silicon Mac with `uv sync --extra mac`: Qwen3-ASR on the
     speech fixture (downloads the model on first run).

@@ -55,7 +55,7 @@ leaks: ## The leak check over every tracked file (with this machine's denylist),
 
 # CI sets VID2SUB_REQUIRE_FFMPEG=1, so check does too: a media test fails instead of skipping.
 check: export VID2SUB_REQUIRE_FFMPEG = 1
-check: test test-utc test-js lint leaks ## Everything CI checks: the suite, again under UTC, the frontend's tests, lint, leaks
+check: test test-utc test-js lint leaks ## The suite, again under UTC, the frontend's tests, lint, leaks (CI also runs make e2e)
 
 hooks: ## Turn this clone's leak and commit-message hooks on, after checking their tools and the denylist
 	@command -v gitleaks >/dev/null || { echo "install gitleaks 8.19 or later first"; exit 1; }

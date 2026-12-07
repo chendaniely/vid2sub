@@ -15106,8 +15106,8 @@ index e5ab0fb..e234b3d 100644
 +make pages         # build the Pages editor into _site/
 +make pages-serve   # serve _site/ as GitHub Pages does
 +make pages-test    # the browser tests against the built Pages site
- make check         # everything CI checks: the suite, again under UTC, the frontend's tests,
-                    # lint, the leak scan
+ make check         # the suite, again under UTC, the frontend's tests, lint, the leak scan
+                    # (CI runs these, and the browser tests: make e2e)
  make lint          # ruff
 @@ -316,6 +379,8 @@ make actionlint    # lint the GitHub workflows
  make leaks         # the leak check over every tracked file, then gitleaks over the history
