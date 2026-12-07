@@ -132,7 +132,8 @@ def candidates(config: Config, keys: clients.KeyRing, *,
                 served[m.endpoint] = (True, "", set(clients.list_models(m.endpoint, ep, keys)),
                                       False)
             except EngineError as err:
-                reason = f"{err} ({err.hint})" if err.hint else str(err)
+                hint = clients.unreachable_hint(m) if err.kind == "connection" else err.hint
+                reason = f"{err} ({hint})" if hint else str(err)
                 served[m.endpoint] = (False, reason, set(),
                                       err.kind in ("connection", "refused"))
         ok, reason, ids, down = served[m.endpoint]

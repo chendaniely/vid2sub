@@ -176,3 +176,21 @@ def test_vid2sub_tomls_auto_reaches_routing_and_detection_through_the_candidates
     assert [x.auto for x in chosen] == [True, True, True]
     assert d.choose_detector(chosen, allow_cloud=False) == "spark-qwen"
     assert suggest("yue", chosen, "transcribe", allow_cloud=False).model == "spark-qwen"
+
+
+def test_an_unreachable_speech_service_says_to_start_make_speech_and_the_front_the_tunnel(
+        monkeypatch):
+    monkeypatch.setattr(d, "mlx_available", lambda: False)
+    url = closed_port_url()
+    cfg = Config(endpoints={"spark": Endpoint(base_url=url),
+                            "spark-speech": Endpoint(base_url=url)},
+                 models={"turbo": ModelEntry(catalog="whisper-large-v3-turbo", endpoint="spark",
+                                             model="whisper-large-v3-turbo", parser="whisper.cpp",
+                                             local=True),
+                         "spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b",
+                                                  endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                  parser="openai", local=True)})
+    cands = {c.name: c for c in d.candidates(cfg, KeyRing(environ={}))}
+    assert cands["spark-qwen"].unreachable and "make speech" in cands["spark-qwen"].reason
+    assert cands["turbo"].unreachable and "make tunnel" in cands["turbo"].reason
+    assert "make speech" not in cands["turbo"].reason

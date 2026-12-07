@@ -37,6 +37,7 @@ class EndpointEngine:
         self._key_env = config.endpoints[entry.endpoint].key_env
         self._secrets = keys.secrets(config)
         self._client = clients.transcription_client(name, entry, config, policy, keys)
+        self._down_hint = clients.unreachable_hint(entry)
 
     def _post(self, chunk: Chunk, *, language: str | None, prompt: str) -> ChunkResult:
         params: dict = {"model": self.entry.model, "response_format": "verbose_json"}
@@ -51,7 +52,8 @@ class EndpointEngine:
             params["extra_body"] = dict(self.entry.request_extra)
         data, headers = clients.call_transcription(
             self._client, key_env=self._key_env, secrets=self._secrets,
-            file=(chunk.upload_name, chunk.flac(), "audio/flac"), **params)
+            file=(chunk.upload_name, chunk.flac(), "audio/flac"), down_hint=self._down_hint,
+            **params)
         answered = headers.get("x-spark-model")
         if answered and answered != self.entry.model:
             raise EngineError("bad_response",

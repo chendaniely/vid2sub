@@ -222,3 +222,10 @@ def test_chinese_the_speech_service_hears_is_mandarin_not_whispers_ambiguous_zh(
     assert len(srv.requests) == 3 and all("language" not in r.form() for r in srv.requests)
     assert (found.language, found.ambiguous_zh_yue, found.uncertain) == ("zh", False, False)
     assert found.detector == "qwen3-asr"
+
+
+def test_the_speech_service_down_says_to_start_make_speech_and_a_tunnel_from_phase_2a():
+    with pytest.raises(EngineError) as err:
+        speech_engine(closed_port_url()).transcribe(chunk(), language="yue", prompt="")
+    assert err.value.kind == "connection"
+    assert "make speech" in err.value.hint and "phase-2a" in err.value.hint

@@ -35,7 +35,7 @@ from vid2sub import store
 from vid2sub.catalog import Suggestion, suggest
 from vid2sub.config import Config, ConfigError
 from vid2sub.engines.base import Chunk, ChunkResult, Engine, EngineError
-from vid2sub.engines.clients import KeyRing, RunPolicy
+from vid2sub.engines.clients import KeyRing, RunPolicy, unreachable_hint
 from vid2sub.engines.registry import make_engine
 from vid2sub.media import youtube
 from vid2sub.media.chunk import chunk_samples, place, plan_chunks
@@ -423,9 +423,14 @@ class _PatientDetector:
         return getattr(self._inner, name)
 
 
+def _hoped(cands: list, pick: Callable[[list], str | None]) -> str | None:
+    """The route's pick, were every server answering."""
+    return pick([replace(c, available=True, reason="") if c.unreachable else c for c in cands])
+
+
 def _waits_for(cands: list, pick: Callable[[list], str | None]) -> bool:
     """Whether the route's pick, were every server answering, is one that isn't answering now."""
-    hoped = pick([replace(c, available=True, reason="") if c.unreachable else c for c in cands])
+    hoped = _hoped(cands, pick)
     return any(c.name == hoped and c.unreachable for c in cands)
 
 
@@ -446,10 +451,10 @@ def _candidates_that_work(ctx: RunContext, pick: Callable[[list], str | None]) -
         fresh = detecting.candidates(ctx.config, ctx.keys)
         ctx.candidates = fresh
         if _waits_for(fresh, pick):
+            entry = ctx.config.models.get(_hoped(fresh, pick) or "")
             raise EngineError("connection", "the model server isn't reachable",
-                              hint="is it running? For the Spark: is `make tunnel` running? "
-                                   "Or choose another model with --model (`vid2sub models` "
-                                   "lists them)")
+                              hint=f"{unreachable_hint(entry)} Or choose another model with "
+                                   "--model (`vid2sub models` lists them)")
         return fresh
 
     return _retrying(look, ctx)

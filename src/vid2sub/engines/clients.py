@@ -5,7 +5,10 @@ address and key passed explicitly, so the SDK never reads OPENAI_API_KEY or OPEN
 redirects are refused, so a 307 can't re-send audio or a key elsewhere; retries are vid2sub's own
 (max_retries=0). A model that isn't local is used only when the run allows cloud models. Errors
 become EngineErrors whose hints name the fix, with every key value redacted. A key goes only to
-the endpoint it was declared with; a typed key only to an endpoint that allows one.
+the endpoint it was declared with; a typed key only to an endpoint that allows one. A server
+that doesn't answer gets the fix for where its model is: the tunnel, or for Qwen3-ASR on an
+endpoint, local-ai's speech service and its `make speech` (Phase 2 plan, Task 20). The hints are
+words only: base URLs stay in vid2sub.toml (local-ai #50).
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import openai
 from chatlas import ChatOpenAI, ChatOpenAICompletions
 from pydantic import BaseModel
 
+from vid2sub.catalog import CATALOG
 from vid2sub.config import Config, Endpoint, ModelEntry, is_local
 from vid2sub.engines.base import EngineError
 from vid2sub.security import host_of, key_transport_ok, redact
@@ -33,6 +37,13 @@ QUIET = ("openai", "httpx", "httpcore", "chatlas")
 # `restarting`, `draining` and `llama_swap_down` fire.
 REFUSAL_CODES = {"loading", "no_fit", "held_by_brake", "gate_down", "restarting", "draining",
                  "llama_swap_down"}
+# What a connection error's hint says (spec §17.3). local-ai's speech service runs only while
+# Dan's `make speech` does, and the Mac reaches it through a forward `make tunnel` has had only
+# since local-ai's phase-2a (its how-to, speech-by-hand.md).
+TUNNEL_HINT = "is it running? For the Spark: is `make tunnel` running?"
+SPEECH_HINT = ("is `make speech` running on the Spark, and was `make tunnel` started after "
+               "pulling local-ai's phase-2a? One started before has no forward to the speech "
+               "service.")
 
 
 def quiet_libraries() -> None:
@@ -143,14 +154,21 @@ def _refusal_wait(body: Any, response: Any) -> float | None:
     return None if wait is None else max(wait, _MIN_REFUSAL_WAIT_S)
 
 
-def map_error(err: Exception, *, key_env: str | None, secrets: list[str]) -> EngineError:
+def unreachable_hint(entry: ModelEntry | None) -> str:
+    """The fix to name when a model's server doesn't answer: for Qwen3-ASR on an endpoint,
+    local-ai's speech service; for anything else, the tunnel (spec §17.3)."""
+    catalog = CATALOG.get(entry.catalog or "") if entry is not None and entry.endpoint else None
+    return SPEECH_HINT if catalog is not None and catalog.family == "qwen3-asr" else TUNNEL_HINT
+
+
+def map_error(err: Exception, *, key_env: str | None, secrets: list[str],
+              down_hint: str = TUNNEL_HINT) -> EngineError:
     message = redact(str(err), secrets)
     if isinstance(err, openai.APITimeoutError):
         return EngineError("server", "the server took too long to answer",
                            hint="it may be busy; vid2sub retries twice")
     if isinstance(err, openai.APIConnectionError):
-        return EngineError("connection", "couldn't reach the server",
-                           hint="is it running? For the Spark: is `make tunnel` running?")
+        return EngineError("connection", "couldn't reach the server", hint=down_hint)
     if isinstance(err, openai.AuthenticationError):
         hint = (f"{key_env} is wrong, or isn't exported in the shell vid2sub started from; "
                 "restart vid2sub from one that exports it") if key_env else \
@@ -184,12 +202,12 @@ def map_error(err: Exception, *, key_env: str | None, secrets: list[str]) -> Eng
 
 
 def call_transcription(client: openai.OpenAI, *, key_env: str | None, secrets: list[str],
-                       file: tuple[str, bytes, str], **params: Any
-                       ) -> tuple[dict, Mapping[str, str]]:
+                       file: tuple[str, bytes, str], down_hint: str = TUNNEL_HINT,
+                       **params: Any) -> tuple[dict, Mapping[str, str]]:
     try:
         raw = client.audio.transcriptions.with_raw_response.create(file=file, **params)
     except openai.OpenAIError as err:
-        raise map_error(err, key_env=key_env, secrets=secrets) from None
+        raise map_error(err, key_env=key_env, secrets=secrets, down_hint=down_hint) from None
     response = raw.http_response
     try:
         data = response.json()

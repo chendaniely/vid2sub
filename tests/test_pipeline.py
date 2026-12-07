@@ -865,6 +865,7 @@ def test_a_run_that_names_the_speech_service_waits_for_it_and_never_takes_anothe
         pipeline.run_one(str(clip), ctx)
     assert caught.value.error.kind == "connection" and ctx.sleeps
     assert other.calls == [] and "spark-qwen" not in ctx.engines
+    assert "make speech" in caught.value.error.hint and "--model" in caught.value.error.hint
 
 
 def test_a_named_speech_service_that_drops_mid_run_is_waited_for_and_never_swapped(clip,
