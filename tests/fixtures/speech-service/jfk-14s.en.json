@@ -1,0 +1,185 @@
+{
+  "language": "en",
+  "text": "I am delighted to be here, and I'm particularly delighted to be here on this occasion. We need knowledge, knowledge for knowledge, and they need knowledge for progress, and they need knowledge for strength.",
+  "duration": 14.0,
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.08,
+      "end": 13.84,
+      "text": "I am delighted to be here, and I'm particularly delighted to be here on this occasion. We need knowledge, knowledge for knowledge, and they need knowledge for progress, and they need knowledge for strength."
+    }
+  ],
+  "words": [
+    {
+      "word": "I",
+      "start": 0.08,
+      "end": 0.24
+    },
+    {
+      "word": "am",
+      "start": 0.24,
+      "end": 0.32
+    },
+    {
+      "word": "delighted",
+      "start": 0.32,
+      "end": 0.64
+    },
+    {
+      "word": "to",
+      "start": 0.72,
+      "end": 0.8
+    },
+    {
+      "word": "be",
+      "start": 0.8,
+      "end": 0.96
+    },
+    {
+      "word": "here",
+      "start": 0.96,
+      "end": 1.12
+    },
+    {
+      "word": "and",
+      "start": 1.12,
+      "end": 2.08
+    },
+    {
+      "word": "I'm",
+      "start": 2.08,
+      "end": 2.24
+    },
+    {
+      "word": "particularly",
+      "start": 2.24,
+      "end": 2.72
+    },
+    {
+      "word": "delighted",
+      "start": 2.72,
+      "end": 3.12
+    },
+    {
+      "word": "to",
+      "start": 3.12,
+      "end": 3.2
+    },
+    {
+      "word": "be",
+      "start": 3.2,
+      "end": 3.36
+    },
+    {
+      "word": "here",
+      "start": 3.36,
+      "end": 3.52
+    },
+    {
+      "word": "on",
+      "start": 3.52,
+      "end": 3.68
+    },
+    {
+      "word": "this",
+      "start": 3.68,
+      "end": 3.76
+    },
+    {
+      "word": "occasion",
+      "start": 3.76,
+      "end": 4.24
+    },
+    {
+      "word": "We",
+      "start": 5.44,
+      "end": 5.6
+    },
+    {
+      "word": "need",
+      "start": 5.6,
+      "end": 5.92
+    },
+    {
+      "word": "knowledge",
+      "start": 5.92,
+      "end": 6.56
+    },
+    {
+      "word": "knowledge",
+      "start": 8.08,
+      "end": 8.88
+    },
+    {
+      "word": "for",
+      "start": 8.88,
+      "end": 8.882
+    },
+    {
+      "word": "knowledge",
+      "start": 8.88,
+      "end": 8.882
+    },
+    {
+      "word": "and",
+      "start": 8.88,
+      "end": 8.96
+    },
+    {
+      "word": "they",
+      "start": 10.08,
+      "end": 10.24
+    },
+    {
+      "word": "need",
+      "start": 10.24,
+      "end": 10.32
+    },
+    {
+      "word": "knowledge",
+      "start": 10.64,
+      "end": 10.88
+    },
+    {
+      "word": "for",
+      "start": 10.88,
+      "end": 11.04
+    },
+    {
+      "word": "progress",
+      "start": 11.04,
+      "end": 11.44
+    },
+    {
+      "word": "and",
+      "start": 12.48,
+      "end": 12.482
+    },
+    {
+      "word": "they",
+      "start": 12.56,
+      "end": 12.72
+    },
+    {
+      "word": "need",
+      "start": 12.72,
+      "end": 12.8
+    },
+    {
+      "word": "knowledge",
+      "start": 13.04,
+      "end": 13.36
+    },
+    {
+      "word": "for",
+      "start": 13.36,
+      "end": 13.44
+    },
+    {
+      "word": "strength",
+      "start": 13.44,
+      "end": 13.84
+    }
+  ]
+}

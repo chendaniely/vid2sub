@@ -16,7 +16,7 @@ import pytest
 from vid2sub.parse.openai import parse_openai
 
 FIXTURES = Path(__file__).parent / "fixtures" / "speech-service"
-ANSWERS = ["documented-shape.en.json"]
+ANSWERS = ["documented-shape.en.json", "jfk-14s.en.json"]
 
 
 def load(name):

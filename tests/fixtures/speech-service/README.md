@@ -42,4 +42,6 @@ curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_c
 The first `curl` prints `{"object":"list","data":[{"id":"qwen3-asr-1.7b"}]}`, the second
 `HTTP 200`.
 
-None yet: Dan records it in Phase 2 Task 20's Step 1.
+| File | Clip | Sent | Recorded |
+|---|---|---|---|
+| `jfk-14s.en.json` | `../speech/jfk-14s.wav` | `model=qwen3-asr-1.7b`, `language=en` | 2026-12-07 |
