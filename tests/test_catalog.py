@@ -143,3 +143,14 @@ def test_cantonese_takes_the_sparks_whisper_warned_weak_before_the_macs_qwen3_as
                   cand("mac-qwen", "qwen3-asr-1.7b", kind="in-process")]
     s = suggest("yue", candidates, "transcribe", allow_cloud=False)
     assert s.model == "spark-large-v3" and "weak" in s.warning
+
+
+def test_a_model_used_only_when_named_is_passed_over_by_the_route_saying_how_to_name_it():
+    # Phase 2 Task 20 (Q&A item 68): the Spark's Qwen3-ASR through local-ai's speech service.
+    candidates = [Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False),
+                  cand("spark-large-v3", "whisper-large-v3"),
+                  cand("mac-qwen", "qwen3-asr-1.7b", kind="in-process")]
+    why = "used only when a run names it (--model spark-qwen), until vid2sub.toml says auto = true"
+    s = suggest("yue", candidates, "transcribe", allow_cloud=False)
+    assert s.model == "spark-large-v3" and "weak" in s.warning
+    assert ("spark-qwen", why) in s.considered

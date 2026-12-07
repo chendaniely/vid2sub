@@ -2,8 +2,8 @@ import numpy as np
 from fakes import FakeEngine, FakeServer, closed_port_url
 
 from vid2sub import detect as d
-from vid2sub.catalog import Candidate
-from vid2sub.config import Config, Endpoint, ModelEntry
+from vid2sub.catalog import Candidate, suggest
+from vid2sub.config import Config, Endpoint, ModelEntry, load_config
 from vid2sub.engines.clients import KeyRing
 
 SAMPLES = np.zeros(16 * 200_000, dtype=np.int16)
@@ -137,3 +137,42 @@ def test_a_cloud_endpoint_is_never_contacted_while_listing_models(monkeypatch):
             config(srv.url), KeyRing(environ={"OPENAI_API_KEY": "k", "SPARK_API_KEY": "k"}))}
     assert contacted == ["spark"]
     assert cands["w1"].available and cands["w1"].cloud
+
+
+# Phase 2, Task 20: a model routing and detection choose only for a run that names it (Q&A 68)
+
+
+def test_detection_passes_over_a_model_used_only_when_named_unless_the_run_names_it():
+    qwen = Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False)
+    turbo = Candidate("turbo", "whisper-large-v3-turbo", "endpoint", True)
+    assert d.choose_detector([turbo, qwen], allow_cloud=False) == "turbo"
+    assert d.choose_detector([turbo, qwen], allow_cloud=False, named="spark-qwen") == "spark-qwen"
+    assert d.choose_detector([qwen], allow_cloud=False) is None
+
+
+def test_vid2sub_tomls_auto_reaches_routing_and_detection_through_the_candidates(tmp_path,
+                                                                                 monkeypatch):
+    monkeypatch.setattr(d, "mlx_available", lambda: True)
+    served = {"object": "list", "data": [{"id": i, "object": "model", "created": 0,
+                                          "owned_by": "spark"}
+                                         for i in ("whisper-large-v3-turbo", "qwen3-asr-1.7b")]}
+    path = tmp_path / "vid2sub.toml"
+    with FakeServer(responder=lambda req: (200, served, {})) as srv:
+        text = (f'[endpoints.spark]\nbase_url = "{srv.url}"\n'
+                f'[endpoints.spark-speech]\nbase_url = "{srv.url}"\n'
+                '[models.turbo]\ncatalog = "whisper-large-v3-turbo"\nendpoint = "spark"\n'
+                'model = "whisper-large-v3-turbo"\nparser = "whisper.cpp"\nlocal = true\n'
+                '[models.mac]\ncatalog = "qwen3-asr-1.7b"\nengine = "mlx-qwen3-asr"\n'
+                '[models.spark-qwen]\ncatalog = "qwen3-asr-1.7b"\nendpoint = "spark-speech"\n'
+                'model = "qwen3-asr-1.7b"\nparser = "openai"\nlocal = true\n')
+        path.write_text(text, encoding="utf-8")
+        named_only = d.candidates(load_config(path), KeyRing(environ={}))
+        path.write_text(text + "auto = true\n", encoding="utf-8")
+        chosen = d.candidates(load_config(path), KeyRing(environ={}))
+    assert [(x.name, x.available, x.auto) for x in named_only] == [
+        ("turbo", True, True), ("mac", True, True), ("spark-qwen", True, False)]
+    assert d.choose_detector(named_only, allow_cloud=False) == "turbo"
+    assert suggest("yue", named_only, "transcribe", allow_cloud=False).model == "turbo"
+    assert [x.auto for x in chosen] == [True, True, True]
+    assert d.choose_detector(chosen, allow_cloud=False) == "spark-qwen"
+    assert suggest("yue", chosen, "transcribe", allow_cloud=False).model == "spark-qwen"

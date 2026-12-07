@@ -466,7 +466,8 @@ def _choose(video: Path, samples, speech, encode, ctx: RunContext, result: Input
             result.notes.append(f"used {lang} like the other videos in this folder")
         else:
             def detector_for(c: list) -> str | None:
-                return detecting.choose_detector(c, allow_cloud=opts.allow_cloud)
+                return detecting.choose_detector(c, allow_cloud=opts.allow_cloud,
+                                                 named=opts.model)
 
             detector = detector_for(_candidates_that_work(ctx, detector_for))
             if detector is None:
@@ -784,7 +785,8 @@ def detect_one(source: str, ctx: RunContext) -> DetectReport:
                 samples = read_wav(wav)
 
                 def detector_for(c: list) -> str | None:
-                    return detecting.choose_detector(c, allow_cloud=opts.allow_cloud)
+                    return detecting.choose_detector(c, allow_cloud=opts.allow_cloud,
+                                                     named=opts.model)
 
                 detector = detector_for(_candidates_that_work(ctx, detector_for))
                 if detector is None:

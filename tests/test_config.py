@@ -172,3 +172,28 @@ def test_a_cp1252_file_is_refused_by_name_without_echoing_its_content(tmp_path):
     with pytest.raises(c.ConfigError) as err:
         c.load_config(path)
     assert str(err.value) == "vid2sub.toml isn't UTF-8 text; save it as UTF-8"
+
+
+# Phase 2, Task 20: a model routing and detection choose only for a run that names it (Q&A 68)
+
+SPEECH = ('[endpoints.spark-speech]\nbase_url = "http://127.0.0.1:58991/v1"\n'
+          '[models.spark-qwen]\ncatalog = "qwen3-asr-1.7b"\nendpoint = "spark-speech"\n'
+          'model = "qwen3-asr-1.7b"\nparser = "openai"\nlocal = true\n')
+
+
+def test_local_ais_speech_service_config_loads_and_is_used_only_when_a_run_names_it(tmp_path):
+    cfg = c.load_config(write(tmp_path, SPEECH))
+    entry = cfg.models["spark-qwen"]
+    assert entry.auto is None and not c.is_auto(entry)
+    assert c.is_local(entry, cfg) and cfg.endpoints["spark-speech"].key_env is None
+
+
+def test_auto_true_lets_routing_choose_the_speech_service_and_auto_false_holds_any_model_back(
+        tmp_path):
+    cfg = c.load_config(write(tmp_path, SPEECH + "auto = true\n"))
+    assert cfg.models["spark-qwen"].auto is True and c.is_auto(cfg.models["spark-qwen"])
+    starter = c.load_config(write(tmp_path, c.STARTER))
+    assert all(c.is_auto(m) for m in starter.models.values())
+    held = c.load_config(write(tmp_path, c.STARTER.replace(
+        'model = "whisper-large-v3-turbo"\n', 'model = "whisper-large-v3-turbo"\nauto = false\n')))
+    assert not c.is_auto(held.models["spark-turbo"])

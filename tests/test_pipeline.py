@@ -795,3 +795,89 @@ def test_a_context_with_its_own_ask_for_translates_through_it_and_never_make_ask
     result = pipeline.run_one(str(clip), ctx)
     assert result.status == "done", (result.reason, result.hint)
     assert asked == ["gemma"]
+
+
+
+# Phase 2, Task 20: the Spark's Qwen3-ASR through local-ai's speech service, used only by a run
+# that names it (Q&A item 68), and never swapped for another model when it doesn't answer (S22)
+
+
+def with_speech_service(ctx):
+    """make_ctx's context with local-ai's how-to entry for its speech service."""
+    ctx.config.endpoints["spark-speech"] = Endpoint(base_url="http://127.0.0.1:9/v1")
+    ctx.config.models["spark-qwen"] = ModelEntry(catalog="qwen3-asr-1.7b",
+                                                 endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                 parser="openai", local=True)
+    return ctx
+
+
+def speech_service(up=True):
+    """What detect.candidates makes of that entry: used only by a run that names it."""
+    if up:
+        return Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False)
+    return Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", False, "down",
+                     unreachable=True, auto=False)
+
+
+def the_sparks_others():
+    return [Candidate("spark-large-v3", "whisper-large-v3", "endpoint", True),
+            Candidate("mac-qwen", "qwen3-asr-1.7b", "in-process", True),
+            Candidate("cloudwhisper", "openai-whisper-1", "endpoint", True, cloud=True)]
+
+
+def test_a_speech_service_that_is_down_never_holds_up_a_run_that_doesnt_name_it(clip,
+                                                                               monkeypatch):
+    monkeypatch.setattr(detecting, "candidates",
+                        probes([speech_service(up=False), *the_sparks_others()]))
+    engine = FakeEngine(language="yue")
+    ctx = with_speech_service(make_ctx(engine, source_lang="yue", model=None))
+    ctx.engines["spark-large-v3"] = engine
+    result = pipeline.run_one(str(clip), ctx)
+    assert result.status == "done", (result.reason, result.hint)
+    assert ctx.sleeps == [] and "spark-qwen" not in ctx.engines
+    assert {c[0] for c in engine.calls} == {"transcribe"}
+    assert any("weak on Cantonese" in note for note in result.notes)
+
+
+def test_a_run_that_names_the_speech_service_detects_with_it(clip, monkeypatch):
+    monkeypatch.setattr(detecting, "candidates", probes([speech_service(), *the_sparks_others()]))
+    qwen = FakeEngine(name="qwen3-asr", language="zh", detect={"zh": 1.0})
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang=None, model="spark-qwen"))
+    ctx.engines.update({"spark-qwen": qwen, "spark-large-v3": other, "mac-qwen": other})
+    result = pipeline.run_one(str(clip), ctx)
+    assert result.status == "done", (result.reason, result.hint)
+    assert [c[0] for c in qwen.calls].count("detect") == 3 and other.calls == []
+    side, _ = store.load(clip)
+    [transcript] = side.transcripts()
+    assert transcript.body["meta"]["detection"]["detector"] == "qwen3-asr"
+
+
+def test_a_run_that_names_the_speech_service_waits_for_it_and_never_takes_another_model(
+        clip, monkeypatch):
+    monkeypatch.setattr(detecting, "candidates",
+                        probes([speech_service(up=False), *the_sparks_others()]))
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang=None, model="spark-qwen",
+                                       allow_cloud=True, wait_on_connection_s=10))
+    ctx.engines.update({"spark-large-v3": other, "mac-qwen": other, "cloudwhisper": other})
+    with pytest.raises(pipeline.Paused) as caught:
+        pipeline.run_one(str(clip), ctx)
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and "spark-qwen" not in ctx.engines
+
+
+def test_a_named_speech_service_that_drops_mid_run_is_waited_for_and_never_swapped(clip,
+                                                                                  monkeypatch):
+    monkeypatch.setattr(detecting, "candidates", probes([speech_service(), *the_sparks_others()]))
+    down = FakeEngine(name="qwen3-asr", language="yue",
+                      fail=[EngineError("connection", "couldn't reach the server")] * 100)
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang="yue", model="spark-qwen",
+                                       allow_cloud=True, wait_on_connection_s=10))
+    ctx.engines.update({"spark-qwen": down, "spark-large-v3": other, "mac-qwen": other,
+                        "cloudwhisper": other})
+    with pytest.raises(pipeline.Paused) as caught:
+        pipeline.run_one(str(clip), ctx)
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and down.calls

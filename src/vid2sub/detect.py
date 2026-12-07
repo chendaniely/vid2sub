@@ -5,7 +5,8 @@ intros); each is language-identified and the votes give a language, a confidence
 flag. Whisper often labels Cantonese as `zh`, so a Whisper `zh` is ambiguous and needs the user
 (or `--from`). The detector is the first usable one in the routing's three groups: the Spark's
 models first, then in-process ones, then a cloud one if the run allows it (Dan, Q&A item 61);
-within a group, Qwen3-ASR (97.9% language-ID accuracy in Qwen's benchmark) before Whisper.
+within a group, Qwen3-ASR (97.9% language-ID accuracy in Qwen's benchmark) before Whisper. A
+model that isn't `auto` (`config.is_auto`) detects only for a run that names it (Q&A item 68).
 Candidates say which configured
 models can run right now, and why the others can't: local endpoints are asked for their model
 list; cloud ones are only checked for a key, never contacted.
@@ -23,7 +24,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from vid2sub.catalog import CATALOG, Candidate, is_cloud, route_group
-from vid2sub.config import Config, is_local
+from vid2sub.config import Config, is_auto, is_local
 from vid2sub.engines import clients
 from vid2sub.engines.base import Chunk, Engine, EngineError
 from vid2sub.media.decode import SAMPLES_PER_MS
@@ -109,19 +110,22 @@ def candidates(config: Config, keys: clients.KeyRing, *,
     served: dict[str, tuple[bool, str, set[str], bool]] = {}
     out: list[Candidate] = []
     for name, m in config.models.items():
+        auto = is_auto(m)
         if m.engine == "mlx-qwen3-asr":
             ok = mlx_available()
             out.append(Candidate(name, m.catalog, "in-process", ok,
-                                 "" if ok else "install vid2sub[mac] on an Apple Silicon Mac"))
+                                 "" if ok else "install vid2sub[mac] on an Apple Silicon Mac",
+                                 auto=auto))
             continue
         ep = config.endpoints[m.endpoint]
         if not is_local(m, config):
             ok = bool(keys.key_for(m.endpoint, ep)) or not ep.key_env
             out.append(Candidate(name, m.catalog, "endpoint", ok,
-                                 "" if ok else f"{ep.key_env} isn't set", cloud=True))
+                                 "" if ok else f"{ep.key_env} isn't set", cloud=True,
+                                 auto=auto))
             continue
         if not probe_endpoints:
-            out.append(Candidate(name, m.catalog, "endpoint", True))
+            out.append(Candidate(name, m.catalog, "endpoint", True, auto=auto))
             continue
         if m.endpoint not in served:
             try:
@@ -134,14 +138,19 @@ def candidates(config: Config, keys: clients.KeyRing, *,
         ok, reason, ids, down = served[m.endpoint]
         if ok and ids and m.model not in ids:
             ok, reason = False, f"the server doesn't list {m.model}"
-        out.append(Candidate(name, m.catalog, "endpoint", ok, reason, unreachable=down))
+        out.append(Candidate(name, m.catalog, "endpoint", ok, reason, unreachable=down,
+                             auto=auto))
     return out
 
 
-def choose_detector(cands: Sequence[Candidate], *, allow_cloud: bool) -> str | None:
+def choose_detector(cands: Sequence[Candidate], *, allow_cloud: bool,
+                    named: str | None = None) -> str | None:
     """The first usable detector in `catalog.route_group`'s order, the Spark's first (Dan, Q&A
-    item 61); within a group, Qwen3-ASR before Whisper, for its better language-ID accuracy."""
-    usable = [c for c in cands if c.available and c.catalog in CATALOG
+    item 61); within a group, Qwen3-ASR before Whisper, for its better language-ID accuracy. A
+    candidate that isn't `auto` counts only when it is `named`, the model the run names (Q&A
+    item 68)."""
+    usable = [c for c in cands if c.available and (c.auto or c.name == named)
+              and c.catalog in CATALOG
               and CATALOG[c.catalog].task == "transcribe" and (allow_cloud or not is_cloud(c))]
     if not usable:
         return None

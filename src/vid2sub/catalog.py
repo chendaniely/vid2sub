@@ -6,6 +6,9 @@ install it. The UI's pickers and the README's model table come from it. `vid2sub
 the first model available now wins, but a route's candidates go in three groups, each in route
 order: endpoint models that aren't cloud (the Spark, a local server), then in-process models (the
 Mac's Qwen3-ASR), then cloud models (Dan, 2026-11-11, "Spark models first"; Q&A items 57 and 59).
+A candidate that isn't `auto` (`config.is_auto`: the Spark's Qwen3-ASR through local-ai's speech
+service, unless Dan's config says so) is passed over, since only a run that names it uses it
+(Q&A item 68).
 The Spark's translation default is still Gemma 4, though it loads on demand there since local-ai's
 44l (2026-11-12) while Qwen3.6 stays loaded: Dan kept it for the quality already seen, and vid2sub
 waits for its load (Q&A item 56). The only Qwen chat model there is Dan's coder (council,
@@ -125,6 +128,7 @@ class Candidate:
     reason: str = ""
     cloud: bool = False
     unreachable: bool = False  # the server didn't answer: waiting may help, unlike a missing key
+    auto: bool = True  # False: used only by a run that names it (config.is_auto)
 
 
 @dataclass(frozen=True)
@@ -173,6 +177,11 @@ def suggest(lang: str, candidates: Sequence[Candidate], task: str, *,
         (o.name, f"not in the {task} route for {lang}; choose it with --model")
         for o in candidates if o.catalog not in route)
     for cid, c in _in_order(route, candidates):
+        if not c.auto:
+            why = (f"used only when a run names it (--model {c.name}), "
+                   "until vid2sub.toml says auto = true")
+            considered.append((c.name, why))
+            continue
         if not c.available:
             considered.append((c.name, c.reason))
             continue

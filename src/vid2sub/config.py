@@ -5,7 +5,9 @@ variables that hold keys (council, 2026-10-14: a file that might hold a key must
 get past Dan's `.env` hooks). Unknown keys are refused at load, naming the key (an audio-router
 lesson). A model is local only if it runs in-process, or says `local = true` and its endpoint's
 host is in `privacy.local_hosts` (spec §7.2: llama-swap or Ollama can pass a request to a hosted
-model on localhost, so the flag is per model). Keys travel over plain http only to this machine
+model on localhost, so the flag is per model). A Qwen3-ASR model on an endpoint is local-ai's
+speech service, which routing and detection choose only for a run that names it unless its
+`auto` says otherwise (Dan, Q&A item 68). Keys travel over plain http only to this machine
 or the tailnet. The key scan recognises common key prefixes and key-shaped table keys; it is a
 backstop, not a guarantee. `privacy.local_hosts` is trust the user grants: any host listed there
 counts as local.
@@ -69,6 +71,9 @@ class ModelEntry(_M):
     concurrency: int = Field(1, ge=1, le=8)
     request_extra: dict[str, Any] = Field(default_factory=dict)
     api: Literal["completions", "responses"] | None = None
+    # Whether routing (spec §11.2) and detection (§10) may choose this model for a run that
+    # doesn't name it; left out, `is_auto` decides.
+    auto: bool | None = None
 
 
 class Defaults(_M):
@@ -171,6 +176,19 @@ def is_local(entry: ModelEntry, config: Config) -> bool:
         return True
     ep = config.endpoints.get(entry.endpoint or "")
     return bool(entry.local and ep and host_of(ep.base_url) in _local_hosts(config))
+
+
+def is_auto(entry: ModelEntry) -> bool:
+    """Whether routing (spec §11.2) and detection (§10) may choose the model by themselves, or
+    only for a run that names it (`--model`). The entry's `auto` says; left out, every model may
+    but Qwen3-ASR on an endpoint, which is local-ai's speech service: up only while Dan runs
+    `make speech` by hand, so a configured entry would hold up every run while it is down (Dan,
+    Q&A item 68). He sets `auto = true` once he calls its long episodes usable (item 72)."""
+    if entry.auto is not None:
+        return entry.auto
+    catalog = CATALOG.get(entry.catalog or "")
+    return not (entry.endpoint is not None and catalog is not None
+                and catalog.family == "qwen3-asr")
 
 
 def config_path(explicit: str | None = None,
