@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 20 stopped: waiting on Dan (Q&A, item 68): a configured Spark Qwen3-ASR whose speech service isn't running, against item 60's wait and S22's no fallback: used only when asked, waited for and stopped, or passed over for the Spark's Whisper?
+**Now:** Task 20: The Spark's Qwen3-ASR endpoint, open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
