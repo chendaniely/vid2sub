@@ -40,3 +40,71 @@ flowchart LR
   classDef planned stroke-dasharray: 5 5
   class fw,pages planned
 ```
+
+## The local web app
+
+`vid2sub serve` makes one engine per launch, on `127.0.0.1` only (spec §19, Phase 2). Every
+request, the websocket's handshake included, passes the three guards first (`web.guards`,
+`web.auth`); the FastAPI shell's own routes win, and the Shiny app, mounted at `/` last, serves
+the page and runs the editor and the Jobs page. With `--demo`, `web.demo.runtime_for` builds the
+same parts around a `DemoBackend` that opens only its copy's episode, with a canned engine and
+translation, and `isolate()`'s audit hook refuses any write outside the copy and any connection
+beyond this machine.
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>React UI (www/ui.js)"]
+  subgraph engine["vid2sub serve on 127.0.0.1 (web.app.create_app)"]
+    host["HostGuard<br/>Host, and the websocket's Origin"]
+    write["WriteGuard<br/>same-origin JSON writes only;<br/>the CSP on every response"]
+    token["TokenGuard<br/>the launch cookie"]
+    subgraph api["FastAPI shell"]
+      auth["/auth<br/>launch token → HttpOnly cookie"]
+      healthz["/healthz"]
+      media["/media/{token}<br/>video or playback audio,<br/>never a path (MediaTokens)"]
+      shiny["Shiny app at /<br/>web.server"]
+    end
+  end
+  browser -->|"page, websocket, /media/"| host --> write --> token
+  token --> auth & healthz & media & shiny
+```
+
+Inside the Shiny app is the Pages-safe line: `web.server` and `web.views` import, at their top,
+only the pure packages, shiny, shinyreact, htmltools, pydantic and `web.episode`, `web.ops`,
+`web.views`, `web.runtime` and `web.settings`, since Phase 4 runs them in Pyodide
+(`tests/test_pages_imports.py` pins it). Everything local is made by `runtime.build()` and
+reached through the launch's `Runtime`, and every call that blocks goes through
+`runtime.blocking`: a worker thread here, inline in Pyodide. Each tab's `Editor` runs that
+tab's requests one at a time, in order; the job queue is the engine's, shared by every tab.
+
+```mermaid
+flowchart TB
+  subgraph pagesafe["Pages-safe"]
+    server["web.server<br/>a session per tab: outputs, inputs, send_message"]
+    editor["Editor, per tab<br/>open, edit, undo, redo, save,<br/>resolve, retranslate: in order"]
+    views["web.views<br/>episode_view · jobs_view: plain JSON"]
+    ops["web.ops.parse_op<br/>every edit checked at the door"]
+    settings["web.settings<br/>settings_view · Session's defaults"]
+    runtime["web.runtime<br/>Runtime · blocking"]
+    pure["vid2sub.subs · parse · catalog · web.episode"]
+  end
+  subgraph local["Local only"]
+    backend["web.backend.LocalBackend<br/>open · apply · save · resolve · retranslate"]
+    queue["jobs.Queue<br/>one worker thread, one job at a time"]
+    tokens["web.media.MediaTokens"]
+    keys["engines.clients.KeyRing<br/>keys from the environment;<br/>typed keys, this launch only"]
+  end
+  core["vid2sub core<br/>store · translate · pipeline.run_one · media · engines"]
+  files[("Video folder<br/>video · .vid2sub.jsonl · .xx.srt")]
+  server --> editor
+  server --> views
+  server --> settings
+  editor --> ops
+  views --> pure
+  editor -->|"rt.backend · runtime.blocking"| runtime
+  server -->|"jobs_submit · job_cancel"| runtime
+  runtime --> backend & queue & tokens & keys
+  backend --> core
+  queue -->|"runtime.job_runner"| core
+  core <--> files
+```
