@@ -137,15 +137,49 @@ neither. When the Spark doesn't answer, vid2sub waits for it, up to `--wait-on-c
 minutes by default), then stops with exit 75; rerun the same command to carry on, or pick another
 model with `--model` (`vid2sub models` lists them). It also waits out the front's refusals (a
 model loading, `no_fit`, a restart or a deploy) for as long as the front says, within that same
-limit. Not there yet: Cantonese is weak until the Spark's Qwen3-ASR arrives (Task 20, through the
-speech service), and the speech service isn't reachable from vid2sub yet.
+limit. Cantonese is weak on the Spark's Whisper. vid2sub reaches the Spark's Qwen3-ASR (below)
+only from a Mac for now; on the Spark itself, it will once local-ai puts its speech service behind
+the front (its Stage 2).
+
+### Qwen3-ASR on the Spark, by hand
+
+For Cantonese and Mandarin with word timings, local-ai runs Qwen3-ASR and its forced aligner as a
+speech service of its own, up only while `make speech` runs on the Spark, with no key (local-ai's
+`website/how-to/speech-by-hand.md`, on its `phase-2a` branch). From a Mac, vid2sub reaches it
+through `make tunnel`, started after pulling `phase-2a`: a tunnel started before has no forward to
+it. It isn't in the starter config; add it to yours, as that how-to has it:
+
+```toml
+[endpoints.spark-speech]
+base_url = "http://127.0.0.1:58991/v1"
+
+[models.spark-qwen]
+catalog = "qwen3-asr-1.7b"
+endpoint = "spark-speech"
+model = "qwen3-asr-1.7b"
+parser = "openai"
+local = true
+```
+
+vid2sub uses `spark-qwen` only on a run that names it, so a configured entry whose service isn't
+running never holds up another run. Named while the service is down, it is waited for, up to
+`--wait-on-connection`, and then the run stops with exit 75, as for the rest of the Spark. Give it
+the spoken language too: left to choose, the service heard no speech in most samples of a drama.
+
+```bash
+vid2sub run "Episode.mkv" --model spark-qwen --from yue --to en   # --from zh for Mandarin
+```
+
+Don't trust its captions on TV drama yet: on the one episode local-ai tried, 12 of 32 chunks
+looped. Once its long episodes come back usable, `auto = true` under `[models.spark-qwen]` lets
+vid2sub choose it by itself, first for Cantonese and Mandarin; until then, leave it out.
 
 ## Models
 
 <!-- models:start -->
 | Model | Task | Good for | Weak spots | Runs on |
 |---|---|---|---|---|
-| Qwen3-ASR 1.7B + ForcedAligner 0.6B | transcribe | Mandarin and Cantonese by a wide margin (Qwen's numbers: WenetSpeech-Yue long 8.85 vs Whisper large-v3's 46.64); strong English; Hong Kong and Guangdong accents; vocabulary context | Japanese is supported but has no published benchmark | Mac (mlx-qwen3-asr); the Spark once local-ai serves it |
+| Qwen3-ASR 1.7B + ForcedAligner 0.6B | transcribe | Mandarin and Cantonese by a wide margin (Qwen's numbers: WenetSpeech-Yue long 8.85 vs Whisper large-v3's 46.64); strong English; Hong Kong and Guangdong accents; vocabulary context | Japanese is supported but has no published benchmark | Mac (mlx-qwen3-asr); the Spark from a Mac (local-ai's speech service) |
 | Qwen3-ASR 0.6B + ForcedAligner 0.6B | transcribe | the same languages as the 1.7B, lighter and faster | less accurate than the 1.7B | Mac (mlx-qwen3-asr) |
 | Whisper large-v3 | transcribe | Mandarin and Japanese on the Spark (until compared with Qwen3-ASR), 99 languages, vocabulary prompt (not on the Spark's whisper.cpp under max_context = 0) | slower than turbo; poor on Cantonese | the Spark (loads on demand); Windows/Linux (faster-whisper, M3) |
 | Whisper large-v3-turbo | transcribe | English → English captions, quick drafts | weaker on Cantonese and tonal languages; no translate task | the Spark (always loaded); Windows/Linux from M3 |

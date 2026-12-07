@@ -23,7 +23,7 @@ flowchart LR
     files[("Video folder<br/>video · .vid2sub.jsonl · .xx.srt")]
   end
   spark["DGX Spark: the front at 127.0.0.1:9100/v1<br/>(through make tunnel, or on the Spark itself)<br/>whisper.cpp · Gemma 4"]
-  sparkqwen["DGX Spark<br/>Qwen3-ASR + forced aligner<br/>(Phase 2, once local-ai serves it)"]
+  speech["DGX Spark: local-ai's speech service, by hand (make speech)<br/>127.0.0.1:58991/v1 through make tunnel, from a Mac<br/>Qwen3-ASR + forced aligner"]
   cloud["OpenAI<br/>models only with --allow-cloud"]
   pages["GitHub Pages<br/>Shinylive editor<br/>(Phase 4)"]
   term --> core
@@ -34,9 +34,9 @@ flowchart LR
   core -.-> fw
   core <--> files
   core -->|"chunks, cue text; Test: its model list"| spark
-  core -.->|"chunks"| sparkqwen
+  core -->|"chunks, for a run that names it"| speech
   core -->|"chunks, cue text (--allow-cloud); Test: its model list, on a click"| cloud
   pages -.->|"File System Access"| files
   classDef planned stroke-dasharray: 5 5
-  class fw,sparkqwen,pages planned
+  class fw,pages planned
 ```

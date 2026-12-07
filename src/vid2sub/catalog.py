@@ -48,7 +48,7 @@ CATALOG: dict[str, CatalogEntry] = {e.id: e for e in (
                  "8.85 vs Whisper large-v3's 46.64); strong English; Hong Kong and Guangdong "
                  "accents; vocabulary context",
         weak="Japanese is supported but has no published benchmark",
-        runs_on="Mac (mlx-qwen3-asr); the Spark once local-ai serves it",
+        runs_on="Mac (mlx-qwen3-asr); the Spark from a Mac (local-ai's speech service)",
         install="vid2sub[mac]", languages=("zh", "yue", "en", "ja", "ko"), max_chunk_s=180,
         family="qwen3-asr", default_model="Qwen/Qwen3-ASR-1.7B"),
     CatalogEntry(
