@@ -224,6 +224,8 @@ __marimo__/
 /build/
 /_site/
 /.cache/
+# CI's e2e job keeps its server logs here (PYTEST_ADDOPTS=--basetemp=e2e-tmp).
+/e2e-tmp/
 
 # The frontend: its packages, and its build output in www/ (make build). The fonts are committed.
 frontend/node_modules/

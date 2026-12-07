@@ -1,8 +1,9 @@
 name: ci
 # Made from plan-driven-development's template: its leaks and shellcheck jobs and its concurrency,
 # but the leak check reads commits from a baseline (Q&A item 65), and gitleaks.toml carries one
-# allow (Q&A item 66). The python and floor jobs are vid2sub's own, in place of the template's
-# tests job. Its docs are read on GitHub, so there are no site or pages jobs (AGENTS.md, Commands).
+# allow (Q&A item 66). The python, floor, frontend and e2e jobs are vid2sub's own, in place of
+# the template's tests job. Its docs are read on GitHub, so there are no site or pages jobs
+# (AGENTS.md, Commands).
 on:
   push:
   pull_request:
@@ -64,6 +65,64 @@ jobs:
           tests/test_glossary.py tests/test_scripts.py tests/test_translate_shape.py
           tests/test_parse_words.py tests/test_parse_whispercpp.py
           tests/test_parse_openai_qwen.py tests/test_catalog.py
+
+  frontend:
+    # Typecheck, Vitest and the build (spec §23.2), as recordings' frontend job (8deb039). There is
+    # no venv here, so build.test.ts's React major.minor check runs in the e2e job, which has one.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: frontend/.nvmrc, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      # Build first: build.test.ts checks the built www/ui.js, and CI=true makes a missing one fail.
+      - run: npm run build
+      - run: npm test
+
+  e2e:
+    # Chromium against `vid2sub serve --demo` (spec §22.7), as recordings' e2e job (8deb039).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      UV_FROZEN: "1"
+      # Server logs land under e2e-tmp/, uploaded below when the job fails.
+      PYTEST_ADDOPTS: --basetemp=e2e-tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with: { version: "0.13.1" }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: frontend/.nvmrc, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      # The demo muxes VP9 and Opus (Decision 6): Ubuntu 24.04's ffmpeg (6.1.1-3ubuntu5) links
+      # libvpx9 and libopus0.
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
+        working-directory: frontend
+      - run: uv sync --group dev
+      - run: uv run playwright install --with-deps chromium
+      - run: make build
+      # The venv now holds shinyreact.js, so the built bundle's React major.minor check runs here
+      # (the frontend job has no venv). A skip is a failure with this set.
+      - run: npx vitest run src/build.test.ts
+        working-directory: frontend
+        env: { VID2SUB_REQUIRE_SHINYREACT: "1" }
+      - run: make e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-server-logs
+          path: e2e-tmp/**/server.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   leaks:
     runs-on: ubuntu-24.04

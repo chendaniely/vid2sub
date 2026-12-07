@@ -7,12 +7,14 @@
 SHELL := /bin/bash
 LEAKCHECK := uv run --quiet --script scripts/leakcheck.py
 .DEFAULT_GOAL := help
-.PHONY: setup build test test-utc test-js e2e demo demo-sidecar lint leaks check hooks live readme brand skills help
+.PHONY: setup build test test-utc test-js e2e demo demo-sidecar lint actionlint leaks check hooks live readme brand skills help
 
 FRONTEND := frontend
 # Each recipe line runs in its own shell, so nvm is loaded per line when it is there, and switched
-# to the Node in frontend/.nvmrc (as recordings' Makefile does). Without nvm (CI), whatever Node is
-# on PATH runs, and frontend/scripts/check-node.mjs refuses one older than 22.
+# to the Node in frontend/.nvmrc (as recordings' Makefile does). Without nvm, or where nvm has no
+# Node 22 (GitHub's ubuntu-24.04 image has nvm with none installed, so `nvm use` fails quietly), the
+# Node on PATH runs (CI's, from setup-node), and frontend/scripts/check-node.mjs refuses one older
+# than 22.
 NVM := if [ -s "$$HOME/.nvm/nvm.sh" ]; then . "$$HOME/.nvm/nvm.sh" && nvm use --silent "$$(cat $(CURDIR)/$(FRONTEND)/.nvmrc)"; fi;
 
 setup: ## Install the dev environment, the frontend's packages included
@@ -43,6 +45,9 @@ demo-sidecar: ## Remake demo/'s canned sidecar and subtitles with the pipeline a
 
 lint: ## Lint with ruff
 	uv run ruff check src tests
+
+actionlint: ## Lint the GitHub workflows (actionlint, and shellcheck on run steps where installed)
+	uvx --from 'actionlint-py==1.7.12.25' actionlint
 
 leaks: ## The leak check over every tracked file (with this machine's denylist), then gitleaks over the whole history
 	$(LEAKCHECK) --tracked
