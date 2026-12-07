@@ -85,7 +85,9 @@ listings are run and revised at its phase start.)
     model, so §17.4's no-fallback holds, but much slower. Linux is checked through the loader, as
     Windows is through `PATH` and `CUDA_PATH`; doctor's check is renamed `CUDA libraries`.
 19. **English's Qwen3-ASR step tries the Spark's before the Mac's** (Task 9), as Cantonese's does:
-    Phase 2 Task 20's routing already puts endpoints first, and Task 9 keeps it. **This changes
+    Phase 2's routing already puts endpoints first, and Task 9 keeps it. Since Phase 2 Task 20's
+    re-plan the Spark's Qwen3-ASR (local-ai's speech service) takes that place only once Dan's
+    config says `auto = true` for it; until then only a run that names it uses it. **This changes
     the spec** (§11.2's English row reads `qwen3-asr-1.7b` (Mac), written before the Spark served
     Qwen), so it waits for Dan's yes at approval.
 20. **faster-whisper's CI is a `whisper` job of its own** (Task 10): Ubuntu and Windows, Python
@@ -11305,7 +11307,8 @@ def _heard_first(res: ChunkResult, transcriber: Engine, plan, samples, speech, e
     probs, engine = res.parsed.language_probs, transcriber.name
     if len(probs) < 2:  # one language is "the engine said so": the language it was asked for
         name = detecting.choose_detector(ctx.get_candidates(),
-                                         allow_cloud=ctx.options.allow_cloud)
+                                         allow_cloud=ctx.options.allow_cloud,
+                                         named=ctx.options.model)
         if name is None:
             return None
         try:
@@ -16563,8 +16566,9 @@ MODELS_FAILED = "couldn't check the models; see the log"
 ```
 
 - [ ] **Step 4: Run the checks; they pass.** `uv run pytest tests/test_models.py
-  tests/test_web_models.py tests/test_review.py tests/test_cli_more.py tests/test_spark_qwen.py
-  -q` first (`71 passed`), then the guard checks, then `make check`. **Guard checks**, each with
+  tests/test_web_models.py tests/test_review.py tests/test_cli_more.py -q` first (`67 passed`:
+  written as 71 with Phase 2 Task 20's first listing's `tests/test_spark_qwen.py`, 4 tests, which
+  its re-plan doesn't make), then the guard checks, then `make check`. **Guard checks**, each with
   the file tools in `src/vid2sub/web/server.py`, reverted and restored, each with
   `uv run pytest tests/test_web_models.py -q`: replace
   `            return await runtime.blocking(rt.models), None` with
@@ -17157,9 +17161,11 @@ English's route against Phase 2 Task 20's Qwen3-ASR on the Spark (Steps 21–23)
   when first used. So a GPU without them runs on the CPU in int8, with a warning naming what is
   missing and `vid2sub doctor`, rather than failing in the library mid-episode; a library that
   fails anyway is named, never its message, which can hold a path.
-- **English keeps a plain `qwen3-asr-1.7b` step,** so the Spark's Qwen3-ASR (Phase 2 Task 20,
-  `parser = "qwen3-asr"`) comes before the Mac's, as §11.2 has it for Cantonese; English's
-  "(Mac)" in §11.2 predates the Spark serving it (Decision 19, a spec change).
+- **English keeps a plain `qwen3-asr-1.7b` step,** so the Spark's Qwen3-ASR (Phase 2 Task 20:
+  local-ai's speech service, `parser = "openai"`, the engine named `qwen3-asr` by its catalog
+  family) comes before the Mac's once Dan's config says `auto = true` for it, as §11.2 has it for
+  Cantonese; English's "(Mac)" in §11.2 predates the Spark serving it (Decision 19, a spec
+  change). Until then only a run that names it uses it, and `suggest` passes it over.
 - **Not checked here:** no NVIDIA GPU, so the Linux and Windows library names are from the
   sources above, not a real load; Task 12's manual run checks them.
 
@@ -19090,9 +19096,11 @@ Co-Authored-By: <the model's own line>
 ```python
 @pytest.mark.parametrize("lang", ["en", "yue", "zh"])
 def test_the_sparks_qwen3_asr_comes_before_the_macs_wherever_qwen_is_on_the_route(lang):
-    # Phase 2 Task 20 put Qwen3-ASR on the Spark (parser = "qwen3-asr"): §11.2 names it "Spark,
-    # then Mac" for Cantonese, and English's "(Mac)" predates it, so the Spark's comes first.
-    found = machine(mac=True, spark=False) + [cand("spark-qwen", "qwen3-asr-1.7b")]
+    # Phase 2 Task 20: the Spark's Qwen3-ASR (local-ai's speech service), once Dan's config says
+    # auto = true for it. §11.2 names it "Spark, then Mac" for Cantonese, and English's "(Mac)"
+    # predates it, so the Spark's comes first.
+    found = machine(mac=True, spark=False) + [
+        Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=True)]
     assert suggest(lang, found, "transcribe", allow_cloud=False).model == "spark-qwen"
 ```
 
@@ -19107,7 +19115,8 @@ def test_the_sparks_qwen3_asr_comes_before_the_macs_wherever_qwen_is_on_the_rout
 ```text
 test(catalog): 🤖 the Spark's Qwen3-ASR comes before the Mac's for English, Cantonese and Mandarin
 
-Phase 2 Task 20 put Qwen3-ASR on the Spark (parser = "qwen3-asr"). Spec
+Phase 2 Task 20 put Qwen3-ASR on the Spark (local-ai's speech service),
+which the route chooses once Dan's config says auto = true for it. Spec
 §11.2 names Cantonese's Qwen3-ASR "Spark, then Mac"; English's
 "qwen3-asr-1.7b (Mac)" was written before the Spark served it. English's
 route keeps qwen3-asr-1.7b as a plain step (anywhere, endpoints first),
@@ -19116,8 +19125,8 @@ Cantonese and Mandarin; this test pins that reading. With English's
 step narrowed to ("qwen3-asr-1.7b", "in-process"), its English case fails
 (FAILED …[en]: 'mac-qwen' == 'spark-qwen').
 
-Docs read: spec §11.2's routing table; the Phase 2 plan's Task 20
-(the Spark's Qwen3-ASR endpoint and its example entry).
+Docs read: spec §11.2's routing table and §5.1's auto; the Phase 2
+plan's Task 20 (the Spark's Qwen3-ASR through local-ai's speech service).
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-3.md Task 9
 Co-Authored-By: <the model's own line>
@@ -20049,10 +20058,11 @@ and deno only as real programs (`.exe` or `.com`), never a `.cmd` or `.bat` wrap
 `vid2sub doctor` names a wrapper it passed over.
 ```
 
-  Then below these lines
+  Then below the line that ends the Configure section's DGX Spark item (Phase 2 Task 20 left the
+  starter without a `[models.spark-qwen]`, so the item ends where the Spark-first one-off left it)
 
 ```markdown
-  the starter's `[models.spark-qwen]`: Cantonese and Mandarin then go to the Spark first.
+  Japanese and Korean there, and for Cantonese (weak).
 ```
 
   add:
@@ -20450,8 +20460,9 @@ vid2sub serve
 - [ ] **Step 4: [Dan] Review it (S40):** expected: the first two files are sampled, each row shows
   a detected language with its confidence and a suggested transcription and translation model,
   and the rest of the folder inherits their choices where they agree. Change one row's target and
-  use **Apply to all**. Pick a Spark model (`spark-turbo` or, once local-ai serves it,
-  `spark-qwen`) for at least one row, so Step 5 has an episode transcribing on the Spark. **Allow
+  use **Apply to all**. Pick a Spark model (`spark-turbo`, or `spark-qwen` while local-ai's
+  `make speech` runs, since Review suggests it only once Dan's config says `auto = true`) for at
+  least one row, so Step 5 has an episode transcribing on the Spark. **Allow
   cloud models for this run** is unticked; leave it so. Start: the Jobs page lists the season's
   episodes, and has no box for typing paths (Decision 28).
 - [ ] **Step 5: [Dan] Drop the connection once (S41):** while an episode is transcribing on the

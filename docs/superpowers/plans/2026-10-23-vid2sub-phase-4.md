@@ -10587,11 +10587,13 @@ pydantic 2.10.5), the version §21 pins through Shinylive 0.8.12, in CI's `pyodi
   library and what the run installs. 21 files on Phase 3's end: `test_build`, `test_catalog`,
   `test_edit`, `test_formats`, `test_glossary`, `test_hostile_fixtures`, `test_langs`,
   `test_model`, `test_naming`, `test_parse_fasterwhisper`, `test_parse_openai_qwen`,
-  `test_parse_qwen_endpoint`, `test_parse_whispercpp`, `test_parse_words`, `test_readme`,
-  `test_rendition`, `test_rules_lint`, `test_scripts`, `test_sidecar`, `test_text`,
-  `test_translate_shape` (261 tests, the same 261 the host runs for them). They are picked by their
-  imports, not listed, so a new pure test joins without an edit, as Phase 2 Task 20's
-  `test_parse_qwen_endpoint` and Phase 3 Task 9's `test_parse_fasterwhisper` did; the floor job's
+  `test_parse_whispercpp`, `test_parse_words`, `test_readme`, `test_rendition`, `test_rules_lint`,
+  `test_scripts`, `test_sidecar`, `test_speech_service`, `test_text`, `test_translate_shape`
+  (261 tests when written, the same 261 the host ran for them; Phase 2 Task 20's re-plan put
+  `test_speech_service`, 15 tests, where its first listing had `test_parse_qwen_endpoint`, 23, so
+  8 fewer). They are picked by their imports, not listed, so a new pure test joins without an
+  edit, as Phase 2 Task 20's `test_speech_service` and Phase 3 Task 9's
+  `test_parse_fasterwhisper` did; the floor job's
   list, by contrast, lacks `test_edit.py` and `test_hostile_fixtures.py` (see the close).
 - **What Pyodide gets:** its own `micropip`, `pydantic` 2.10.5, `pytest` 8.1.1 and `jsonschema`
   (for `test_rendition.py`'s contract checks), loaded from its CDN and cached in
@@ -10821,7 +10823,7 @@ tests of vid2sub.subs, vid2sub.parse and vid2sub.catalog through the real Pyodid
   Node the frontend already has, which is what §22.6 describes.
 - tests/pyodide_run.py picks every tests/test_*.py whose imports are the pure packages, the
   standard library and what the run installs (21 files today, test_edit.py,
-  test_hostile_fixtures.py and test_parse_qwen_endpoint.py among them), so a new pure test joins without an edit; it installs
+  test_hostile_fixtures.py and test_speech_service.py among them), so a new pure test joins without an edit; it installs
   uv.lock's pysubs2 1.9.0, opencc-purepy 1.4.4 and charset-normalizer 3.5.2 from PyPI through
   micropip (Pyodide ships charset-normalizer 3.3.2, below pyproject.toml's >=3.4), and
   hypothesis 6.155.7, the newest pure-Python release (from 6.156.0 hypothesis ships compiled
@@ -15153,23 +15155,22 @@ index 58f78e6..f765ed8 100644
 +++ b/docs/architecture.md
 @@ -25,7 +25,7 @@ flowchart LR
    spark["DGX Spark: the front at 127.0.0.1:9100/v1<br/>(through make tunnel, or on the Spark itself)<br/>whisper.cpp · Gemma 4"]
-   sparkqwen["DGX Spark<br/>Qwen3-ASR + forced aligner<br/>(Phase 2, once local-ai serves it)"]
+   speech["DGX Spark: local-ai's speech service, by hand (make speech)<br/>127.0.0.1:58991/v1 through make tunnel, from a Mac<br/>Qwen3-ASR + forced aligner"]
    cloud["OpenAI<br/>models only with --allow-cloud"]
 -  pages["GitHub Pages<br/>Shinylive editor<br/>(Phase 4)"]
 +  pages["GitHub Pages<br/>Shinylive editor"]
    term --> core
    browser -->|"websocket + token cookie"| web
    web --> core
-@@ -38,7 +38,7 @@ flowchart LR
+@@ -38,7 +38,6 @@ flowchart LR
    core -->|"chunks, cue text (--allow-cloud); Test: its model list, on a click"| cloud
    pages -.->|"File System Access"| files
    classDef planned stroke-dasharray: 5 5
--  class sparkqwen,pages planned
-+  class sparkqwen planned
+-  class pages planned
  ```
  
  ## The local web app
-@@ -132,3 +132,41 @@ flowchart TB
+@@ -132,3 +131,41 @@ flowchart TB
    queue -->|"runtime.job_runner"| core
    core <--> files
  ```
@@ -15247,8 +15248,9 @@ index 9771566..ecc66d5 100644
 - [ ] **Step 2: Check the words left behind.** `git grep -n -e 'not yet' -e planned -e 'Phase 4'
   -e unverified -- README.md tests/README.md docs/architecture.md demo/CREDITS.md`. Expected,
   and each still true: the README's status line naming Phase 4; `durations) are shown, not yet
-  changeable` (the cue rules, Phase 2's); `docs/architecture.md`'s legend, `classDef planned`,
-  `class sparkqwen planned` (local-ai's), "since Phase 4 runs them in
+  changeable` (the cue rules, Phase 2's); `docs/architecture.md`'s legend, `classDef planned`
+  (with no `class` line left: Phase 2 Task 20 drew local-ai's speech service solid, Phase 3 Task 9
+  faster-whisper, and this task Pages), "since Phase 4 runs them in
   Pyodide", "which Pages' runtime holds (Phase 4)" and the new section's "(spec §21, Phase 4)";
   `demo/CREDITS.md`'s "(Phase 4 Task 5)". Nothing says a Phase 4 part is to come.
 - [ ] **Step 3: Run the checks; they pass.** `uv run pytest tests/test_readme.py -q`: `1

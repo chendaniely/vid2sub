@@ -36,7 +36,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
-later listings were built without it. Task 5's fix round added 3 tests (the build listing's 590 became 641 with them, 51 above the listing), and Task 6's round 6i added 6 more (its listed end count of 719 is 776 in fact): and Task 7's round 7a added 16 more and its close's direct fixes one (its listed end count of 739 is 813 in fact): from Task 7's close on, every later listed count is 74 lower than the real one. Task 8's fix commit added 6 tests (its listed 794 is 874 in fact): from Task 8's close on, every later listed count is 80 lower than the real one. Task 9's fix commits and direct fix added 14 tests (its listed 856 is 950 in fact, 94 above the listing): from Task 9's close on, every later listed count is 94 lower than the real one (the 80 above, and 14 more: 1 drift test, 9 + 1 + 2 + 1 from round 9a and the direct fix). Task 10's fix commits added 30 tests (its listed 897 is 1021 in fact, 124 above the listing: round 10a and the direct fix, 28 and 2): from Task 10's close on, every later listed count is 124 lower than the real one. Task 11's round 11d, round 11e and direct fixes add 19 more (the listed 938 after its round 11c is 1081 in fact, 143 above the listing: the 124 above and 19 more): from Task 11's close on, every later listed count is 143 lower than the real one. Task 12's fix rounds add 16 more (its listed 950 is 1109 in fact, 159 above the listing: the 143 above and 16 more: the bookmark test, the sweep against the real Shiny app, the proxy and https pair, 9 junk-answer cases, the junk endpoint beside a healthy one, the 60 s re-check and the sanitised error): from Task 12's close on, every later listed count is 159 lower than the real one, a listed run of `tests/test_web_server.py` is 5 lower (14 tests in the file, not 9) and one of `tests/test_clients.py` 11 lower. Task 13's drift test and fix round 13c added 24 more (its listed 960 is 1143 in fact, 183 above the listing: the 159 and 24 more, 17 in `tests/test_demo_guard.py` and 7 parser cases in `tests/test_formats.py`): from Task 13's close on, every later listed count is 183 lower than the real one (Task 14's listings count from 960). Task 14's second hostile browser test adds one e2e test, which Task 14's own listings count. Task 14's fix round 14e and direct fix add 33 more full-suite tests and one e2e test (the AVI fallback) (its listed 974 is 1190 in fact, 216 above the listing: the 183 and 33 more, among them 19 snippets of the thread and process check in `tests/test_pages_imports.py`): from Task 14's close on, every later listed full-suite count is 216 lower than the real one (Task 15's listings count from 974), and every later listed `deselected` count and `make e2e` count is 2 lower than the real one (the raw file-name case and the AVI test; Task 14's end is `21 deselected` and `17 passed` in fact). Vitest is as Task 14 listed it (9 files, 44 tests). A later listing that counts a run of `tests/test_demo_guard.py` (24 tests, not 7) or `tests/test_formats.py` (7 more than before) is that many lower, and one of `tests/test_web_server.py` is 12 lower (34 tests, not 22), `tests/test_pages_imports.py` 20 lower (25, not 5), `tests/test_backend_open.py` 1 lower, and `tests/e2e/test_editor_view.py` 2 lower (11 tests in fact, counting the raw file-name case as one, against 9 listed). Task 15's fix rounds and direct fixes add 4 server tests (round 15d's) to the full suite: its listed 978 is 1198 in fact, 220 above the listing (the 216 and 4 more): from Task 15's close on, every later listed full-suite count is 220 lower than the real one (Task 16's listings count from 978). The offset for `deselected` and `make e2e` that Task 14's close gave as 2 is **3**, since Task 13's close added a test to Task 14 that Task 15's listing wasn't rewritten for; Task 15 adds 25 more e2e tests beyond its listing (3 in round 15c's drift, 20 in round 15d and 2 in the direct fixes), so from Task 15's close on every later listed `deselected` count and `make e2e` count is **28** lower than the real one (the 3 and 25 more; Task 15's end is `52 deselected` and `48 passed` in fact, against the listed 24 and 20). Vitest: Task 15 listed 12 files and 58 tests and has 14 files and 68 tests in fact (`CueRow.test.ts`, `BusyNote.test.ts`, `activeDescendant`'s test and the round 15d cases), so from Task 15's close on every later listed Vitest file count is 2 lower and test count 10 lower (Task 16's listings count from 12 and 58). A later listing that counts a run of `tests/test_web_server.py` is 21 lower (42 tests in fact after Task 15, against the 21 its listing ends on), and `tests/e2e/test_editor_view.py` has 13 tests in fact and `tests/e2e/test_editing.py` 29 (6 listed). Task 16's fix round 16d and its direct fixes add 4 full-suite tests (3 server tests and one view test), 15 e2e tests and 6 Vitest tests beyond its listing: its listed 985 is 1209 in fact, 224 above the listing (the 220 and 4 more): from Task 16's close on, every later listed full-suite count is 224 lower than the real one (Task 17's listings count from 985), every later listed `deselected` count and `make e2e` count is 43 lower (the 28 and 15 more; Task 16's end is `74 deselected` and `70 passed` in fact, against the listed 31 and 27), and Vitest is 2 files and 16 tests lower (17 files and 89 tests in fact, against the listed 15 and 73: Task 15's 2 files and 10 tests, and `draft.test.ts` 13 tests in fact against the 9 listed, `SaveBar.test.ts` 7 against 5). Task 17's round 17c gains one e2e test (Task 16's I-2) that its Step 14 counts (`36 deselected`, `32 passed`) but whose later listings do not: from Task 17's close on, every later listed `deselected` count and `make e2e` count is 44 lower than the real one. A later listing that counts a run of `tests/test_web_server.py` is 24 lower (49 tests in fact after Task 16, against the 25 its listing ends on), `tests/test_views.py` 3 lower (27 against 24), and `tests/e2e/test_saving.py` has 22 tests in fact against the 7 listed. Task 17's listing counted one test too few (it adds 8, not 7), and its round 17d and the direct fixes after its re-review add 2 server tests (I-3's hint and the late progress), 10 e2e tests and 8 Vitest tests, so its listed end of 993 is 1220 in fact, 227 above the listing (the 224, one from the miscount, and 2): from Task 17's close on, every later listed full-suite count is 227 lower than the real one (Task 18's listings count from 993), every later listed `deselected` count is 53 lower and every later `make e2e` count 53 lower (Task 17's end is `89 deselected` and `85 passed` in fact, against the listed 36 and 32), and Vitest is 3 files and 24 tests lower (19 files and 106 tests in fact, against the listed 16 and 82: the 2 files and 16 tests from before, `Retranslate.test.ts`, and 8 tests in `draft.test.ts`, `Retranslate.test.ts`, `BusyNote.test.ts` and `retranslate.test.ts`). A later listing that counts a run of `tests/test_web_server.py` is 26 lower (59 tests in fact after Task 17, against the 33 its listing ends on), `tests/test_backend_retranslate.py` is as it listed (34 tests), and `tests/e2e/test_retranslate.py` has 15 tests in fact against the 5 listed. The Spark-first one-off (2026-11-13, Q&A items 56–61, outside the plan's tasks) adds 27 full-suite tests (1220 becomes 1247 in fact; 14 of them in `tests/test_clients.py`): from Task 18's listing on, every later listed full-suite count is 254 lower than the real one (the 227 and 27 more), and a later listing that counts a run of `tests/test_clients.py` is 14 lower (42 tests in fact, 28 before the one-off). Vitest, `deselected` and `make e2e` counts are as before. Task 18 adds 5 full-suite tests beyond its listing (1d45675's 2, the signal before uvicorn's handlers, and round 18d's 3, I-1's 2 and I-3's 1), so its listed end of 1012 is 1271 in fact, 259 above the listing: from Task 18's close on, every later listed full-suite count is 259 lower than the real one (Task 19's listings count from 1012). Its listing's `deselected` and `make e2e` counts were one short (it adds two e2e tests, not one), and round 18d adds one more (I-2's), so every later listed `deselected` count and `make e2e` count is 55 lower (Task 18's end is `92 deselected` and `88 passed` in fact, against the listed 37 and 33). Vitest is 4 files and 28 tests lower (22 files and 118 tests in fact, against the listed 18 and 90: the 3 files and 24 tests from before, and round 18d's `shinyPage.test.ts` and its drawer test, 4 tests). A later listing that counts a run of `tests/test_web_settings.py` is 2 lower, `tests/test_cli_serve.py` 3 lower, and `tests/e2e/test_settings.py` has 3 tests in fact against the 2 listed. Task 19's round 19c adds 5 full-suite tests (I-1's, I-2's queue and runner tests, and the serve test's two cases), so its listed end of 1024 is 1288 in fact, 264 above the listing: from Task 19's close on, every later listed full-suite count is 264 lower than the real one (Task 20's listings count from 1024). `deselected` and `make e2e` stay 55 lower (Task 19's end is `94 deselected` and `90 passed` in fact, against the listed 39 and 35: round 19c's e2e steps sit in existing tests), and Vitest is 4 files and 30 tests lower (24 files and 129 tests in fact, against the listed 20 and 99: the 28 from before and round 19c's 2). A later listing that counts a run of `tests/test_jobs.py` with `tests/test_web_jobs.py` is 3 lower (25 tests, not 22), and one of `tests/test_cli_serve.py` 5 lower (26 tests).
+later listings were built without it. Task 5's fix round added 3 tests (the build listing's 590 became 641 with them, 51 above the listing), and Task 6's round 6i added 6 more (its listed end count of 719 is 776 in fact): and Task 7's round 7a added 16 more and its close's direct fixes one (its listed end count of 739 is 813 in fact): from Task 7's close on, every later listed count is 74 lower than the real one. Task 8's fix commit added 6 tests (its listed 794 is 874 in fact): from Task 8's close on, every later listed count is 80 lower than the real one. Task 9's fix commits and direct fix added 14 tests (its listed 856 is 950 in fact, 94 above the listing): from Task 9's close on, every later listed count is 94 lower than the real one (the 80 above, and 14 more: 1 drift test, 9 + 1 + 2 + 1 from round 9a and the direct fix). Task 10's fix commits added 30 tests (its listed 897 is 1021 in fact, 124 above the listing: round 10a and the direct fix, 28 and 2): from Task 10's close on, every later listed count is 124 lower than the real one. Task 11's round 11d, round 11e and direct fixes add 19 more (the listed 938 after its round 11c is 1081 in fact, 143 above the listing: the 124 above and 19 more): from Task 11's close on, every later listed count is 143 lower than the real one. Task 12's fix rounds add 16 more (its listed 950 is 1109 in fact, 159 above the listing: the 143 above and 16 more: the bookmark test, the sweep against the real Shiny app, the proxy and https pair, 9 junk-answer cases, the junk endpoint beside a healthy one, the 60 s re-check and the sanitised error): from Task 12's close on, every later listed count is 159 lower than the real one, a listed run of `tests/test_web_server.py` is 5 lower (14 tests in the file, not 9) and one of `tests/test_clients.py` 11 lower. Task 13's drift test and fix round 13c added 24 more (its listed 960 is 1143 in fact, 183 above the listing: the 159 and 24 more, 17 in `tests/test_demo_guard.py` and 7 parser cases in `tests/test_formats.py`): from Task 13's close on, every later listed count is 183 lower than the real one (Task 14's listings count from 960). Task 14's second hostile browser test adds one e2e test, which Task 14's own listings count. Task 14's fix round 14e and direct fix add 33 more full-suite tests and one e2e test (the AVI fallback) (its listed 974 is 1190 in fact, 216 above the listing: the 183 and 33 more, among them 19 snippets of the thread and process check in `tests/test_pages_imports.py`): from Task 14's close on, every later listed full-suite count is 216 lower than the real one (Task 15's listings count from 974), and every later listed `deselected` count and `make e2e` count is 2 lower than the real one (the raw file-name case and the AVI test; Task 14's end is `21 deselected` and `17 passed` in fact). Vitest is as Task 14 listed it (9 files, 44 tests). A later listing that counts a run of `tests/test_demo_guard.py` (24 tests, not 7) or `tests/test_formats.py` (7 more than before) is that many lower, and one of `tests/test_web_server.py` is 12 lower (34 tests, not 22), `tests/test_pages_imports.py` 20 lower (25, not 5), `tests/test_backend_open.py` 1 lower, and `tests/e2e/test_editor_view.py` 2 lower (11 tests in fact, counting the raw file-name case as one, against 9 listed). Task 15's fix rounds and direct fixes add 4 server tests (round 15d's) to the full suite: its listed 978 is 1198 in fact, 220 above the listing (the 216 and 4 more): from Task 15's close on, every later listed full-suite count is 220 lower than the real one (Task 16's listings count from 978). The offset for `deselected` and `make e2e` that Task 14's close gave as 2 is **3**, since Task 13's close added a test to Task 14 that Task 15's listing wasn't rewritten for; Task 15 adds 25 more e2e tests beyond its listing (3 in round 15c's drift, 20 in round 15d and 2 in the direct fixes), so from Task 15's close on every later listed `deselected` count and `make e2e` count is **28** lower than the real one (the 3 and 25 more; Task 15's end is `52 deselected` and `48 passed` in fact, against the listed 24 and 20). Vitest: Task 15 listed 12 files and 58 tests and has 14 files and 68 tests in fact (`CueRow.test.ts`, `BusyNote.test.ts`, `activeDescendant`'s test and the round 15d cases), so from Task 15's close on every later listed Vitest file count is 2 lower and test count 10 lower (Task 16's listings count from 12 and 58). A later listing that counts a run of `tests/test_web_server.py` is 21 lower (42 tests in fact after Task 15, against the 21 its listing ends on), and `tests/e2e/test_editor_view.py` has 13 tests in fact and `tests/e2e/test_editing.py` 29 (6 listed). Task 16's fix round 16d and its direct fixes add 4 full-suite tests (3 server tests and one view test), 15 e2e tests and 6 Vitest tests beyond its listing: its listed 985 is 1209 in fact, 224 above the listing (the 220 and 4 more): from Task 16's close on, every later listed full-suite count is 224 lower than the real one (Task 17's listings count from 985), every later listed `deselected` count and `make e2e` count is 43 lower (the 28 and 15 more; Task 16's end is `74 deselected` and `70 passed` in fact, against the listed 31 and 27), and Vitest is 2 files and 16 tests lower (17 files and 89 tests in fact, against the listed 15 and 73: Task 15's 2 files and 10 tests, and `draft.test.ts` 13 tests in fact against the 9 listed, `SaveBar.test.ts` 7 against 5). Task 17's round 17c gains one e2e test (Task 16's I-2) that its Step 14 counts (`36 deselected`, `32 passed`) but whose later listings do not: from Task 17's close on, every later listed `deselected` count and `make e2e` count is 44 lower than the real one. A later listing that counts a run of `tests/test_web_server.py` is 24 lower (49 tests in fact after Task 16, against the 25 its listing ends on), `tests/test_views.py` 3 lower (27 against 24), and `tests/e2e/test_saving.py` has 22 tests in fact against the 7 listed. Task 17's listing counted one test too few (it adds 8, not 7), and its round 17d and the direct fixes after its re-review add 2 server tests (I-3's hint and the late progress), 10 e2e tests and 8 Vitest tests, so its listed end of 993 is 1220 in fact, 227 above the listing (the 224, one from the miscount, and 2): from Task 17's close on, every later listed full-suite count is 227 lower than the real one (Task 18's listings count from 993), every later listed `deselected` count is 53 lower and every later `make e2e` count 53 lower (Task 17's end is `89 deselected` and `85 passed` in fact, against the listed 36 and 32), and Vitest is 3 files and 24 tests lower (19 files and 106 tests in fact, against the listed 16 and 82: the 2 files and 16 tests from before, `Retranslate.test.ts`, and 8 tests in `draft.test.ts`, `Retranslate.test.ts`, `BusyNote.test.ts` and `retranslate.test.ts`). A later listing that counts a run of `tests/test_web_server.py` is 26 lower (59 tests in fact after Task 17, against the 33 its listing ends on), `tests/test_backend_retranslate.py` is as it listed (34 tests), and `tests/e2e/test_retranslate.py` has 15 tests in fact against the 5 listed. The Spark-first one-off (2026-11-13, Q&A items 56–61, outside the plan's tasks) adds 27 full-suite tests (1220 becomes 1247 in fact; 14 of them in `tests/test_clients.py`): from Task 18's listing on, every later listed full-suite count is 254 lower than the real one (the 227 and 27 more), and a later listing that counts a run of `tests/test_clients.py` is 14 lower (42 tests in fact, 28 before the one-off). Vitest, `deselected` and `make e2e` counts are as before. Task 18 adds 5 full-suite tests beyond its listing (1d45675's 2, the signal before uvicorn's handlers, and round 18d's 3, I-1's 2 and I-3's 1), so its listed end of 1012 is 1271 in fact, 259 above the listing: from Task 18's close on, every later listed full-suite count is 259 lower than the real one (Task 19's listings count from 1012). Its listing's `deselected` and `make e2e` counts were one short (it adds two e2e tests, not one), and round 18d adds one more (I-2's), so every later listed `deselected` count and `make e2e` count is 55 lower (Task 18's end is `92 deselected` and `88 passed` in fact, against the listed 37 and 33). Vitest is 4 files and 28 tests lower (22 files and 118 tests in fact, against the listed 18 and 90: the 3 files and 24 tests from before, and round 18d's `shinyPage.test.ts` and its drawer test, 4 tests). A later listing that counts a run of `tests/test_web_settings.py` is 2 lower, `tests/test_cli_serve.py` 3 lower, and `tests/e2e/test_settings.py` has 3 tests in fact against the 2 listed. Task 19's round 19c adds 5 full-suite tests (I-1's, I-2's queue and runner tests, and the serve test's two cases), so its listed end of 1024 is 1288 in fact, 264 above the listing: from Task 19's close on, every later listed full-suite count is 264 lower than the real one (Task 20's listings count from 1024). `deselected` and `make e2e` stay 55 lower (Task 19's end is `94 deselected` and `90 passed` in fact, against the listed 39 and 35: round 19c's e2e steps sit in existing tests), and Vitest is 4 files and 30 tests lower (24 files and 129 tests in fact, against the listed 20 and 99: the 28 from before and round 19c's 2). A later listing that counts a run of `tests/test_jobs.py` with `tests/test_web_jobs.py` is 3 lower (25 tests, not 22), and one of `tests/test_cli_serve.py` 5 lower (26 tests). Task 20 was re-planned on 2026-12-06 (Q&A items 68 to 72): its listings count from Task 19's listed end as above and end at a listed 1053 passed and 42 deselected, where its first listing ended at 1063 and 40, which Tasks 21 to 24 count from; so from Task 20's close on, a later listed full-suite count is 254 lower than the real one (the 264, less the re-plan's 10) and a later listed `deselected` count 57 lower (the 55, and the re-plan's 2 more live tests), before anything Task 20's own close adds. Vitest and `make e2e` are as before.
 
 ## Decisions made while planning (review these)
 
@@ -38217,318 +38217,165 @@ Co-Authored-By: <the model's own line>
 
 ### Task 20: The Spark's Qwen3-ASR endpoint
 
-**Tier:** 2 · **Scenarios:** S22 · Steps 1 and 21 are **[Dan]**, on his Mac with local-ai's
-`make tunnel`, once local-ai serves Qwen3-ASR with its forced aligner
+**Tier:** 2 · **Scenarios:** S22 · Steps 1 and 21 are **[Dan]**, on his Mac, with `make speech`
+running on the Spark and local-ai's `make tunnel` started after pulling its `phase-2a`
 
-**Re-plan before building** (Dan, 2026-11-12 and 13: Q&A items 57, 59, 60 and 61; local-ai
-[#44](https://github.com/chendaniely/local-ai/issues/44)). This task was written against
-Qwen3-ASR served in `mlx-qwen3-asr serve`'s shape. Through local-ai's front, Qwen3-ASR answers
-with text only, no timings, so the task is re-planned against local-ai's speech service (word
-timings, ISO language codes, no key, up only while `make speech` runs; reached from the Mac
-through `make tunnel` and on the Spark itself through its socket) before any step is built. The
-Spark's models now come first in routing and detection (the Spark-first one-off,
-`53a54b8`..`2db3a4a`): the Spark's Qwen3-ASR goes first for Mandarin and Cantonese only once the
-speech service's long episodes come back usable; until then Whisper large-v3, then turbo, then
-the Mac's Qwen3-ASR, and a Spark that doesn't answer is waited for (Q&A 60). Listings below that
-copy `catalog.py`, `detect.py`, the starter configs, the README or `docs/architecture.md`
-(Step 23's Spark node text among them) predate that one-off and are rebased in the re-plan.
-vid2sub closes local-ai #44 with the re-plan's commit.
+**Re-planned** (2026-12-06; Q&A items 57, 59 to 61 and 68 to 72; local-ai
+[#44](https://github.com/chendaniely/local-ai/issues/44)). The first listing was written against
+Qwen3-ASR in `mlx-qwen3-asr serve`'s shape behind local-ai's front, where Qwen3-ASR answers text
+only; nothing of it was built. This one is against local-ai's speech service: Qwen3-ASR 1.7B and
+its forced aligner in a service of their own, up only while Dan runs `make speech` on the Spark,
+with no key, reached from the Mac through `make tunnel`, answering OpenAI's `verbose_json`. From
+Dan's answers and the controller's rulings in `d8b0cde`:
 
-**Why it is built this way** (read 2026-10-23): mlx-qwen3-asr's `docs/server/API-SPEC.md`
-documents `verbose_json` as `task`, `language` (lower-cased name, `"english"`), `duration` (from
-the last timestamp), `text` and top-level `words` of `{word, start, end}`, and never mentions
-`timestamp_granularities`. Its source (0.4.4; `server.py` on main is the same) also sends
-`segments`, which are Qwen's own 30 s pieces, and declares no `timestamp_granularities` field.
-The aligner keeps only letters, digits and apostrophes (`forced_aligner.py`, `is_kept_char`), so
-units carry no punctuation, although the API spec's example shows `"text."`. Its alias table maps
-`en`, `zh`, `ja` and `ko` to Qwen's names but passes `yue` through unchanged. So the parser hands
-the words to `parse_qwen`, as the Mac's engine does, and the engine sends Qwen's language names.
+- **No new parser:** `parse_openai` reads the service's answer unchanged; contract tests prove it
+  on a fixture in the documented shape now, and on Dan's recording from Step 22. Neither
+  `parse_openai` nor `attach_punctuation` changes (local-ai copies them; the Mac's punctuation fix
+  is a Phase-end row, item 70).
+- **The engine is named `qwen3-asr` by its catalog family,** whatever its `parser`, so local-ai's
+  documented `parser = "openai"` config keeps working and Whisper's `zh` ambiguity doesn't apply
+  to it (the ruling).
+- **Only when named** (item 68): routing and detection choose the speech service only for a run
+  that names it (`--model spark-qwen`), so a configured entry whose service isn't running never
+  stalls a run; named and down, it is waited for and the run stops (item 60). It goes first by
+  itself once Dan's own config says `auto = true` (spec §5.1), which he sets when he calls its long
+  episodes usable (item 72).
+- **A connection error on it names the fix:** `make speech`, and a tunnel started after pulling
+  local-ai's `phase-2a`.
+- **Its live test has its own opt-in,** `VID2SUB_LIVE_SPEECH=1` (item 71).
+- **The Mac only** (item 69): no Unix-socket endpoint; on the Spark, vid2sub reaches Qwen3-ASR once
+  local-ai's Stage 2 puts it behind the front. **Not in the starter config** (the ruling): the
+  README gives local-ai's how-to config, opt-in. The prompt is still sent (a Phase-end row).
+- **S22 closes `built`** on the recorded answer and the live test (item 72); whether long episodes
+  are usable is Dan's call, which his Cantonese run (Step 21) informs and which doesn't gate the
+  close.
+
+local-ai #44 is closed with this re-plan's commit, by a comment naming it.
+
+**Why it is built this way** (read 2026-12-01 and 2026-12-06, local-ai's `phase-2a` at `ff6906d`):
+- **The answer is OpenAI's shape.** local-ai's speech-service design (*The answer*) and
+  `stack/speech/serve.py` (`answer_for`): `language` as `zh`, `yue`, `en`, `ja` or `ko` (any other,
+  the package's name lower-cased), `text` with each run of whitespace made one space, `duration`,
+  one segment per chunk from the first word's start to the last word's end, and top-level `words`
+  of `{word, start, end}`. Each word is a literal span of the text, from its unit's first letter or
+  digit to its last (`3.5` and `COVID-19` intact), and takes in all but the last space of the gap
+  after it (`fit_the_gaps`), so `attach_punctuation` rebuilds the text exactly. Silence or music:
+  `segments: []`, `words: []`. A chunk the aligner can't place: one segment over the chunk,
+  `words: []`. Its design's first constraint is "vid2sub's parser doesn't change", and its tests
+  run a verbatim copy of `parse_openai` and `attach_punctuation` (vid2sub `ac29e7b`).
+  `tests/fixtures/speech-service/documented-shape.en.json` was made with that `answer_for` from
+  made-up units and checked equal.
+- **The request.** It reads `file`, `model` (exactly `qwen3-asr-1.7b`, else 404) and `language`
+  (those five ISO codes, else 400; none, and the package detects); it ignores `prompt` and
+  `timestamp_granularities[]`; FLAC only, at most 300 s (vid2sub sends Qwen3-ASR 180). It takes no
+  key, so the openai client's placeholder `Bearer unused` goes unread. It refuses any `Origin` and
+  any `Host` but `127.0.0.1:58991` or `localhost:58991`; the openai client sends no `Origin`, and
+  its `Host` is the base URL's. Its refusals already map onto vid2sub's kinds: 400, 403 and 404 are
+  `bad_response`; 413 `too_large`; 429 `busy` and 503 `no_fit` (in `REFUSAL_CODES`) are waited
+  out; 500 `failed` is retried twice.
+- **Up only by hand.** It answers only while `make speech` runs, after Qwen3.6 is unloaded, and a
+  client gets a refused connection until both models are in. A run names its model with `--model`;
+  `pipeline._choose` then skips routing, and detection counts the named model
+  (`choose_detector(named=)`). The `auto` key is the switch item 68 asks for, defaulting to false
+  only for Qwen3-ASR on an endpoint, so local-ai's how-to config is opt-in as it stands.
+- **Where the hint lives.** local-ai #50 keeps base URLs and refusals in config or one module: the
+  hint is words in `clients.py`, chosen by the model's catalog family, and `58991` appears only in
+  docs, tests and fixtures.
+- **Not checked here:** the real service. Step 1 records its answer and Step 21 runs the live test;
+  until then the tests use the documented shape, and the fixture README says which file is which.
 
 **Files:**
-- Create: `tests/fixtures/qwen-endpoint/README.md`,
-  `tests/fixtures/qwen-endpoint/documented-shape.en.json`, `tests/test_parse_qwen_endpoint.py`,
-  `tests/test_spark_qwen.py`; from Dan's recording, `tests/fixtures/qwen-endpoint/jfk-14s.en.json`,
-  `jfk-14s-detected.en.json` and, if there is a public-domain Cantonese clip, `<name>.yue.json`
-- Modify: `src/vid2sub/parse/words.py` (`attach_punctuation`), `src/vid2sub/parse/qwen.py`,
-  `src/vid2sub/config.py` (`ModelEntry.parser`), `src/vid2sub/engines/endpoint.py`,
-  `src/vid2sub/example.toml` and `vid2sub.example.toml` (a commented `[models.spark-qwen]`),
-  `src/vid2sub/catalog.py` (`runs_on`, Step 23), `tests/test_parse_words.py`,
-  `tests/test_endpoint_engine.py`, `tests/test_config.py`, `tests/test_pipeline.py`,
-  `tests/test_live_spark.py`, `tests/fixtures/CREDITS.md`, `tests/README.md`, `README.md`,
+- Create: `tests/test_speech_service.py`, `tests/fixtures/speech-service/README.md`,
+  `tests/fixtures/speech-service/documented-shape.en.json`, `tests/test_live_speech.py`; from
+  Dan's recording (Step 1), `tests/fixtures/speech-service/jfk-14s.en.json`
+- Modify: `src/vid2sub/engines/endpoint.py` (the engine's name; the hint),
+  `src/vid2sub/engines/clients.py` (`TUNNEL_HINT`, `SPEECH_HINT`, `unreachable_hint`,
+  `down_hint`), `src/vid2sub/config.py` (`ModelEntry.auto`, `is_auto`), `src/vid2sub/catalog.py`
+  (`Candidate.auto`, `suggest`; the 1.7B's `runs_on`), `src/vid2sub/detect.py` (`candidates`,
+  `choose_detector(named=)`), `src/vid2sub/pipeline.py` (`named=` in `_choose` and `detect_one`;
+  `_hoped`; the wait's hint), `tests/test_endpoint_engine.py`, `tests/test_config.py`,
+  `tests/test_catalog.py`, `tests/test_detect.py`, `tests/test_pipeline.py`,
+  `tests/fixtures/CREDITS.md`, `tests/README.md`, `Makefile` (`live`'s help), `README.md`,
   `docs/architecture.md`, the spec
-- Unchanged: `src/vid2sub/parse/__init__.py` holds only `ParsedChunk` and `ParseError`, no parser
-  registry; the endpoint engine picks the parser, as it does for whisper.cpp and OpenAI.
+- Unchanged: `src/vid2sub/parse/` (local-ai copies `parse_openai` and `attach_punctuation`), the
+  starter configs (`src/vid2sub/example.toml`, `vid2sub.example.toml`)
 
 **Interfaces:**
-- Consumes: `vid2sub.parse.qwen.parse_qwen(result, *, duration_ms)`;
-  `vid2sub.parse.words.attach_punctuation`; `vid2sub.subs.langs.get(code).qwen`, `langs.LANGS`,
-  `langs.UnknownLanguage`; `vid2sub.catalog.CATALOG[id].max_chunk_s` (180 for both Qwen ids);
-  `clients.call_transcription`; `detect.candidates`, `detect.choose_detector`, `catalog.suggest`;
-  `tests/fakes.FakeServer`, `closed_port_url`.
+- Consumes: `parse.openai.parse_openai`; `catalog.CATALOG[id].family` and `.max_chunk_s` (180 for
+  both Qwen ids), `catalog.suggest`, `Candidate`; `detect.detect`, `detect.candidates`,
+  `detect.choose_detector`, `WHISPER_ENGINES`; `pipeline._choose`, `_candidates_that_work`,
+  `_waits_for`, `detect_one`, `RunOptions.model`; `clients.map_error`, `call_transcription`;
+  `tests/fakes.FakeServer`, `closed_port_url`, `FakeEngine`; `tests/test_pipeline.make_ctx`,
+  `probes` and its `clip` fixture; `tests/helpers.SPEECH`.
 - Produces:
-  - `vid2sub.parse.qwen.parse_qwen_endpoint(data: Any, *, duration_ms: int) -> ParsedChunk`:
-    `language` a Qwen name in any case or an ISO code; top-level `words` through `parse_qwen`;
-    `segments` ignored; no `words` gives one unaligned segment over the chunk; `ParseError` when
-    `text` isn't a string or `words` isn't a list.
-  - `ModelEntry.parser: Literal["whisper.cpp", "openai", "qwen3-asr"] | None`
-  - `EndpointEngine` for `parser="qwen3-asr"`: `name == "qwen3-asr"`; `max_chunk_s` from the
-    catalog, else 180 (`endpoint.DEFAULT_CHUNK_S`); `language` sent as Qwen's name
-    (`"Cantonese"`), and a language Qwen has no name for refused before anything is sent
-    (`EngineError("unavailable")`); `timestamp_granularities=["word"]` (`endpoint.GRANULARITIES`).
-  - `attach_punctuation` finds a unit with punctuation between its characters (`"wellknown"`
-    gives `" well-known"`), earliest match first.
-  - The starter's commented `[models.spark-qwen]`: `catalog = "qwen3-asr-1.7b"`,
-    `endpoint = "spark"`, `model = "qwen3-asr-1.7b"`, `parser = "qwen3-asr"`, `local = true`.
+  - `config.ModelEntry.auto: bool | None = None` (after `api`); `config.is_auto(entry:
+    ModelEntry) -> bool`: `entry.auto` when set, else false only for a catalog family `qwen3-asr`
+    on an endpoint.
+  - `catalog.Candidate.auto: bool = True` (its last field), set by `detect.candidates` from
+    `is_auto`; `suggest` passes over a candidate that isn't, with the `considered` reason
+    `used only when a run names it (--model NAME), until vid2sub.toml says auto = true`.
+  - `detect.choose_detector(cands, *, allow_cloud: bool, named: str | None = None) -> str | None`:
+    a candidate that isn't `auto` counts only when it is `named`; the pipeline passes
+    `RunOptions.model`.
+  - `EndpointEngine.name == "qwen3-asr"` for a catalog family `qwen3-asr`, whatever its `parser`,
+    and so its stamp's engine; otherwise its parser, as before.
+  - `clients.TUNNEL_HINT`, `clients.SPEECH_HINT`, `clients.unreachable_hint(entry: ModelEntry |
+    None) -> str`; `map_error(err, *, key_env, secrets, down_hint=TUNNEL_HINT)`;
+    `call_transcription(client, *, key_env, secrets, file, down_hint=TUNNEL_HINT, **params)`; an
+    unreachable candidate's `reason` and the pipeline's wait name its model's hint;
+    `pipeline._hoped(cands, pick) -> str | None`.
+  - `tests/test_speech_service.ANSWERS` over `tests/fixtures/speech-service/`;
+    `tests/test_live_speech.py` under `VID2SUB_LIVE_SPEECH=1`; the README's
+    `### Qwen3-ASR on the Spark, by hand`, after `### On the Spark, over a folder` and before
+    `## Models`; `docs/architecture.md`'s `speech` node, solid.
 
-The `make check` counts below are the branch's with Tasks 2–19 closed. What matters is no
-failure, ruff's `All checks passed!` and gitleaks' `no leaks found`.
+The `make check` counts below count from Task 19's listed end, as the Run order note says (`1024
+passed, 2 skipped, 39 deselected`; Vitest's 20 files and 99 tests). What matters is no failure,
+ruff's `All checks passed!` and gitleaks' `no leaks found`.
 
 - [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1 [Dan]: Record the Spark's answers.** On Dan's Mac, with local-ai's `make tunnel`
-  running and `SPARK_API_KEY` exported, from the repo's root. The key is passed by name and never
-  printed or written down. First, does local-ai serve Qwen3-ASR?
+- [ ] **Step 1 [Dan]: Record the speech service's answer.** Steps 2 to 20 don't need it; Step 22
+  commits it. On Dan's Mac, from the repo's root. On the Spark first, as local-ai's
+  `website/how-to/speech-by-hand.md` says: in a tmux window, from the local-ai clone on
+  `phase-2a`, `/opt/local-ai/app/.venv/bin/spark unload qwen3.6-35b-a3b`, then `make speech`, until
+  it prints `loaded: listening`. On the Mac, close any tunnel opened before pulling local-ai's
+  `phase-2a` and start `make tunnel` again (one started before has no forward to the service).
+  The service takes no key, so none is exported or sent. Then:
 
 ```bash
-curl -sS -H "Authorization: Bearer $SPARK_API_KEY" http://127.0.0.1:9100/v1/models \
-  | uv run python -c "import json, sys; print(sorted(m['id'] for m in json.load(sys.stdin)['data']))"
-```
-
-  - **The list has no Qwen3-ASR 1.7B:** go on with Step 2. Steps 2–20 don't need the recording,
-    and Step 21 says what happens to it; Phase 2 never waits on local-ai (§25: it comes "in
-    parallel").
-
-  - **It lists it:** Dan runs these, the same commands as the fixture README written in Step 6,
-    with `MODEL` set to the 1.7B's id exactly as printed. Note the date, the 1.7B's id and
-    whether the 0.6B is listed, for Steps 22 and 23. An id other than `qwen3-asr-1.7b` is drift
-    (Step 22). The answers stay untracked until Step 22 commits them: stage by path, never
-    `git add -A`.
-
-```bash
-mkdir -p tests/fixtures/qwen-endpoint
-MODEL=qwen3-asr-1.7b   # the 1.7B's id, exactly as the list above prints it
-OUT="${TMPDIR:-/tmp}/vid2sub-qwen" && mkdir -p "$OUT"
+mkdir -p tests/fixtures/speech-service
+curl -sS http://127.0.0.1:58991/v1/models
+OUT="${TMPDIR:-/tmp}/vid2sub-speech" && mkdir -p "$OUT"
 ffmpeg -nostdin -v error -i tests/fixtures/speech/jfk-14s.wav -ac 1 -ar 16000 \
   -map_metadata -1 -fflags +bitexact -c:a flac -y "$OUT/chunk-0000.flac"
-record() {  # record LANGUAGE-NAME-OR-EMPTY FIXTURE-NAME
-  lang=(); [ -n "$1" ] && lang=(-F "language=$1")
-  curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_code}\n' \
-    -H "Authorization: Bearer $SPARK_API_KEY" \
-    -F "file=@$OUT/chunk-0000.flac;filename=chunk-0000.flac;type=audio/flac" \
-    -F "model=$MODEL" "${lang[@]}" -F "response_format=verbose_json" \
-    -F "timestamp_granularities[]=word" \
-    http://127.0.0.1:9100/v1/audio/transcriptions \
+curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_code}\n' \
+  -F "file=@$OUT/chunk-0000.flac;filename=chunk-0000.flac;type=audio/flac" \
+  -F "model=qwen3-asr-1.7b" -F "language=en" -F "response_format=verbose_json" \
+  -F "timestamp_granularities[]=word" -F "timestamp_granularities[]=segment" \
+  http://127.0.0.1:58991/v1/audio/transcriptions \
   && uv run python -m json.tool --indent 2 --no-ensure-ascii "$OUT/answer.json" \
-       "tests/fixtures/qwen-endpoint/$2"
-}
-record English jfk-14s.en.json
-record "" jfk-14s-detected.en.json   # no language: what detection reads
+       tests/fixtures/speech-service/jfk-14s.en.json
 ```
 
-  Each `record` prints `HTTP 200`. A Cantonese clip, only if Dan has a public-domain one (its
-  source and licence go in `tests/fixtures/CREDITS.md` in Step 22; the audio isn't committed):
-
-```bash
-CLIP=/path/to/the-public-domain-cantonese-clip
-NAME=short-ascii-name
-ffmpeg -nostdin -v error -i "$CLIP" -t 60 -ac 1 -ar 16000 \
-  -map_metadata -1 -fflags +bitexact -c:a flac -y "$OUT/chunk-0000.flac"
-record Cantonese "$NAME.yue.json"
-```
-
-- [ ] **Step 2: Write the failing test,** appended to the end of `tests/test_parse_words.py`:
+  Expected: the first `curl` prints `{"object":"list","data":[{"id":"qwen3-asr-1.7b"}]}` (a
+  refused or empty reply: `make speech` or the tunnel isn't up); the second prints `HTTP 200`.
+  These are the commands Step 2's fixture README holds: the clip encoded as vid2sub encodes a
+  chunk, uploaded under vid2sub's name with the fields vid2sub sends a `parser = "openai"` model.
+  Note the date, for Step 22. The answer stays untracked until Step 22 commits it: stage by path,
+  never `git add -A`.
+- [ ] **Step 2: Write the contract tests, their fixture, its README and the credit.** These test
+  code that already exists (`parse_openai`), so they pass at once: that is the point of Dan's
+  answer (no parser change). `tests/test_speech_service.py`:
 
 ```python
+"""local-ai's speech service's answers, read by vid2sub's OpenAI parser (spec §9.2, §22.3, S22).
 
-
-def test_a_unit_the_aligner_stripped_of_inner_punctuation_still_finds_its_word():
-    # Qwen3-ForcedAligner keeps only letters, digits and apostrophes (mlx-qwen3-asr 0.4.4,
-    # forced_aligner.py `is_kept_char`), so "well-known" comes back as "wellknown".
-    words = attach_punctuation("A well-known man paid 3.5 dollars.",
-                               [("A", 0, 1), ("wellknown", 1, 2), ("man", 2, 3), ("paid", 3, 4),
-                                ("35", 4, 5), ("dollars", 5, 6)])
-    assert [w.text for w in words] == ["A", " well-known", " man", " paid", " 3.5", " dollars."]
-    assert all(w.timed for w in words)
-
-
-def test_a_stripped_unit_takes_its_own_place_not_a_later_exact_match():
-    words = attach_punctuation("3.5, then 35.", [("35", 0, 1), ("then", 1, 2), ("35", 2, 3)])
-    assert [w.text for w in words] == ["3.5,", " then", " 35."]
-```
-
-- [ ] **Step 3: Run it; watch it fail.** `uv run pytest tests/test_parse_words.py -q`. Expected:
-  `2 failed, 14 passed`, each with `E       TypeError: 'NoneType' object is not iterable`.
-- [ ] **Step 4: Write the code,** `src/vid2sub/parse/words.py`, in full:
-
-```python
-"""Helpers shared by the parsers: tokens into words, untimed words, and punctuation (spec §9.2).
-
-whisper.cpp's "words" are BPE tokens, so they're merged into words on the leading space; a CJK
-token is a word of its own. Aligners (Qwen's, OpenAI's word list) return units without the
-text's spaces and punctuation, so `attach_punctuation` maps them back: closing punctuation joins
-the word before it, a space and any opening punctuation join the word after, and punctuation
-inside a word ("well-known", "3.5") stays in it. A word with no time sits at the previous word's
-end and is marked untimed (recordings' rule).
-"""
-
-from __future__ import annotations
-
-import math
-import re
-import unicodedata
-from collections.abc import Sequence
-from typing import Any
-
-from vid2sub.subs.model import Word
-from vid2sub.subs.text import NO_LINE_END, is_cjk
-
-RawToken = tuple[str, int | None, int | None, float | None]
-# What may sit between a unit's characters in the text: anything but a letter, digit, apostrophe
-# or space (an aligner unit never spans a space).
-INNER_PUNCTUATION = r"[^\w\s']*"
-
-
-def ms(seconds: Any) -> int | None:
-    if seconds is None or isinstance(seconds, bool):
-        return None
-    try:
-        value = float(seconds)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(value) or value < 0:
-        return None
-    return round(value * 1000)
-
-
-def _is_opening(text: str) -> bool:
-    body = text.strip()
-    return bool(body) and all(ch in NO_LINE_END for ch in body)
-
-
-def _is_closing(text: str) -> bool:
-    body = text.strip()
-    return bool(body) and all(unicodedata.category(ch).startswith("P") and ch not in NO_LINE_END
-                              for ch in body)
-
-
-def fill_untimed(raw: Sequence[Sequence[Any]], start_ms: int = 0) -> list[Word]:
-    words: list[Word] = []
-    prev_end = start_ms
-    for text, start, end, prob in raw:
-        if start is None or end is None or end < start:
-            words.append(Word(text=text, start_ms=prev_end, end_ms=prev_end, prob=prob,
-                              timed=False))
-        else:
-            words.append(Word(text=text, start_ms=start, end_ms=end, prob=prob))
-            prev_end = end
-    return words
-
-
-def tokens_to_words(tokens: Sequence[RawToken], *, start_ms: int = 0) -> list[Word]:
-    merged: list[list[Any]] = []
-    for text, start, end, prob in tokens:
-        if not text or not text.strip():
-            continue
-        head = text.lstrip()
-        last = merged[-1][0].rstrip() if merged else ""
-        if not merged or text[0].isspace():
-            starts_word = True
-        elif _is_opening(merged[-1][0]) or _is_closing(text):
-            starts_word = False
-        else:
-            starts_word = is_cjk(head[0]) or (bool(last) and is_cjk(last[-1]))
-        if starts_word:
-            merged.append([text, start, end, prob])
-            continue
-        current = merged[-1]
-        current[0] += text
-        if end is not None:
-            current[2] = end
-        if prob is not None:
-            current[3] = prob if current[3] is None else min(current[3], prob)
-    return fill_untimed(merged, start_ms)
-
-
-def _unit_pattern(needle: str) -> re.Pattern[str]:
-    """The unit as it may appear in the text: any case, with punctuation between its characters.
-
-    Qwen3-ForcedAligner keeps only letters, digits and apostrophes (mlx-qwen3-asr 0.4.4,
-    `ForcedAlignTextProcessor.is_kept_char`), so "well-known" comes back as "wellknown" and "3.5"
-    as "35". A plain search would miss them and leave the whole chunk unaligned.
-    """
-    return re.compile(INNER_PUNCTUATION.join(re.escape(ch) for ch in needle), re.IGNORECASE)
-
-
-def attach_punctuation(text: str, units: Sequence[tuple[str, int | None, int | None]], *,
-                       start_ms: int = 0) -> list[Word] | None:
-    raw: list[list[Any]] = []
-    pos = 0
-    for utext, start, end in units:
-        needle = utext.strip()
-        if not needle:
-            continue
-        match = _unit_pattern(needle).search(text, pos)
-        if match is None:
-            return None
-        found, after = match.span()
-        gap = text[pos:found]
-        lead = ""
-        if gap:
-            space = next((i for i, ch in enumerate(gap) if ch.isspace()), None)
-            if space is not None:
-                closing, lead = gap[:space], " " + gap[space:].strip()
-            else:
-                k = len(gap)
-                while k > 0 and gap[k - 1] in NO_LINE_END:
-                    k -= 1
-                closing, lead = gap[:k], gap[k:]
-            if closing:
-                if raw:
-                    raw[-1][0] += closing
-                else:
-                    lead = closing + lead
-        raw.append([lead + text[found:after], start, end, None])
-        pos = after
-    if not raw:
-        return None
-    raw[-1][0] += text[pos:].rstrip()
-    return fill_untimed(raw, start_ms)
-```
-
-- [ ] **Step 5: Run the checks; they pass.** `make check`. Expected: `1026 passed, 2 skipped,
-  39 deselected` twice (Task 19's close plus 2), `Test Files  20 passed (20)`,
-  `Tests  99 passed (99)`, `All checks passed!`,
-  `no leaks found`. Commit: write the message to `.git/COMMIT_MSG`:
-
-```text
-fix(parse): 🤖 a word the aligner stripped of inner punctuation still finds its place in the text
-
-Qwen3-ForcedAligner keeps only letters, digits and apostrophes, so "well-known" comes back as the
-unit "wellknown" and "3.5" as "35". attach_punctuation searched for the unit verbatim, found
-nothing, and returned None, so one hyphenated word or decimal left a whole chunk (up to 180 s)
-unaligned, through the Mac's engine today and the Spark's endpoint next. It now searches for the
-unit with any case and any punctuation between its characters, earliest match first, and keeps
-the text's characters in the word. Escaped from M1 Task 14 (parse_qwen), found while building
-Phase 2 Task 20 from mlx-qwen3-asr's source.
-
-The new tests failed first with: TypeError: 'NoneType' object is not iterable (both).
-Docs read: mlx-qwen3-asr 0.4.4 forced_aligner.py (ForcedAlignTextProcessor.is_kept_char,
-clean_token, tokenize_space_lang); Python's re docs (re.escape, IGNORECASE, \w).
-
-Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
-Co-Authored-By: <the model's own line>
-```
-
-  `git add src/vid2sub/parse/words.py tests/test_parse_words.py`,
-  `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
-
-- [ ] **Step 6: Write the failing test, its fixture, the fixture README and the credit.**
-  `tests/test_parse_qwen_endpoint.py`:
-
-```python
-"""Qwen3-ASR's `verbose_json` from an OpenAI-shaped server, as timed words (spec §9.2, §22.3, S22).
-
-The contract tests run over every answer in `ANSWERS`; `tests/fixtures/qwen-endpoint/README.md`
-says how each was made. A file is named `<clip>.<the language vid2sub should read>.json`.
+The service (Qwen3-ASR 1.7B with its forced aligner, on the Spark) answers in OpenAI's
+`verbose_json`: an ISO language code, one segment per chunk, and top-level words that are literal
+spans of the text. So `parse_openai` reads it unchanged, and vid2sub has no Qwen endpoint parser
+(Phase 2 plan, Task 20; local-ai's design: "vid2sub's parser doesn't change"). The contract tests
+run over every answer in `ANSWERS`; `tests/fixtures/speech-service/README.md` says how each was
+made. A file is named `<clip>.<the language vid2sub should read>.json`.
 """
 
 import json
@@ -38536,116 +38383,117 @@ from pathlib import Path
 
 import pytest
 
-from vid2sub.parse import ParseError
-from vid2sub.parse.qwen import parse_qwen_endpoint
+from vid2sub.parse.openai import parse_openai
 
-FIXTURES = Path(__file__).parent / "fixtures" / "qwen-endpoint"
+FIXTURES = Path(__file__).parent / "fixtures" / "speech-service"
 ANSWERS = ["documented-shape.en.json"]
-CHUNK_MS = 180_000  # the longest chunk vid2sub sends a Qwen model (catalog max_chunk_s)
 
 
 def load(name):
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name", ANSWERS)
-def test_an_answer_has_the_text_language_and_top_level_words_the_parser_reads(name):
-    data = load(name)
-    assert isinstance(data["text"], str) and data["text"].strip()
-    assert isinstance(data["language"], str) and data["language"]
-    assert data["words"]
-    for w in data["words"]:
-        assert isinstance(w["word"], str) and w["word"].strip()
-        assert isinstance(w["start"], int | float) and isinstance(w["end"], int | float)
+def answer(text, words, *, language="en", duration=5.0):
+    """An answer in the service's shape (its `answer_for`): one segment from the first word's
+    start to the last word's end, or none when there are no words."""
+    timed = [{"word": w, "start": s, "end": e} for w, s, e in words]
+    segments = ([{"id": 0, "start": timed[0]["start"], "end": timed[-1]["end"], "text": text}]
+                if timed else [])
+    return {"language": language, "text": text, "duration": duration, "segments": segments,
+            "words": timed}
 
 
 @pytest.mark.parametrize("name", ANSWERS)
-def test_every_unit_of_an_answer_becomes_a_timed_word_carrying_the_texts_punctuation(name):
+def test_an_answer_has_an_iso_language_one_segment_and_words_that_are_spans_of_its_text(name):
     data = load(name)
-    parsed = parse_qwen_endpoint(data, duration_ms=CHUNK_MS)
+    assert set(data) == {"language", "text", "duration", "segments", "words"}
+    assert data["language"] == name.rsplit(".", 2)[1]
+    [seg] = data["segments"]
+    assert seg["text"] == data["text"] and data["text"].strip()
+    assert data["words"] and all(w["word"] in data["text"] for w in data["words"])
+    assert all(isinstance(w["start"], int | float) and w["end"] >= w["start"]
+               for w in data["words"])
+
+
+@pytest.mark.parametrize("name", ANSWERS)
+def test_every_word_of_an_answer_comes_back_timed_with_the_texts_punctuation(name):
+    data = load(name)
+    parsed = parse_openai(data)
     assert parsed.language == name.rsplit(".", 2)[1]
     assert parsed.language_probs == {parsed.language: 1.0}
     [seg] = parsed.segments
     assert seg.aligned and len(seg.words) == len(data["words"])
     assert all(w.timed and 0 <= w.start_ms <= w.end_ms for w in seg.words)
     assert [w.start_ms for w in seg.words] == sorted(w.start_ms for w in seg.words)
-    assert "".join(w.text for w in seg.words) == seg.text
-    assert " ".join(seg.text.split()) == " ".join(data["text"].split())
+    assert "".join(w.text for w in seg.words) == seg.text == data["text"]
 
 
 def test_the_documented_shape_gives_the_clips_words_with_their_commas_and_full_stops():
-    seg = parse_qwen_endpoint(load("documented-shape.en.json"), duration_ms=14_000).segments[0]
+    seg = parse_openai(load("documented-shape.en.json")).segments[0]
     assert [w.text for w in seg.words[:6]] == ["be", " very", " brief.", " I", " am", " delighted"]
     assert seg.words[8].text == " here," and seg.words[19].text == " occasion."
     assert (seg.start_ms, seg.end_ms) == (320, 13_840)
 
 
-def test_the_api_specs_own_example_keeps_its_one_full_stop():
-    # mlx-qwen3-asr's docs/server/API-SPEC.md, verbatim: its last unit carries the full stop.
-    data = {"task": "transcribe", "language": "english", "duration": 5.1,
-            "text": "The transcribed text.",
-            "words": [{"word": "The", "start": 0.0, "end": 0.3},
-                      {"word": "transcribed", "start": 0.3, "end": 0.8},
-                      {"word": "text.", "start": 0.8, "end": 1.2}]}
-    seg = parse_qwen_endpoint(data, duration_ms=5_100).segments[0]
-    assert [w.text for w in seg.words] == ["The", " transcribed", " text."]
-    assert (seg.start_ms, seg.end_ms) == (0, 1_200)
-
-
-def test_a_cantonese_answer_reads_as_yue_with_its_chinese_punctuation_attached():
-    text = "我哋去飲茶，好唔好？"
-    data = {"language": "cantonese", "text": text,
-            "words": [{"word": ch, "start": i * 0.2, "end": i * 0.2 + 0.2}
-                      for i, ch in enumerate("我哋去飲茶好唔好")]}
-    parsed = parse_qwen_endpoint(data, duration_ms=2_000)
+def test_cantonese_comes_back_as_yue_with_its_chinese_punctuation_on_the_word_before():
+    data = answer("我哋去飲茶，好唔好？",
+                  [(ch, i * 0.2, i * 0.2 + 0.2) for i, ch in enumerate("我哋去飲茶好唔好")],
+                  language="yue", duration=2.0)
+    parsed = parse_openai(data)
     assert parsed.language == "yue"
     assert [w.text for w in parsed.segments[0].words] == [
         "我", "哋", "去", "飲", "茶，", "好", "唔", "好？"]
 
 
-@pytest.mark.parametrize(("language", "code"), [
-    ("english", "en"), ("English", "en"), ("en", "en"), ("cantonese", "yue"), ("yue", "yue"),
-    ("Chinese", "zh"), ("zh", "zh"), ("japanese", "ja"),
-])
-def test_a_language_given_as_a_name_or_a_code_in_any_case_is_read(language, code):
-    data = {"language": language, "text": "hi", "words": [{"word": "hi", "start": 0, "end": 0.5}]}
-    assert parse_qwen_endpoint(data, duration_ms=1_000).language == code
+def test_punctuation_inside_a_word_and_a_spaced_dash_keep_the_chunks_timings():
+    # Each word runs from its unit's first letter or digit to its last, so "3.5" stays whole, and
+    # takes in all but the last space of the gap after it ("dollars -"), since attach_punctuation
+    # rebuilds a gap from at most one space (local-ai's serve.py, literal_spans and fit_the_gaps).
+    data = answer("It cost 3.5 dollars - A - B.",
+                  [("It", 0.0, 0.25), ("cost", 0.3, 0.55), ("3.5", 0.6, 0.85),
+                   ("dollars -", 0.9, 1.15), ("A -", 1.2, 1.45), ("B", 1.5, 1.75)], duration=3.0)
+    [seg] = parse_openai(data).segments
+    assert [w.text for w in seg.words] == ["It", " cost", " 3.5", " dollars -", " A -", " B."]
+    assert seg.aligned and seg.text == "It cost 3.5 dollars - A - B."
 
 
-@pytest.mark.parametrize("language", ["klingon", "", None])
-def test_an_unknown_or_missing_language_gives_none_and_no_probabilities(language):
-    parsed = parse_qwen_endpoint({"language": language, "text": "hi"}, duration_ms=1_000)
+def test_silence_or_music_is_no_segments_and_no_language():
+    parsed = parse_openai(answer("", [], language=""))
+    assert parsed.segments == () and parsed.language is None and parsed.language_probs == {}
+
+
+def test_a_chunk_the_aligner_couldnt_place_is_one_unaligned_segment_with_its_text():
+    data = {"language": "en", "text": "Hello there.", "duration": 2.0,
+            "segments": [{"id": 0, "start": 0.0, "end": 2.0, "text": "Hello there."}],
+            "words": []}
+    [seg] = parse_openai(data).segments
+    assert seg.words == () and seg.text == "Hello there."
+    assert (seg.start_ms, seg.end_ms) == (0, 2_000)
+
+
+@pytest.mark.parametrize("code", ["zh", "yue", "en", "ja", "ko"])
+def test_each_language_the_service_names_by_its_iso_code_is_read_as_that_code(code):
+    parsed = parse_openai(answer("hi", [("hi", 0.0, 0.5)], language=code))
+    assert parsed.language == code and parsed.language_probs == {code: 1.0}
+
+
+def test_a_language_outside_the_five_is_read_as_none():
+    # The service sends any other language as the package's own name, lower-cased.
+    parsed = parse_openai(answer("bonjour", [("bonjour", 0.0, 0.5)], language="french"))
     assert parsed.language is None and parsed.language_probs == {}
-
-
-def test_an_answer_without_words_is_one_unaligned_segment_spanning_the_chunk():
-    parsed = parse_qwen_endpoint({"language": "english", "text": "Hello."}, duration_ms=1_500)
-    [seg] = parsed.segments
-    assert seg.words == () and (seg.start_ms, seg.end_ms) == (0, 1_500) and seg.text == "Hello."
-
-
-def test_silence_gives_no_segments():
-    assert parse_qwen_endpoint({"language": "english", "text": ""},
-                               duration_ms=1_000).segments == ()
-
-
-@pytest.mark.parametrize("data", [
-    [], "text", {"words": []}, {"text": 3}, {"text": "hi", "words": "hi"},
-])
-def test_an_answer_that_is_not_qwens_verbose_json_is_refused(data):
-    with pytest.raises(ParseError):
-        parse_qwen_endpoint(data, duration_ms=1_000)
 ```
 
-  `tests/fixtures/qwen-endpoint/documented-shape.en.json`, exactly (two spaces of indent, one
+  `tests/fixtures/speech-service/documented-shape.en.json`, exactly (two spaces of indent, one
   word per line):
 
 ```json
 {
-  "task": "transcribe",
-  "language": "english",
-  "duration": 13.84,
+  "language": "en",
   "text": "be very brief. I am delighted to be here, and I am particularly delighted to be here on this occasion. We meet at a college noted for knowledge, in a city noted for progress, in a",
+  "duration": 14.0,
+  "segments": [
+    {"id": 0, "start": 0.32, "end": 13.84, "text": "be very brief. I am delighted to be here, and I am particularly delighted to be here on this occasion. We meet at a college noted for knowledge, in a city noted for progress, in a"}
+  ],
   "words": [
     {"word": "be", "start": 0.32, "end": 0.54},
     {"word": "very", "start": 0.54, "end": 0.87},
@@ -38683,374 +38531,192 @@ def test_an_answer_that_is_not_qwens_verbose_json_is_refused(data):
     {"word": "progress", "start": 12.6, "end": 13.15},
     {"word": "in", "start": 13.45, "end": 13.67},
     {"word": "a", "start": 13.67, "end": 13.84}
-  ],
-  "segments": [
-    {"id": 0, "start": 0.0, "end": 14.0, "text": "be very brief. I am delighted to be here, and I am particularly delighted to be here on this occasion. We meet at a college noted for knowledge, in a city noted for progress, in a"}
   ]
 }
 ```
 
-  `tests/fixtures/qwen-endpoint/README.md`:
+  `tests/fixtures/speech-service/README.md`:
 
 ````markdown
-# Qwen3-ASR endpoint answers
+# local-ai's speech service: its answers
 
-`verbose_json` answers from OpenAI-shaped Qwen3-ASR servers, read by
-`vid2sub.parse.qwen.parse_qwen_endpoint` (spec §9.2, §22.3). `tests/test_parse_qwen_endpoint.py`
-runs its contract tests over each file in its `ANSWERS` list. A file is named
+`verbose_json` answers from local-ai's speech service (Qwen3-ASR 1.7B with its forced aligner, run
+by hand on the Spark: local-ai's `website/design/speech-service.md`), read by vid2sub's OpenAI
+parser, `parse_openai` (spec §9.2, §22.3). `tests/test_speech_service.py` runs its contract tests
+over each file in its `ANSWERS` list. A file is named
 `<clip>.<the language vid2sub should read from it>.json`.
 
 ## Written by hand
 
-- `documented-shape.en.json` is not a recording. It follows `mlx-qwen3-asr serve` in
-  mlx-qwen3-asr 0.4.4 (`server.py`, `_openai_format_response`): `task`, `language` (Qwen's name,
-  lower-cased), `duration` (the last word's end), `text`, top-level `words` of
-  `{"word", "start", "end"}` in seconds, and `segments`, which are Qwen's own 30 s pieces rather
-  than Whisper's segments. Its `docs/server/API-SPEC.md` documents the same fields but `segments`.
-  The units carry no punctuation, as the aligner's don't (`forced_aligner.py`, `is_kept_char`
-  keeps letters, digits and apostrophes), although the API spec's example shows `"text."`. The
-  words are the speech in `../speech/jfk-14s.wav`; the times are made up.
+- `documented-shape.en.json` is not a recording. It is what the service's `answer_for`
+  (`stack/speech/serve.py` on local-ai's `phase-2a`, `ff6906d`) makes of an English result:
+  `language` as an ISO code; `text` with each run of whitespace made one space; `duration`; one
+  segment, `id` 0, from the first word's start to the last word's end; and top-level `words` of
+  `{"word", "start", "end"}` in seconds, each a literal span of the text from its unit's first
+  letter or digit to its last, so a word carries punctuation only inside it (`3.5`). The words
+  are the speech in `../speech/jfk-14s.wav`; the times are made up.
 
-## Recorded from the Spark
+## Recorded from the service
 
-On Dan's Mac, with local-ai's `make tunnel` running and `SPARK_API_KEY` exported, from the repo's
-root. The key is passed by name and never written down. Each clip is encoded as vid2sub encodes a
-chunk (16 kHz mono FLAC, no metadata) and uploaded under vid2sub's upload name, with the fields
-vid2sub sends for a `parser = "qwen3-asr"` model: Qwen's language name, `verbose_json` and word
-timestamps.
+On Dan's Mac, from the repo's root, with `make speech` running on the Spark (Qwen3.6 unloaded
+first) and local-ai's `make tunnel` started after pulling its `phase-2a`. The service takes no
+key, so none is sent. The clip is encoded as vid2sub encodes a chunk (16 kHz mono FLAC, no
+metadata) and uploaded under vid2sub's upload name, with the fields vid2sub sends for a
+`parser = "openai"` model:
 
 ```bash
-curl -sS -H "Authorization: Bearer $SPARK_API_KEY" http://127.0.0.1:9100/v1/models \
-  | uv run python -c "import json, sys; print(sorted(m['id'] for m in json.load(sys.stdin)['data']))"
-MODEL=qwen3-asr-1.7b   # the 1.7B's id, exactly as the list above prints it
-OUT="${TMPDIR:-/tmp}/vid2sub-qwen" && mkdir -p "$OUT"
+curl -sS http://127.0.0.1:58991/v1/models
+OUT="${TMPDIR:-/tmp}/vid2sub-speech" && mkdir -p "$OUT"
 ffmpeg -nostdin -v error -i tests/fixtures/speech/jfk-14s.wav -ac 1 -ar 16000 \
   -map_metadata -1 -fflags +bitexact -c:a flac -y "$OUT/chunk-0000.flac"
-record() {  # record LANGUAGE-NAME-OR-EMPTY FIXTURE-NAME
-  lang=(); [ -n "$1" ] && lang=(-F "language=$1")
-  curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_code}\n' \
-    -H "Authorization: Bearer $SPARK_API_KEY" \
-    -F "file=@$OUT/chunk-0000.flac;filename=chunk-0000.flac;type=audio/flac" \
-    -F "model=$MODEL" "${lang[@]}" -F "response_format=verbose_json" \
-    -F "timestamp_granularities[]=word" \
-    http://127.0.0.1:9100/v1/audio/transcriptions \
+curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_code}\n' \
+  -F "file=@$OUT/chunk-0000.flac;filename=chunk-0000.flac;type=audio/flac" \
+  -F "model=qwen3-asr-1.7b" -F "language=en" -F "response_format=verbose_json" \
+  -F "timestamp_granularities[]=word" -F "timestamp_granularities[]=segment" \
+  http://127.0.0.1:58991/v1/audio/transcriptions \
   && uv run python -m json.tool --indent 2 --no-ensure-ascii "$OUT/answer.json" \
-       "tests/fixtures/qwen-endpoint/$2"
-}
-record English jfk-14s.en.json
-record "" jfk-14s-detected.en.json   # no language: what detection reads
+       tests/fixtures/speech-service/jfk-14s.en.json
 ```
 
-A Cantonese clip, if there is a public-domain one: the first 60 s, then the same upload.
+The first `curl` prints `{"object":"list","data":[{"id":"qwen3-asr-1.7b"}]}`, the second
+`HTTP 200`.
 
-```bash
-CLIP=/path/to/the-public-domain-cantonese-clip   # its source and licence go in ../CREDITS.md
-NAME=short-ascii-name
-ffmpeg -nostdin -v error -i "$CLIP" -t 60 -ac 1 -ar 16000 \
-  -map_metadata -1 -fflags +bitexact -c:a flac -y "$OUT/chunk-0000.flac"
-record Cantonese "$NAME.yue.json"
-```
-
-Before committing, each answer is checked for the key without printing it (this prints only
-`False`, or `True` for a file that must not be committed):
-
-```bash
-for f in tests/fixtures/qwen-endpoint/*.json; do
-  uv run python -c "import os, sys; print(sys.argv[1], os.environ['SPARK_API_KEY'] in open(sys.argv[1], encoding='utf-8').read())" "$f"
-done
-```
-
-None yet: local-ai doesn't serve Qwen3-ASR yet.
+None yet: Dan records it in Phase 2 Task 20's Step 1.
 ````
 
   `tests/fixtures/CREDITS.md`, a row appended to the table:
 
 ```markdown
-| `qwen-endpoint/documented-shape.en.json` | written by hand: the words of `speech/jfk-14s.wav` in `mlx-qwen3-asr serve`'s `verbose_json` shape, with made-up times (`qwen-endpoint/README.md`) | Public domain (the speech, as above) |
+| `speech-service/documented-shape.en.json` | written by hand: the words of `speech/jfk-14s.wav` in the shape local-ai's speech service answers in, with made-up times (`speech-service/README.md`) | Public domain (the speech, as above) |
 ```
 
-- [ ] **Step 7: Run it; watch it fail.** `uv run pytest tests/test_parse_qwen_endpoint.py -q`.
-  Expected: `ERROR tests/test_parse_qwen_endpoint.py` with
-  `E   ImportError: cannot import name 'parse_qwen_endpoint' from 'vid2sub.parse.qwen'`, then
-  `1 error`.
-- [ ] **Step 8: Write the code,** `src/vid2sub/parse/qwen.py`, in full:
-
-```python
-"""Qwen3-ASR's results → a ParsedChunk, in-process or from a server (spec §9.2, §9.4).
-
-Qwen3-ASR gives the text; its forced aligner gives word or character units with times, keeping
-only letters, digits and apostrophes (mlx-qwen3-asr 0.4.4, `is_kept_char`), so the text's
-punctuation is attached to them. If the units can't be found in the text, or none of them has a
-time, the chunk becomes one unaligned segment rather than wrong timings. A server
-(`mlx-qwen3-asr serve`, or the Spark once local-ai serves Qwen3-ASR with its aligner, spec §26.1
-item 7) sends the same units as OpenAI-shaped top-level `words`; its `segments` are Qwen's own
-30 s pieces, not Whisper's segments, so they're ignored, and the Spark and the Mac give the same
-words for the same result (Phase 2 plan, Task 20).
-"""
-
-from __future__ import annotations
-
-from collections.abc import Mapping
-from typing import Any
-
-from vid2sub.parse import ParsedChunk, ParseError
-from vid2sub.parse.words import attach_punctuation, ms
-from vid2sub.subs import langs
-from vid2sub.subs.model import Segment
-
-
-def parse_qwen(result: Mapping[str, Any], *, duration_ms: int) -> ParsedChunk:
-    text = str(result.get("text") or "")
-    language = langs.from_qwen(str(result.get("language") or ""))
-    # The engine reports only the language, not a distribution: 1.0 means "the engine said so",
-    # not a measured probability.
-    probs = {language: 1.0} if language else {}
-    units = [(str(u.get("text", "")), ms(u.get("start")), ms(u.get("end")))
-             for u in result.get("segments") or [] if isinstance(u, Mapping)]
-    timed = [start for _, start, end in units if start is not None and end is not None
-             and end >= start]
-    words = (attach_punctuation(text, units, start_ms=timed[0] if timed else 0)
-             if units and text.strip() else None)
-    if words and any(w.timed for w in words):
-        seg = Segment(text="".join(w.text for w in words), start_ms=words[0].start_ms,
-                      end_ms=max(w.end_ms for w in words), words=tuple(words))
-    elif text.strip():
-        seg = Segment(text=text, start_ms=0, end_ms=duration_ms)
-    else:
-        return ParsedChunk((), language, probs)
-    return ParsedChunk((seg,), language, probs)
-
-
-def parse_qwen_endpoint(data: Any, *, duration_ms: int) -> ParsedChunk:
-    """`verbose_json` from an OpenAI-shaped Qwen3-ASR server, `language` a name or a code."""
-    if not isinstance(data, Mapping) or not isinstance(data.get("text"), str):
-        raise ParseError("not a Qwen3-ASR verbose_json response")
-    words = data.get("words")
-    if words is None:
-        words = []  # silence, or no aligned units: the text alone, unaligned
-    if not isinstance(words, list):
-        raise ParseError("a Qwen3-ASR response's words aren't a list")
-    raw = str(data.get("language") or "").strip()
-    name = langs.get(raw.lower()).qwen if raw.lower() in langs.LANGS else raw
-    units = [{"text": w.get("word", ""), "start": w.get("start"), "end": w.get("end")}
-             for w in words if isinstance(w, Mapping)]
-    return parse_qwen({"text": data["text"], "language": name, "segments": units},
-                      duration_ms=duration_ms)
-```
-
-- [ ] **Step 9: Run the checks; they pass.** `make check`. Expected: `1049 passed, 2 skipped,
-  39 deselected` twice (23 more), `Test Files  20 passed (20)`, `Tests  99 passed (99)`,
-  `All checks passed!`, `no leaks found`. Commit:
+- [ ] **Step 3: Run them; they pass at once; show that they guard.** `uv run pytest
+  tests/test_speech_service.py -q`. Expected: `13 passed`. Then, in `src/vid2sub/parse/openai.py`,
+  replace the line `    words = [w for w in data.get("words") or [] if isinstance(w, dict)]` with
+  `    words = []` and run it again. Expected: `4 failed, 9 passed`
+  (`test_every_word_of_an_answer_comes_back_timed_with_the_texts_punctuation[documented-shape.en.json]`,
+  `test_the_documented_shape_gives_the_clips_words_with_their_commas_and_full_stops`,
+  `test_cantonese_comes_back_as_yue_with_its_chinese_punctuation_on_the_word_before`,
+  `test_punctuation_inside_a_word_and_a_spaced_dash_keep_the_chunks_timings`). Then `git checkout --
+  src/vid2sub/parse/openai.py` and run it again (`13 passed`).
+- [ ] **Step 4: Run the checks; they pass.** `make check`. Expected: `1037 passed, 2 skipped, 39
+  deselected` twice, `Test Files  20 passed (20)`, `Tests  99 passed (99)`, `All checks passed!`,
+  `no leaks found` (13 more). Commit: write the message to `.git/COMMIT_MSG`:
 
 ```text
-feat(parse): 🤖 a Qwen3-ASR server's verbose_json becomes timed words with the text's punctuation
+test(parse): 🤖 local-ai's speech service's answer reads through the OpenAI parser unchanged
 
-parse_qwen_endpoint reads an OpenAI-shaped Qwen3-ASR answer (mlx-qwen3-asr serve's shape, which
-spec §26.1 item 7 asks local-ai to return): `text`, `language` as Qwen's name in any case or an
-ISO code, and top-level `words` of {word, start, end}. It hands the units to parse_qwen, so the
-Spark and the Mac give the same words for the same result, with the text's punctuation attached.
-The answer's `segments` are Qwen's own 30 s pieces (return_chunks), not Whisper segments, so
-they're ignored. No words gives one unaligned segment over the chunk; an answer without a string
-`text`, or with `words` that aren't a list, is a ParseError. tests/fixtures/qwen-endpoint/ holds
-documented-shape.en.json, written by hand from that shape until Step 1's recording lands, and a
-README with the exact recording commands (dry-run against a local echo server in zsh and bash:
-the upload is named chunk-0000.flac, `language` is left out for the detection answer).
+S22's contract (spec §9.2, §22.3): the Spark's Qwen3-ASR comes through
+local-ai's speech service, which answers /v1/audio/transcriptions in
+OpenAI's verbose_json, with an ISO language code, one segment per chunk
+and top-level words that are literal spans of the text (its serve.py,
+answer_for). So vid2sub needs no Qwen endpoint parser:
+tests/test_speech_service.py runs parse_openai over
+tests/fixtures/speech-service/documented-shape.en.json, written in that
+shape (made with the service's own answer_for from made-up units and
+checked equal), and over the cases its design names: Cantonese with its
+Chinese punctuation, a word holding "3.5" and a spaced dash
+(fit_the_gaps), silence, a chunk the aligner couldn't place, the five ISO
+codes and a language outside them. The fixture README holds the commands
+for Dan's recording (Task 20's Step 1), which Step 22 adds.
 
-The new test failed first with: ImportError: cannot import name 'parse_qwen_endpoint' from
-'vid2sub.parse.qwen'.
-Docs read: mlx-qwen3-asr 0.4.4 server.py (openai_transcriptions, _openai_format_response,
-_estimate_duration), transcribe.py (chunks and aligned segments), tokenizer.py
-(canonicalize_language: no `yue` alias), forced_aligner.py (is_kept_char); the GitHub main
-branch's server.py (unchanged) and docs/server/API-SPEC.md (verbose_json example: no
-`segments`; timestamp_granularities undocumented and not a declared form field).
+The new tests passed at once, as Dan's answer means them to (no parser
+change; Q&A item 70: local-ai copies parse_openai and
+attach_punctuation). With parse_openai's top-level words dropped, 4 of
+them failed (the contract test, the documented shape's words, Cantonese,
+inner punctuation), then passed again once restored.
+Docs read: local-ai's phase-2a (ff6906d): its speech-service design
+(The answer, Refusals, Reaching it), stack/speech/serve.py (answer_for,
+literal_spans, fit_the_gaps, language_out), its how-to
+speech-by-hand.md, and spark/tests/vid2sub_parser.py.
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/parse/qwen.py tests/test_parse_qwen_endpoint.py
-  tests/fixtures/qwen-endpoint/README.md tests/fixtures/qwen-endpoint/documented-shape.en.json
-  tests/fixtures/CREDITS.md`, `git commit -F .git/COMMIT_MSG`, then
-  `git log -1 --format='%(trailers)'` shows `Plan:`. If Step 1's answers are in the folder, they
-  stay unstaged.
+  `git add tests/test_speech_service.py tests/fixtures/speech-service/README.md
+  tests/fixtures/speech-service/documented-shape.en.json tests/fixtures/CREDITS.md`, `git commit -F
+  .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 10: Write the failing tests.** In `tests/test_endpoint_engine.py`, add `import json`
-  as the file's first line and `from pathlib import Path` after
-  `from email.parser import BytesParser`, then append to the end of the file:
+  If Step 1's answer is already in the folder, it stays unstaged.
+
+- [ ] **Step 5: Write the failing tests.** In `tests/test_endpoint_engine.py`, add `import json` as
+  the file's first line, `from pathlib import Path` after `from email.parser import BytesParser`,
+  and `from vid2sub import detect` before `from vid2sub.config import Config, Endpoint, ModelEntry`;
+  then append to the end of the file:
 
 ```python
 
 
-QWEN_ANSWER = json.loads((Path(__file__).parent / "fixtures" / "qwen-endpoint"
-                          / "documented-shape.en.json").read_text(encoding="utf-8"))
+# Phase 2, Task 20: local-ai's speech service, Qwen3-ASR with its forced aligner (S22)
+
+SPEECH_ANSWER = json.loads((Path(__file__).parent / "fixtures" / "speech-service"
+                            / "documented-shape.en.json").read_text(encoding="utf-8"))
+ZH_ANSWER = {"language": "zh", "text": "我们走吧。", "duration": 2.0,
+             "segments": [{"id": 0, "start": 0.1, "end": 0.9, "text": "我们走吧。"}],
+             "words": [{"word": ch, "start": 0.1 + i * 0.2, "end": 0.3 + i * 0.2}
+                       for i, ch in enumerate("我们走吧")]}
 
 
-def qwen_engine(url, catalog="qwen3-asr-1.7b"):
-    cfg = Config(endpoints={"spark": Endpoint(base_url=url, key_env="SPARK_API_KEY")},
-                 models={"spark-qwen": ModelEntry(catalog=catalog, endpoint="spark",
-                                                  model="qwen3-asr-1.7b", parser="qwen3-asr",
-                                                  local=True)})
+def speech_engine(url):
+    """local-ai's how-to config for its speech service (no key, `parser = "openai"`), beside the
+    Spark's front, whose key must never reach it."""
+    cfg = Config(endpoints={"spark": Endpoint(base_url=url, key_env="SPARK_API_KEY"),
+                            "spark-speech": Endpoint(base_url=url)},
+                 models={"spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b",
+                                                  endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                  parser="openai", local=True)})
     return EndpointEngine("spark-qwen", cfg.models["spark-qwen"], cfg, RunPolicy(),
                           KeyRing(environ={"SPARK_API_KEY": SECRET}))
 
 
-def test_a_qwen_entry_uploads_a_neutral_chunk_with_qwens_language_name_and_reads_timed_words():
-    with FakeServer([(200, QWEN_ANSWER, {})]) as srv:
-        result = qwen_engine(srv.url).transcribe(chunk(), language="en", prompt="Rice University.")
+def test_a_qwen3_asr_model_is_named_qwen3_asr_whatever_its_parser_and_takes_qwens_chunk_limit():
+    e = speech_engine("http://127.0.0.1:9/v1")
+    assert e.name == "qwen3-asr" and e.max_chunk_s == 180
+    assert e.stamp().engine == "qwen3-asr" and e.stamp().label == "qwen3-asr-1.7b@unknown"
+
+
+def test_the_speech_service_gets_vid2subs_own_codes_and_no_key_and_its_words_come_back_timed():
+    with FakeServer([(200, SPEECH_ANSWER, {})]) as srv:
+        result = speech_engine(srv.url).transcribe(chunk(), language="yue", prompt="")
     req = srv.requests[0]
     form = req.form()
     assert req.path == "/v1/audio/transcriptions"
-    assert req.headers["authorization"] == f"Bearer {SECRET}"
     assert form["file"] == ("chunk-0003.flac", b"fLaC-fake")
-    assert form["model"][1] == b"qwen3-asr-1.7b"
-    assert form["language"][1] == b"English"
-    assert form["prompt"][1] == b"Rice University."
-    assert form["response_format"][1] == b"verbose_json"
-    assert field_values(req, "timestamp_granularities[]") == [b"word"]
+    assert form["model"][1] == b"qwen3-asr-1.7b" and form["language"][1] == b"yue"
+    assert SECRET not in json.dumps(req.headers)
     words = result.parsed.segments[0].words
     assert [w.text for w in words[:3]] == ["be", " very", " brief."]
     assert all(w.timed for w in words) and result.parsed.language == "en"
 
 
-def test_a_qwen_entry_sends_cantonese_by_the_name_qwen_knows():
-    # mlx-qwen3-asr 0.4.4 maps en, zh, ja and ko to Qwen's names but passes "yue" through as is.
-    answer = {"language": "cantonese", "text": "飲茶。",
-              "words": [{"word": "飲", "start": 0.0, "end": 0.2},
-                        {"word": "茶", "start": 0.2, "end": 0.4}]}
-    with FakeServer([(200, answer, {})]) as srv:
-        result = qwen_engine(srv.url).transcribe(chunk(), language="yue", prompt="")
-    assert srv.requests[0].form()["language"][1] == b"Cantonese"
-    assert result.parsed.language == "yue"
-    assert [w.text for w in result.parsed.segments[0].words] == ["飲", "茶。"]
-
-
-def test_a_language_qwen_has_no_name_for_is_refused_before_anything_is_sent():
-    with FakeServer([(200, QWEN_ANSWER, {})]) as srv, pytest.raises(EngineError) as err:
-        qwen_engine(srv.url).transcribe(chunk(), language="xx", prompt="")
-    assert err.value.kind == "unavailable" and srv.requests == []
-
-
-def test_a_qwen_entry_is_named_for_qwen_and_takes_qwens_chunk_limit():
-    e = qwen_engine("http://127.0.0.1:9/v1")
-    assert e.name == "qwen3-asr" and e.max_chunk_s == 180
-    assert e.stamp().label == "qwen3-asr-1.7b@unknown"
-    assert qwen_engine("http://127.0.0.1:9/v1", catalog=None).max_chunk_s == 180
-
-
-def test_qwen_endpoint_detection_reports_the_language_it_heard():
-    with FakeServer([(200, {"language": "cantonese", "text": "飲茶。"}, {})]) as srv:
-        assert qwen_engine(srv.url).detect_language(chunk()) == {"yue": 1.0}
-    assert "language" not in srv.requests[0].form()
-
-
-def test_a_qwen_endpoint_that_is_down_is_a_connection_error_and_nothing_else_is_asked():
-    with pytest.raises(EngineError) as err:
-        qwen_engine(closed_port_url()).transcribe(chunk(), language="yue", prompt="")
-    assert err.value.kind == "connection" and "make tunnel" in err.value.hint
-
-
-def test_a_qwen_answer_of_the_wrong_shape_is_a_bad_response():
-    with FakeServer([(200, {"text": 3}, {})]) as srv, pytest.raises(EngineError) as err:
-        qwen_engine(srv.url).transcribe(chunk(), language="en", prompt="")
-    assert err.value.kind == "bad_response"
+def test_chinese_the_speech_service_hears_is_mandarin_not_whispers_ambiguous_zh():
+    samples = np.zeros(16 * 60_000, dtype=np.int16)
+    with FakeServer(responder=lambda req: (200, ZH_ANSWER, {})) as srv:
+        found = detect.detect(speech_engine(srv.url), samples, [(0, 60_000)], 60_000,
+                              encode=lambda s: b"fLaC-fake")
+    assert len(srv.requests) == 3 and all("language" not in r.form() for r in srv.requests)
+    assert (found.language, found.ambiguous_zh_yue, found.uncertain) == ("zh", False, False)
+    assert found.detector == "qwen3-asr"
 ```
 
-  In `tests/test_config.py`, insert before the line
-  `def test_a_key_over_plain_http_to_the_lan_is_refused(tmp_path):` (two blank lines follow the
-  block):
-
-```python
-def test_a_qwen3_asr_parser_is_accepted_for_a_local_endpoint_model(tmp_path):
-    text = ('[endpoints.spark]\nbase_url = "http://127.0.0.1:9100/v1"\nkey_env = "SPARK_API_KEY"\n'
-            '[models.spark-qwen]\ncatalog = "qwen3-asr-1.7b"\nendpoint = "spark"\n'
-            'model = "qwen3-asr-1.7b"\nparser = "qwen3-asr"\nlocal = true\n')
-    cfg = c.load_config(write(tmp_path, text))
-    assert cfg.models["spark-qwen"].parser == "qwen3-asr"
-    assert c.is_local(cfg.models["spark-qwen"], cfg)
-
-
-def test_a_transcription_model_without_a_parser_is_told_the_three_it_can_have(tmp_path):
-    text = ('[endpoints.spark]\nbase_url = "http://127.0.0.1:9100/v1"\n'
-            '[models.q]\nendpoint = "spark"\nmodel = "qwen3-asr-1.7b"\n')
-    with pytest.raises(c.ConfigError, match="whisper.cpp, openai or qwen3-asr"):
-        c.load_config(write(tmp_path, text))
-
-
-```
-
-  In `tests/test_pipeline.py`, insert before the line
-  `# final review 4: --dry-run never downloads` (two blank lines follow the block):
-
-```python
-def test_an_unreachable_spark_qwen_never_falls_back_to_the_macs_qwen_or_the_cloud(clip,
-                                                                                  monkeypatch):
-    spark = Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", False, "down",
-                      unreachable=True)
-    mac = Candidate("mac-qwen", "qwen3-asr-1.7b", "in-process", True)
-    cloud = Candidate("cloudwhisper", "openai-whisper-1", "endpoint", True, cloud=True)
-    monkeypatch.setattr(detecting, "candidates", probes([spark, mac, cloud]))
-    engine = FakeEngine(name="qwen3-asr", language="yue")
-    ctx = make_ctx(engine, model=None, source_lang="yue", allow_cloud=True,
-                   wait_on_connection_s=10)
-    ctx.engines["mac-qwen"] = ctx.engines["cloudwhisper"] = engine
-    with pytest.raises(pipeline.Paused):
-        pipeline.run_one(str(clip), ctx)
-    assert ctx.sleeps
-    assert not [c for c in engine.calls if c[0] == "transcribe"]
-
-
-```
-
-- [ ] **Step 11: Run them; watch them fail.**
-  `uv run pytest tests/test_endpoint_engine.py tests/test_config.py tests/test_pipeline.py -q`.
-  Expected: `9 failed` (the 7 new engine tests with
-  `E         Input should be 'whisper.cpp' or 'openai' [type=literal_error, input_value='qwen3-asr', input_type=str]`,
-  the 2 config tests with
-  `vid2sub.config.ConfigError: models.spark-qwen.parser: Input should be 'whisper.cpp' or 'openai'`
-  and `E         Actual message: 'models.q.parser: whisper.cpp or openai'`), the rest passing.
-  The new pipeline test passes already: the waiting is M1's (`pipeline._waits_for`), and the test
-  is S22's proof that it covers the Mac's Qwen too. Show that it guards: in
-  `src/vid2sub/pipeline.py` replace the line
-  `    return any(c.name == hoped and c.unreachable for c in cands)` with `    return False`, run
-  `uv run pytest "tests/test_pipeline.py::test_an_unreachable_spark_qwen_never_falls_back_to_the_macs_qwen_or_the_cloud" -q`
-  (expected: `Failed: DID NOT RAISE Paused`, `1 failed`), then
-  `git checkout -- src/vid2sub/pipeline.py` and run it again (`1 passed`).
-- [ ] **Step 12: Write the code.** In `src/vid2sub/config.py`, replace
-
-```python
-    parser: Literal["whisper.cpp", "openai"] | None = None
-```
-
-  with
-
-```python
-    parser: Literal["whisper.cpp", "openai", "qwen3-asr"] | None = None
-```
-
-  and replace
-
-```python
-            raise ConfigError(f"{where}.parser: whisper.cpp or openai")
-```
-
-  with
-
-```python
-            raise ConfigError(f"{where}.parser: whisper.cpp, openai or qwen3-asr")
-```
-
-  `src/vid2sub/engines/endpoint.py`, in full:
+- [ ] **Step 6: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py -q`.
+  Expected: `2 failed, 17 passed`, with `AssertionError: assert ('openai' == 'qwen3-asr'` and
+  `AssertionError: assert ('zh', True, True) == ('zh', False, False)`. The upload test passes
+  already: the client and `parse_openai` read the service as they are.
+- [ ] **Step 7: Write the code,** `src/vid2sub/engines/endpoint.py`, in full:
 
 ```python
 """The endpoint engine: any OpenAI-shaped /v1/audio/transcriptions server (spec §9.3).
 
-The Spark's whisper.cpp behind llama-swap, OpenAI, a local whisper.cpp server, or a Qwen3-ASR
-server (`mlx-qwen3-asr serve`, or the Spark once local-ai serves Qwen3-ASR with its aligner). The
-entry's `parser` picks the response shape. Requests ask for `verbose_json`, send the language and
-prompt when given, the entry's `request_extra` as further form fields (spec §9.3; Dan, Q&A item
-55: the Spark's whisper.cpp gets `max_context = 0`), and the chunk as `chunk-NNNN.flac`. A
-Qwen3-ASR server gets Qwen's language names ("Cantonese"): mlx-qwen3-asr 0.4.4 maps en, zh, ja
-and ko to them but passes `yue` through unchanged (Phase 2 plan, Task 20). If the server says
+The Spark's whisper.cpp behind llama-swap, local-ai's speech service (Qwen3-ASR with its forced
+aligner, answering in OpenAI's shape), OpenAI, or a local whisper.cpp server. The entry's `parser`
+picks the response shape. Requests ask for `verbose_json`, send the language and prompt when
+given, the entry's `request_extra` as further form fields (spec §9.3; Dan, Q&A item 55: the
+Spark's whisper.cpp gets `max_context = 0`), and the chunk as `chunk-NNNN.flac`. The engine is
+named for its parser, except that a Qwen3-ASR model is `qwen3-asr` whatever its parser (spec
+§9.1): local-ai's how-to configures its speech service with `parser = "openai"`, and detection
+must not take Qwen's `zh` for Whisper's ambiguous one (Phase 2 plan, Task 20). If the server says
 which model answered (local-ai Phase 3's `x-spark-model`), a different model from the one asked
 for fails the chunk: vid2sub never accepts a substitute (spec §9.6, §17.4). The Spark reports no
 model revision today, so stamps say `unknown`.
@@ -39064,13 +38730,7 @@ from vid2sub.engines import clients
 from vid2sub.engines.base import Chunk, ChunkResult, EngineError, ModelStamp
 from vid2sub.parse import ParseError
 from vid2sub.parse.openai import parse_openai
-from vid2sub.parse.qwen import parse_qwen_endpoint
 from vid2sub.parse.whispercpp import parse_whispercpp
-from vid2sub.subs import langs
-
-# Qwen3-ASR's chunks are at most 180 s (spec §9.4), catalogued or not.
-DEFAULT_CHUNK_S = {"qwen3-asr": 180.0}
-GRANULARITIES = {"openai": ["word", "segment"], "qwen3-asr": ["word"]}
 
 
 class EndpointEngine:
@@ -39078,39 +38738,23 @@ class EndpointEngine:
                  policy: clients.RunPolicy, keys: clients.KeyRing):
         self.model_name = name
         self.entry = entry
-        self.name = entry.parser or "openai"
         catalog = CATALOG.get(entry.catalog or "")
-        self.max_chunk_s = (catalog.max_chunk_s if catalog
-                            else DEFAULT_CHUNK_S.get(self.name, 300.0))
+        qwen = catalog is not None and catalog.family == "qwen3-asr"
+        self.name = "qwen3-asr" if qwen else (entry.parser or "openai")
+        self.max_chunk_s = catalog.max_chunk_s if catalog else 300.0
         self.supports_prompt = catalog.supports_prompt if catalog else True
         self._key_env = config.endpoints[entry.endpoint].key_env
         self._secrets = keys.secrets(config)
         self._client = clients.transcription_client(name, entry, config, policy, keys)
 
-    def _language(self, language: str | None) -> str | None:
-        if not language or self.entry.parser != "qwen3-asr":
-            return language
-        try:
-            return langs.get(language).qwen
-        except langs.UnknownLanguage:
-            raise EngineError("unavailable", "Qwen3-ASR has no name for that language") from None
-
-    def _parse(self, data: dict, chunk: Chunk):
-        if self.entry.parser == "whisper.cpp":
-            return parse_whispercpp(data)
-        if self.entry.parser == "qwen3-asr":
-            return parse_qwen_endpoint(data, duration_ms=chunk.duration_ms)
-        return parse_openai(data)
-
     def _post(self, chunk: Chunk, *, language: str | None, prompt: str) -> ChunkResult:
         params: dict = {"model": self.entry.model, "response_format": "verbose_json"}
-        language = self._language(language)
         if language:
             params["language"] = language
         if prompt and self.supports_prompt:
             params["prompt"] = prompt
-        if self.entry.parser in GRANULARITIES:
-            params["timestamp_granularities"] = GRANULARITIES[self.entry.parser]
+        if self.entry.parser == "openai":
+            params["timestamp_granularities"] = ["word", "segment"]
         if self.entry.request_extra:
             # Form fields here; translation sends the same table as JSON.
             params["extra_body"] = dict(self.entry.request_extra)
@@ -39123,7 +38767,8 @@ class EndpointEngine:
                               f"asked for {self.entry.model} but {answered} answered",
                               hint="vid2sub never accepts a substitute model")
         try:
-            parsed = self._parse(data, chunk)
+            parsed = (parse_whispercpp(data) if self.entry.parser == "whisper.cpp"
+                      else parse_openai(data))
         except (ParseError, ValueError, TypeError):
             # Segment validation raises pydantic errors (ValueError); the message names no server content.
             raise EngineError("bad_response",
@@ -39149,187 +38794,818 @@ class EndpointEngine:
         self._client.close()
 ```
 
-- [ ] **Step 13: Run the checks; they pass.** `make check`. Expected: `1059 passed, 2 skipped,
-  39 deselected` twice (10 more), `Test Files  20 passed (20)`, `Tests  99 passed (99)`,
-  `All checks passed!`, `no leaks found`. Commit:
+- [ ] **Step 8: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py -q` (`19
+  passed`). `make check`. Expected: `1040 passed, 2 skipped, 39 deselected` twice, `Test Files  20
+  passed (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (3 more). Commit:
 
 ```text
-feat(engines): 🤖 a parser = "qwen3-asr" model transcribes through the endpoint engine
+feat(engines): 🤖 a Qwen3-ASR model on an endpoint is named qwen3-asr whatever its parser
 
-vid2sub.toml's parser takes "qwen3-asr", and a transcription model without a parser is told all
-three. The endpoint engine, named qwen3-asr for such a model (so detection never treats Qwen's
-"zh" as Whisper's ambiguous one), sends Qwen's language name ("Cantonese", not "yue": mlx-qwen3-asr
-0.4.4's canonicalize_language has no yue alias and passes it through), asks for word timestamps
-only, parses the answer with parse_qwen_endpoint, and takes its 180 s chunk limit from the
-catalog, or 180 s for an uncatalogued Qwen model (spec §9.4). A language Qwen has no name for is
-refused before anything is sent. A Qwen server that is down is a connection error, as for
-whisper.cpp; the new pipeline test shows a Spark Qwen that doesn't answer is waited for and the
-run paused, never handed to the Mac's Qwen or the cloud (S22, spec §17.4).
+local-ai's how-to configures its speech service with parser = "openai",
+so the endpoint engine was named openai, one of detect.WHISPER_ENGINES,
+and every zh it heard was taken for Whisper's ambiguous Mandarin or
+Cantonese (spec §10) though Qwen3-ASR tells them apart. The engine is now
+named qwen3-asr when its catalog family is qwen3-asr, whatever its parser
+(spec §9.1; the controller's ruling in d8b0cde, so local-ai's documented
+config keeps working); its stamp says qwen3-asr too, and its chunks stay
+at the catalog's 180 s. The service is sent vid2sub's own ISO codes
+("yue") and no key: the Spark's SPARK_API_KEY never reaches its
+key-less endpoint.
 
-The new tests failed first with: pydantic_core._pydantic_core.ValidationError: 1 validation error
-for ModelEntry ... Input should be 'whisper.cpp' or 'openai' (7 engine tests) and ConfigError /
-regex mismatch (2 config tests). The pipeline test passed at once (M1's waiting rule); with
-_waits_for returning False it failed with "DID NOT RAISE Paused", then passed again once restored.
-Docs read: the openai SDK 3.31.0's transcriptions.create docstrings (language as ISO-639-1 for
-OpenAI; timestamp_granularities word/segment, verbose_json only; platform.openai.com answered 403);
-mlx-qwen3-asr 0.4.4 tokenizer.py and server.py as in the parser's commit.
+The new tests failed first with: AssertionError: assert ('openai' ==
+'qwen3-asr' ...) and AssertionError: assert ('zh', True, True) == ('zh',
+False, False); the upload test passed at once (the client and
+parse_openai as they were).
+Docs read: local-ai's speech-by-hand.md (its config) and serve.py
+(language_in, language_out, OnlyThroughTheTunnel); spec §9.1, §10.
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/config.py src/vid2sub/engines/endpoint.py tests/test_config.py
-  tests/test_endpoint_engine.py tests/test_pipeline.py`, `git commit -F .git/COMMIT_MSG`, then
+  `git add src/vid2sub/engines/endpoint.py tests/test_endpoint_engine.py`, `git commit -F
+  .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
+
+- [ ] **Step 9: Write the failing tests.** In `tests/test_detect.py`, replace
+  `from vid2sub.catalog import Candidate` with `from vid2sub.catalog import Candidate, suggest`, and
+  `from vid2sub.config import Config, Endpoint, ModelEntry` with
+  `from vid2sub.config import Config, Endpoint, ModelEntry, load_config`; then append to the end of
+  `tests/test_detect.py`:
+
+```python
+
+
+# Phase 2, Task 20: a model routing and detection choose only for a run that names it (Q&A 68)
+
+
+def test_detection_passes_over_a_model_used_only_when_named_unless_the_run_names_it():
+    qwen = Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False)
+    turbo = Candidate("turbo", "whisper-large-v3-turbo", "endpoint", True)
+    assert d.choose_detector([turbo, qwen], allow_cloud=False) == "turbo"
+    assert d.choose_detector([turbo, qwen], allow_cloud=False, named="spark-qwen") == "spark-qwen"
+    assert d.choose_detector([qwen], allow_cloud=False) is None
+
+
+def test_vid2sub_tomls_auto_reaches_routing_and_detection_through_the_candidates(tmp_path,
+                                                                                 monkeypatch):
+    monkeypatch.setattr(d, "mlx_available", lambda: True)
+    served = {"object": "list", "data": [{"id": i, "object": "model", "created": 0,
+                                          "owned_by": "spark"}
+                                         for i in ("whisper-large-v3-turbo", "qwen3-asr-1.7b")]}
+    path = tmp_path / "vid2sub.toml"
+    with FakeServer(responder=lambda req: (200, served, {})) as srv:
+        text = (f'[endpoints.spark]\nbase_url = "{srv.url}"\n'
+                f'[endpoints.spark-speech]\nbase_url = "{srv.url}"\n'
+                '[models.turbo]\ncatalog = "whisper-large-v3-turbo"\nendpoint = "spark"\n'
+                'model = "whisper-large-v3-turbo"\nparser = "whisper.cpp"\nlocal = true\n'
+                '[models.mac]\ncatalog = "qwen3-asr-1.7b"\nengine = "mlx-qwen3-asr"\n'
+                '[models.spark-qwen]\ncatalog = "qwen3-asr-1.7b"\nendpoint = "spark-speech"\n'
+                'model = "qwen3-asr-1.7b"\nparser = "openai"\nlocal = true\n')
+        path.write_text(text, encoding="utf-8")
+        named_only = d.candidates(load_config(path), KeyRing(environ={}))
+        path.write_text(text + "auto = true\n", encoding="utf-8")
+        chosen = d.candidates(load_config(path), KeyRing(environ={}))
+    assert [(x.name, x.available, x.auto) for x in named_only] == [
+        ("turbo", True, True), ("mac", True, True), ("spark-qwen", True, False)]
+    assert d.choose_detector(named_only, allow_cloud=False) == "turbo"
+    assert suggest("yue", named_only, "transcribe", allow_cloud=False).model == "turbo"
+    assert [x.auto for x in chosen] == [True, True, True]
+    assert d.choose_detector(chosen, allow_cloud=False) == "spark-qwen"
+    assert suggest("yue", chosen, "transcribe", allow_cloud=False).model == "spark-qwen"
+```
+
+  Append to the end of `tests/test_config.py`:
+
+```python
+
+
+# Phase 2, Task 20: a model routing and detection choose only for a run that names it (Q&A 68)
+
+SPEECH = ('[endpoints.spark-speech]\nbase_url = "http://127.0.0.1:58991/v1"\n'
+          '[models.spark-qwen]\ncatalog = "qwen3-asr-1.7b"\nendpoint = "spark-speech"\n'
+          'model = "qwen3-asr-1.7b"\nparser = "openai"\nlocal = true\n')
+
+
+def test_local_ais_speech_service_config_loads_and_is_used_only_when_a_run_names_it(tmp_path):
+    cfg = c.load_config(write(tmp_path, SPEECH))
+    entry = cfg.models["spark-qwen"]
+    assert entry.auto is None and not c.is_auto(entry)
+    assert c.is_local(entry, cfg) and cfg.endpoints["spark-speech"].key_env is None
+
+
+def test_auto_true_lets_routing_choose_the_speech_service_and_auto_false_holds_any_model_back(
+        tmp_path):
+    cfg = c.load_config(write(tmp_path, SPEECH + "auto = true\n"))
+    assert cfg.models["spark-qwen"].auto is True and c.is_auto(cfg.models["spark-qwen"])
+    starter = c.load_config(write(tmp_path, c.STARTER))
+    assert all(c.is_auto(m) for m in starter.models.values())
+    held = c.load_config(write(tmp_path, c.STARTER.replace(
+        'model = "whisper-large-v3-turbo"\n', 'model = "whisper-large-v3-turbo"\nauto = false\n')))
+    assert not c.is_auto(held.models["spark-turbo"])
+```
+
+  Append to the end of `tests/test_catalog.py`:
+
+```python
+
+
+def test_a_model_used_only_when_named_is_passed_over_by_the_route_saying_how_to_name_it():
+    # Phase 2 Task 20 (Q&A item 68): the Spark's Qwen3-ASR through local-ai's speech service.
+    candidates = [Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False),
+                  cand("spark-large-v3", "whisper-large-v3"),
+                  cand("mac-qwen", "qwen3-asr-1.7b", kind="in-process")]
+    why = "used only when a run names it (--model spark-qwen), until vid2sub.toml says auto = true"
+    s = suggest("yue", candidates, "transcribe", allow_cloud=False)
+    assert s.model == "spark-large-v3" and "weak" in s.warning
+    assert ("spark-qwen", why) in s.considered
+```
+
+  Append to the end of `tests/test_pipeline.py`:
+
+```python
+
+
+
+# Phase 2, Task 20: the Spark's Qwen3-ASR through local-ai's speech service, used only by a run
+# that names it (Q&A item 68), and never swapped for another model when it doesn't answer (S22)
+
+
+def with_speech_service(ctx):
+    """make_ctx's context with local-ai's how-to entry for its speech service."""
+    ctx.config.endpoints["spark-speech"] = Endpoint(base_url="http://127.0.0.1:9/v1")
+    ctx.config.models["spark-qwen"] = ModelEntry(catalog="qwen3-asr-1.7b",
+                                                 endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                 parser="openai", local=True)
+    return ctx
+
+
+def speech_service(up=True):
+    """What detect.candidates makes of that entry: used only by a run that names it."""
+    if up:
+        return Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", True, auto=False)
+    return Candidate("spark-qwen", "qwen3-asr-1.7b", "endpoint", False, "down",
+                     unreachable=True, auto=False)
+
+
+def the_sparks_others():
+    return [Candidate("spark-large-v3", "whisper-large-v3", "endpoint", True),
+            Candidate("mac-qwen", "qwen3-asr-1.7b", "in-process", True),
+            Candidate("cloudwhisper", "openai-whisper-1", "endpoint", True, cloud=True)]
+
+
+def test_a_speech_service_that_is_down_never_holds_up_a_run_that_doesnt_name_it(clip,
+                                                                               monkeypatch):
+    monkeypatch.setattr(detecting, "candidates",
+                        probes([speech_service(up=False), *the_sparks_others()]))
+    engine = FakeEngine(language="yue")
+    ctx = with_speech_service(make_ctx(engine, source_lang="yue", model=None))
+    ctx.engines["spark-large-v3"] = engine
+    result = pipeline.run_one(str(clip), ctx)
+    assert result.status == "done", (result.reason, result.hint)
+    assert ctx.sleeps == [] and "spark-qwen" not in ctx.engines
+    assert {c[0] for c in engine.calls} == {"transcribe"}
+    assert any("weak on Cantonese" in note for note in result.notes)
+
+
+def test_a_run_that_names_the_speech_service_detects_with_it(clip, monkeypatch):
+    monkeypatch.setattr(detecting, "candidates", probes([speech_service(), *the_sparks_others()]))
+    qwen = FakeEngine(name="qwen3-asr", language="zh", detect={"zh": 1.0})
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang=None, model="spark-qwen"))
+    ctx.engines.update({"spark-qwen": qwen, "spark-large-v3": other, "mac-qwen": other})
+    result = pipeline.run_one(str(clip), ctx)
+    assert result.status == "done", (result.reason, result.hint)
+    assert [c[0] for c in qwen.calls].count("detect") == 3 and other.calls == []
+    side, _ = store.load(clip)
+    [transcript] = side.transcripts()
+    assert transcript.body["meta"]["detection"]["detector"] == "qwen3-asr"
+
+
+def test_a_run_that_names_the_speech_service_waits_for_it_and_never_takes_another_model(
+        clip, monkeypatch):
+    monkeypatch.setattr(detecting, "candidates",
+                        probes([speech_service(up=False), *the_sparks_others()]))
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang=None, model="spark-qwen",
+                                       allow_cloud=True, wait_on_connection_s=10))
+    ctx.engines.update({"spark-large-v3": other, "mac-qwen": other, "cloudwhisper": other})
+    with pytest.raises(pipeline.Paused) as caught:
+        pipeline.run_one(str(clip), ctx)
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and "spark-qwen" not in ctx.engines
+
+
+def test_a_named_speech_service_that_drops_mid_run_is_waited_for_and_never_swapped(clip,
+                                                                                  monkeypatch):
+    monkeypatch.setattr(detecting, "candidates", probes([speech_service(), *the_sparks_others()]))
+    down = FakeEngine(name="qwen3-asr", language="yue",
+                      fail=[EngineError("connection", "couldn't reach the server")] * 100)
+    other = FakeEngine()
+    ctx = with_speech_service(make_ctx(other, source_lang="yue", model="spark-qwen",
+                                       allow_cloud=True, wait_on_connection_s=10))
+    ctx.engines.update({"spark-qwen": down, "spark-large-v3": other, "mac-qwen": other,
+                        "cloudwhisper": other})
+    with pytest.raises(pipeline.Paused) as caught:
+        pipeline.run_one(str(clip), ctx)
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and down.calls
+```
+
+- [ ] **Step 10: Run them; watch them fail.** `uv run pytest tests/test_config.py
+  tests/test_catalog.py tests/test_detect.py tests/test_pipeline.py -q`. Expected: `9 failed, 117
+  passed`: `AttributeError: 'ModelEntry' object has no attribute 'auto'` (1),
+  `vid2sub.config.ConfigError: models.spark-qwen.auto: Extra inputs are not permitted` (2) and
+  `TypeError: Candidate.__init__() got an unexpected keyword argument 'auto'` (6). The last
+  pipeline test is S22's "when the Spark is down, no fallback" for a named model that stops
+  answering mid-run: once it builds, M1's `_retrying` already passes it.
+- [ ] **Step 11: Write the code.** Fifteen replacements, each anchor once in its file.
+  In `src/vid2sub/config.py`, replace
+
+```python
+host is in `privacy.local_hosts` (spec §7.2: llama-swap or Ollama can pass a request to a hosted
+model on localhost, so the flag is per model). Keys travel over plain http only to this machine
+```
+
+  with
+
+```python
+host is in `privacy.local_hosts` (spec §7.2: llama-swap or Ollama can pass a request to a hosted
+model on localhost, so the flag is per model). A Qwen3-ASR model on an endpoint is local-ai's
+speech service, which routing and detection choose only for a run that names it unless its
+`auto` says otherwise (Dan, Q&A item 68). Keys travel over plain http only to this machine
+```
+
+  In `src/vid2sub/config.py`, replace
+
+```python
+    api: Literal["completions", "responses"] | None = None
+```
+
+  with
+
+```python
+    api: Literal["completions", "responses"] | None = None
+    # Whether routing (spec §11.2) and detection (§10) may choose this model for a run that
+    # doesn't name it; left out, `is_auto` decides.
+    auto: bool | None = None
+```
+
+  In `src/vid2sub/config.py`, replace
+
+```python
+    return bool(entry.local and ep and host_of(ep.base_url) in _local_hosts(config))
+```
+
+  with
+
+```python
+    return bool(entry.local and ep and host_of(ep.base_url) in _local_hosts(config))
+
+
+def is_auto(entry: ModelEntry) -> bool:
+    """Whether routing (spec §11.2) and detection (§10) may choose the model by themselves, or
+    only for a run that names it (`--model`). The entry's `auto` says; left out, every model may
+    but Qwen3-ASR on an endpoint, which is local-ai's speech service: up only while Dan runs
+    `make speech` by hand, so a configured entry would hold up every run while it is down (Dan,
+    Q&A item 68). He sets `auto = true` once he calls its long episodes usable (item 72)."""
+    if entry.auto is not None:
+        return entry.auto
+    catalog = CATALOG.get(entry.catalog or "")
+    return not (entry.endpoint is not None and catalog is not None
+                and catalog.family == "qwen3-asr")
+```
+
+  In `src/vid2sub/catalog.py`, replace
+
+```python
+Mac's Qwen3-ASR), then cloud models (Dan, 2026-11-11, "Spark models first"; Q&A items 57 and 59).
+```
+
+  with
+
+```python
+Mac's Qwen3-ASR), then cloud models (Dan, 2026-11-11, "Spark models first"; Q&A items 57 and 59).
+A candidate that isn't `auto` (`config.is_auto`: the Spark's Qwen3-ASR through local-ai's speech
+service, unless Dan's config says so) is passed over, since only a run that names it uses it
+(Q&A item 68).
+```
+
+  In `src/vid2sub/catalog.py`, replace
+
+```python
+    unreachable: bool = False  # the server didn't answer: waiting may help, unlike a missing key
+```
+
+  with
+
+```python
+    unreachable: bool = False  # the server didn't answer: waiting may help, unlike a missing key
+    auto: bool = True  # False: used only by a run that names it (config.is_auto)
+```
+
+  In `src/vid2sub/catalog.py`, replace
+
+```python
+    for cid, c in _in_order(route, candidates):
+        if not c.available:
+```
+
+  with
+
+```python
+    for cid, c in _in_order(route, candidates):
+        if not c.auto:
+            why = (f"used only when a run names it (--model {c.name}), "
+                   "until vid2sub.toml says auto = true")
+            considered.append((c.name, why))
+            continue
+        if not c.available:
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+within a group, Qwen3-ASR (97.9% language-ID accuracy in Qwen's benchmark) before Whisper.
+```
+
+  with
+
+```python
+within a group, Qwen3-ASR (97.9% language-ID accuracy in Qwen's benchmark) before Whisper. A
+model that isn't `auto` (`config.is_auto`) detects only for a run that names it (Q&A item 68).
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+from vid2sub.config import Config, is_local
+```
+
+  with
+
+```python
+from vid2sub.config import Config, is_auto, is_local
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+    for name, m in config.models.items():
+        if m.engine == "mlx-qwen3-asr":
+            ok = mlx_available()
+            out.append(Candidate(name, m.catalog, "in-process", ok,
+                                 "" if ok else "install vid2sub[mac] on an Apple Silicon Mac"))
+```
+
+  with
+
+```python
+    for name, m in config.models.items():
+        auto = is_auto(m)
+        if m.engine == "mlx-qwen3-asr":
+            ok = mlx_available()
+            out.append(Candidate(name, m.catalog, "in-process", ok,
+                                 "" if ok else "install vid2sub[mac] on an Apple Silicon Mac",
+                                 auto=auto))
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+                                 "" if ok else f"{ep.key_env} isn't set", cloud=True))
+```
+
+  with
+
+```python
+                                 "" if ok else f"{ep.key_env} isn't set", cloud=True,
+                                 auto=auto))
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+            out.append(Candidate(name, m.catalog, "endpoint", True))
+```
+
+  with
+
+```python
+            out.append(Candidate(name, m.catalog, "endpoint", True, auto=auto))
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+        out.append(Candidate(name, m.catalog, "endpoint", ok, reason, unreachable=down))
+```
+
+  with
+
+```python
+        out.append(Candidate(name, m.catalog, "endpoint", ok, reason, unreachable=down,
+                             auto=auto))
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+def choose_detector(cands: Sequence[Candidate], *, allow_cloud: bool) -> str | None:
+    """The first usable detector in `catalog.route_group`'s order, the Spark's first (Dan, Q&A
+    item 61); within a group, Qwen3-ASR before Whisper, for its better language-ID accuracy."""
+    usable = [c for c in cands if c.available and c.catalog in CATALOG
+```
+
+  with
+
+```python
+def choose_detector(cands: Sequence[Candidate], *, allow_cloud: bool,
+                    named: str | None = None) -> str | None:
+    """The first usable detector in `catalog.route_group`'s order, the Spark's first (Dan, Q&A
+    item 61); within a group, Qwen3-ASR before Whisper, for its better language-ID accuracy. A
+    candidate that isn't `auto` counts only when it is `named`, the model the run names (Q&A
+    item 68)."""
+    usable = [c for c in cands if c.available and (c.auto or c.name == named)
+              and c.catalog in CATALOG
+```
+
+  In `src/vid2sub/pipeline.py`, replace
+
+```python
+            def detector_for(c: list) -> str | None:
+                return detecting.choose_detector(c, allow_cloud=opts.allow_cloud)
+```
+
+  with
+
+```python
+            def detector_for(c: list) -> str | None:
+                return detecting.choose_detector(c, allow_cloud=opts.allow_cloud,
+                                                 named=opts.model)
+```
+
+  In `src/vid2sub/pipeline.py`, replace
+
+```python
+                def detector_for(c: list) -> str | None:
+                    return detecting.choose_detector(c, allow_cloud=opts.allow_cloud)
+```
+
+  with
+
+```python
+                def detector_for(c: list) -> str | None:
+                    return detecting.choose_detector(c, allow_cloud=opts.allow_cloud,
+                                                     named=opts.model)
+```
+
+- [ ] **Step 12: Run the checks; they pass.** The Step 10 command: `126 passed`. `make check`.
+  Expected: `1049 passed, 2 skipped, 39 deselected` twice, `Test Files  20 passed (20)`, `Tests  99
+  passed (99)`, `All checks passed!`, `no leaks found` (9 more). Commit:
+
+```text
+feat(routing): 🤖 the Spark's Qwen3-ASR is used only by a run that names it, until vid2sub.toml says auto = true
+
+Dan, Q&A item 68: local-ai's speech service is up only while he runs
+make speech, so a configured spark-qwen that routing or detection chose
+by itself would hold up every run while it is down (item 60's wait,
+then exit 75). A model entry gains `auto` (spec §5.1), and
+config.is_auto says whether routing and detection may choose it by
+themselves: the entry's `auto`, else true for every model but Qwen3-ASR
+on an endpoint. detect.candidates carries it (Candidate.auto);
+catalog.suggest passes over a candidate that isn't auto, saying "used
+only when a run names it (--model NAME), until vid2sub.toml says auto =
+true"; choose_detector counts one only when the run names it (named=,
+RunOptions.model, in run and detect). So a run that doesn't name it
+never waits on it; a run that names it detects and transcribes with it,
+and when it doesn't answer, waits for it and pauses, never taking another
+model (S22, spec §17.4). Dan sets auto = true once he calls its long
+episodes usable (item 72). The detect test loads `auto` from a
+vid2sub.toml and follows it into routing and detection (spec §5.2).
+
+The new tests failed first with: AttributeError: 'ModelEntry' object
+has no attribute 'auto' (1); ConfigError: models.spark-qwen.auto: Extra
+inputs are not permitted (2); TypeError: Candidate.__init__() got an
+unexpected keyword argument 'auto' (6).
+Docs read: none beyond this repo (spec §5.1, §5.2, §10, §11.2, §17.4;
+Q&A items 60, 61, 68 and 72).
+
+Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
+Co-Authored-By: <the model's own line>
+```
+
+  `git add src/vid2sub/config.py src/vid2sub/catalog.py src/vid2sub/detect.py
+  src/vid2sub/pipeline.py tests/test_config.py tests/test_catalog.py tests/test_detect.py
+  tests/test_pipeline.py`, `git commit -F .git/COMMIT_MSG`, then
   `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 14: Write the failing test,** `tests/test_spark_qwen.py`:
+- [ ] **Step 13: Write the failing tests.** Append to the end of `tests/test_endpoint_engine.py`:
 
 ```python
-"""The Spark's Qwen3-ASR as a configured model: the starter's commented entry, routing, `models`
-and `doctor` (spec §5.1, §10, §11.2, S22)."""
-
-import json
-
-from fakes import FakeServer
-
-from vid2sub import config as c
-from vid2sub import detect as detecting
-from vid2sub.catalog import suggest
-from vid2sub.cli import main
-from vid2sub.engines.clients import KeyRing
-
-LISTED = ("whisper-large-v3-turbo", "gemma-4-26b-a4b", "qwen3-asr-1.7b")
 
 
-def served(*ids):
-    return {"object": "list",
-            "data": [{"id": i, "object": "model", "created": 0, "owned_by": "spark"} for i in ids]}
-
-
-def with_spark_qwen(starter, base_url):
-    """The starter with its commented `[models.spark-qwen]` lines switched on, at `base_url`."""
-    lines = starter.splitlines()
-    start = end = lines.index("# [models.spark-qwen]")
-    while end < len(lines) and lines[end].startswith("# "):
-        end += 1
-    lines[start:end] = [line[2:] for line in lines[start:end]]
-    return "\n".join(lines).replace('"http://127.0.0.1:9100/v1"', f'"{base_url}"') + "\n"
-
-
-def write_config(tmp_path, base_url):
-    path = tmp_path / "vid2sub.toml"
-    path.write_text(with_spark_qwen(c.STARTER, base_url), encoding="utf-8")
-    return path
-
-
-def model_rows(capsys):
-    return {e["name"]: e for e in map(json.loads, capsys.readouterr().out.splitlines())
-            if e.get("event") == "model"}
-
-
-def test_the_starters_spark_qwen_entry_is_commented_out_and_valid_once_switched_on(tmp_path):
-    plain = tmp_path / "plain.toml"
-    plain.write_text(c.STARTER, encoding="utf-8")
-    assert "spark-qwen" not in c.load_config(plain).models
-    assert c.STARTER.isascii()
-    cfg = c.load_config(write_config(tmp_path, "http://127.0.0.1:9100/v1"))
-    entry = cfg.models["spark-qwen"]
-    assert (entry.catalog, entry.endpoint, entry.model, entry.parser) == (
-        "qwen3-asr-1.7b", "spark", "qwen3-asr-1.7b", "qwen3-asr")
-    assert c.is_local(entry, cfg)
-
-
-def test_a_configured_spark_qwen_comes_first_for_cantonese_and_mandarin_and_detects(tmp_path,
-                                                                                  monkeypatch):
-    monkeypatch.setattr(detecting, "mlx_available", lambda: True)  # the Mac's Qwen is usable too
-    with FakeServer(responder=lambda req: (200, served(*LISTED), {})) as srv:
-        cfg = c.load_config(write_config(tmp_path, srv.url))
-        cands = detecting.candidates(cfg, KeyRing(environ={"SPARK_API_KEY": "test-only"}))
-    usable = {x.name for x in cands if x.available}
-    assert {"spark-qwen", "mac-qwen", "spark-turbo"} <= usable
-    for lang in ("yue", "zh"):
-        assert suggest(lang, cands, "transcribe", allow_cloud=False).model == "spark-qwen"
-    assert suggest("en", cands, "transcribe", allow_cloud=False).model == "spark-turbo"
-    assert detecting.choose_detector(cands, allow_cloud=False) == "spark-qwen"
-
-
-def test_models_shows_spark_qwen_usable_once_the_spark_lists_it_and_why_not_before(
-        tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("SPARK_API_KEY", "test-only")
-    with FakeServer(responder=lambda req: (200, served(*LISTED), {})) as srv:
-        assert main(["models", "--config", str(write_config(tmp_path, srv.url)), "--json"]) == 0
-    row = model_rows(capsys)["spark-qwen"]
-    assert row["available"] and row["catalog"] == "qwen3-asr-1.7b" and row["task"] == "transcribe"
-    with FakeServer(responder=lambda req: (200, served(*LISTED[:2]), {})) as srv:
-        assert main(["models", "--config", str(write_config(tmp_path, srv.url)), "--json"]) == 0
-    row = model_rows(capsys)["spark-qwen"]
-    assert not row["available"] and row["reason"] == "the server doesn't list qwen3-asr-1.7b"
-
-
-def test_doctor_asks_the_spark_for_its_models_and_says_how_many_it_serves(tmp_path, monkeypatch,
-                                                                         capsys):
-    monkeypatch.setenv("SPARK_API_KEY", "test-only")
-    with FakeServer(responder=lambda req: (200, served(*LISTED), {})) as srv:
-        main(["doctor", "--config", str(write_config(tmp_path, srv.url)), "--json"])
-    rows = {e["check"]: e for e in map(json.loads, capsys.readouterr().out.splitlines())}
-    assert rows["endpoint spark"]["ok"] and rows["endpoint spark"]["detail"] == "serves 3 model(s)"
-    assert "test-only" not in json.dumps(rows)
-    assert {r.path for r in srv.requests} == {"/v1/models"}
+def test_the_speech_service_down_says_to_start_make_speech_and_a_tunnel_from_phase_2a():
+    with pytest.raises(EngineError) as err:
+        speech_engine(closed_port_url()).transcribe(chunk(), language="yue", prompt="")
+    assert err.value.kind == "connection"
+    assert "make speech" in err.value.hint and "phase-2a" in err.value.hint
 ```
 
-- [ ] **Step 15: Run it; watch it fail.** `uv run pytest tests/test_spark_qwen.py -q`. Expected:
-  `4 failed`, each with `E       ValueError: list.index(x): x not in list`.
-- [ ] **Step 16: Write the code.** In both `src/vid2sub/example.toml` and
-  `vid2sub.example.toml` (they must stay identical: `test_config.py` checks), insert after the
-  line `engine = "mlx-qwen3-asr"` and its following blank line, and before
-  `# Cloud models are used only when a run passes --allow-cloud.`, this block and one blank line:
+  Append to the end of `tests/test_detect.py`:
 
-```toml
-# Qwen3-ASR on the Spark, once local-ai serves it with its forced aligner: uncomment these lines.
-# Cantonese and Mandarin then go to the Spark first and the Mac second, and it detects languages.
-# [models.spark-qwen]
-# catalog = "qwen3-asr-1.7b"
-# endpoint = "spark"
-# model = "qwen3-asr-1.7b"   # the name the Spark's /v1/models lists
-# parser = "qwen3-asr"
-# local = true
+```python
+
+
+def test_an_unreachable_speech_service_says_to_start_make_speech_and_the_front_the_tunnel(
+        monkeypatch):
+    monkeypatch.setattr(d, "mlx_available", lambda: False)
+    url = closed_port_url()
+    cfg = Config(endpoints={"spark": Endpoint(base_url=url),
+                            "spark-speech": Endpoint(base_url=url)},
+                 models={"turbo": ModelEntry(catalog="whisper-large-v3-turbo", endpoint="spark",
+                                             model="whisper-large-v3-turbo", parser="whisper.cpp",
+                                             local=True),
+                         "spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b",
+                                                  endpoint="spark-speech", model="qwen3-asr-1.7b",
+                                                  parser="openai", local=True)})
+    cands = {c.name: c for c in d.candidates(cfg, KeyRing(environ={}))}
+    assert cands["spark-qwen"].unreachable and "make speech" in cands["spark-qwen"].reason
+    assert cands["turbo"].unreachable and "make tunnel" in cands["turbo"].reason
+    assert "make speech" not in cands["turbo"].reason
 ```
 
-  Then `cmp src/vid2sub/example.toml vid2sub.example.toml` prints nothing.
-- [ ] **Step 17: Run the checks; they pass.** `make check`. Expected: `1063 passed, 2 skipped,
-  39 deselected` twice (4 more), `Test Files  20 passed (20)`, `Tests  99 passed (99)`,
-  `All checks passed!`, `no leaks found`. Commit:
+  In `tests/test_pipeline.py`'s
+  `test_a_run_that_names_the_speech_service_waits_for_it_and_never_takes_another_model`, replace
+
+```python
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and "spark-qwen" not in ctx.engines
+```
+
+  with
+
+```python
+    assert caught.value.error.kind == "connection" and ctx.sleeps
+    assert other.calls == [] and "spark-qwen" not in ctx.engines
+    assert "make speech" in caught.value.error.hint and "--model" in caught.value.error.hint
+```
+
+- [ ] **Step 14: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py
+  tests/test_detect.py tests/test_pipeline.py -q`. Expected: `3 failed, 97 passed`, each an
+  `AssertionError` on `'make speech' in` the tunnel's hint, "is it running? For the Spark: is
+  `make tunnel` running?": the engine's error, the unreachable candidate's reason, and the
+  pipeline's pause, which adds "Or choose another model with --model".
+- [ ] **Step 15: Write the code.** Twelve replacements, each anchor once in its file.
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+the endpoint it was declared with; a typed key only to an endpoint that allows one.
+"""
+```
+
+  with
+
+```python
+the endpoint it was declared with; a typed key only to an endpoint that allows one. A server
+that doesn't answer gets the fix for where its model is: the tunnel, or for Qwen3-ASR on an
+endpoint, local-ai's speech service and its `make speech` (Phase 2 plan, Task 20). The hints are
+words only: base URLs stay in vid2sub.toml (local-ai #50).
+"""
+```
+
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+from vid2sub.config import Config, Endpoint, ModelEntry, is_local
+```
+
+  with
+
+```python
+from vid2sub.catalog import CATALOG
+from vid2sub.config import Config, Endpoint, ModelEntry, is_local
+```
+
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+REFUSAL_CODES = {"loading", "no_fit", "held_by_brake", "gate_down", "restarting", "draining",
+                 "llama_swap_down"}
+```
+
+  with
+
+```python
+REFUSAL_CODES = {"loading", "no_fit", "held_by_brake", "gate_down", "restarting", "draining",
+                 "llama_swap_down"}
+# What a connection error's hint says (spec §17.3). local-ai's speech service runs only while
+# Dan's `make speech` does, and the Mac reaches it through a forward `make tunnel` has had only
+# since local-ai's phase-2a (its how-to, speech-by-hand.md).
+TUNNEL_HINT = "is it running? For the Spark: is `make tunnel` running?"
+SPEECH_HINT = ("is `make speech` running on the Spark, and was `make tunnel` started after "
+               "pulling local-ai's phase-2a? One started before has no forward to the speech "
+               "service.")
+```
+
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+def map_error(err: Exception, *, key_env: str | None, secrets: list[str]) -> EngineError:
+```
+
+  with
+
+```python
+def unreachable_hint(entry: ModelEntry | None) -> str:
+    """The fix to name when a model's server doesn't answer: for Qwen3-ASR on an endpoint,
+    local-ai's speech service; for anything else, the tunnel (spec §17.3)."""
+    catalog = CATALOG.get(entry.catalog or "") if entry is not None and entry.endpoint else None
+    return SPEECH_HINT if catalog is not None and catalog.family == "qwen3-asr" else TUNNEL_HINT
+
+
+def map_error(err: Exception, *, key_env: str | None, secrets: list[str],
+              down_hint: str = TUNNEL_HINT) -> EngineError:
+```
+
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+        return EngineError("connection", "couldn't reach the server",
+                           hint="is it running? For the Spark: is `make tunnel` running?")
+```
+
+  with
+
+```python
+        return EngineError("connection", "couldn't reach the server", hint=down_hint)
+```
+
+  In `src/vid2sub/engines/clients.py`, replace
+
+```python
+def call_transcription(client: openai.OpenAI, *, key_env: str | None, secrets: list[str],
+                       file: tuple[str, bytes, str], **params: Any
+                       ) -> tuple[dict, Mapping[str, str]]:
+    try:
+        raw = client.audio.transcriptions.with_raw_response.create(file=file, **params)
+    except openai.OpenAIError as err:
+        raise map_error(err, key_env=key_env, secrets=secrets) from None
+```
+
+  with
+
+```python
+def call_transcription(client: openai.OpenAI, *, key_env: str | None, secrets: list[str],
+                       file: tuple[str, bytes, str], down_hint: str = TUNNEL_HINT,
+                       **params: Any) -> tuple[dict, Mapping[str, str]]:
+    try:
+        raw = client.audio.transcriptions.with_raw_response.create(file=file, **params)
+    except openai.OpenAIError as err:
+        raise map_error(err, key_env=key_env, secrets=secrets, down_hint=down_hint) from None
+```
+
+  In `src/vid2sub/engines/endpoint.py`, replace
+
+```python
+        self._client = clients.transcription_client(name, entry, config, policy, keys)
+```
+
+  with
+
+```python
+        self._client = clients.transcription_client(name, entry, config, policy, keys)
+        self._down_hint = clients.unreachable_hint(entry)
+```
+
+  In `src/vid2sub/engines/endpoint.py`, replace
+
+```python
+            self._client, key_env=self._key_env, secrets=self._secrets,
+            file=(chunk.upload_name, chunk.flac(), "audio/flac"), **params)
+```
+
+  with
+
+```python
+            self._client, key_env=self._key_env, secrets=self._secrets,
+            file=(chunk.upload_name, chunk.flac(), "audio/flac"), down_hint=self._down_hint,
+            **params)
+```
+
+  In `src/vid2sub/detect.py`, replace
+
+```python
+            except EngineError as err:
+                reason = f"{err} ({err.hint})" if err.hint else str(err)
+```
+
+  with
+
+```python
+            except EngineError as err:
+                hint = clients.unreachable_hint(m) if err.kind == "connection" else err.hint
+                reason = f"{err} ({hint})" if hint else str(err)
+```
+
+  In `src/vid2sub/pipeline.py`, replace
+
+```python
+from vid2sub.engines.clients import KeyRing, RunPolicy
+```
+
+  with
+
+```python
+from vid2sub.engines.clients import KeyRing, RunPolicy, unreachable_hint
+```
+
+  In `src/vid2sub/pipeline.py`, replace
+
+```python
+def _waits_for(cands: list, pick: Callable[[list], str | None]) -> bool:
+    """Whether the route's pick, were every server answering, is one that isn't answering now."""
+    hoped = pick([replace(c, available=True, reason="") if c.unreachable else c for c in cands])
+    return any(c.name == hoped and c.unreachable for c in cands)
+```
+
+  with
+
+```python
+def _hoped(cands: list, pick: Callable[[list], str | None]) -> str | None:
+    """The route's pick, were every server answering."""
+    return pick([replace(c, available=True, reason="") if c.unreachable else c for c in cands])
+
+
+def _waits_for(cands: list, pick: Callable[[list], str | None]) -> bool:
+    """Whether the route's pick, were every server answering, is one that isn't answering now."""
+    hoped = _hoped(cands, pick)
+    return any(c.name == hoped and c.unreachable for c in cands)
+```
+
+  In `src/vid2sub/pipeline.py`, replace
+
+```python
+        if _waits_for(fresh, pick):
+            raise EngineError("connection", "the model server isn't reachable",
+                              hint="is it running? For the Spark: is `make tunnel` running? "
+                                   "Or choose another model with --model (`vid2sub models` "
+                                   "lists them)")
+```
+
+  with
+
+```python
+        if _waits_for(fresh, pick):
+            entry = ctx.config.models.get(_hoped(fresh, pick) or "")
+            raise EngineError("connection", "the model server isn't reachable",
+                              hint=f"{unreachable_hint(entry)} Or choose another model with "
+                                   "--model (`vid2sub models` lists them)")
+```
+
+- [ ] **Step 16: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py
+  tests/test_detect.py tests/test_pipeline.py tests/test_clients.py -q` (`142 passed`). `make
+  check`. Expected: `1051 passed, 2 skipped, 39 deselected` twice, `Test Files  20 passed (20)`,
+  `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (2 more). Commit:
 
 ```text
-feat(config): 🤖 the starter config carries a commented spark-qwen entry that routes first for Cantonese and Mandarin
+feat(engines): 🤖 a speech service that doesn't answer says to start make speech and a tunnel from local-ai's phase-2a
 
-vid2sub.example.toml (and its packaged copy, which `vid2sub config init` prints) gains a
-commented [models.spark-qwen] for Qwen3-ASR on the Spark, to uncomment once local-ai serves it.
-Commented, so the starter's models are unchanged and stay ASCII. Switched on and pointed at a fake
-Spark: it is a usable local endpoint candidate, the route picks it before the Mac's Qwen for yue
-and zh (spark-turbo still for en), it becomes the language detector, `vid2sub models` shows it
-usable or "the server doesn't list qwen3-asr-1.7b", and `vid2sub doctor` asks the Spark for its
-model list and reports the count, with the key absent from the output. No routing code changed:
-catalog.suggest already sorts endpoints before in-process models (spec §11.2).
+A connection error named the tunnel for every server, but local-ai's
+speech service also needs make speech running on the Spark, and the Mac
+reaches it only through a forward make tunnel has had since local-ai's
+phase-2a. clients.unreachable_hint(entry) names that fix for Qwen3-ASR
+on an endpoint and the tunnel for anything else (TUNNEL_HINT,
+SPEECH_HINT); map_error and call_transcription take it as down_hint, the
+endpoint engine passes its model's, detect.candidates puts it in an
+unreachable model's reason, and the pipeline's wait for a route's model
+names it before "Or choose another model with --model" (spec §17.3).
+The hints are words only: no address in code (local-ai #50).
 
-The new tests failed first with: ValueError: list.index(x): x not in list (all 4).
-Docs read: none beyond this repo (TOML comments only; config and catalog code read).
+The new tests failed first with: assert ('make speech' in 'is it
+running? For the Spark: is `make tunnel` running?') for the engine, the
+candidate's reason and the pipeline's pause.
+Docs read: local-ai's speech-by-hand.md (Start it; Run an episode from
+the Mac) and its design's Reaching it.
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/example.toml vid2sub.example.toml tests/test_spark_qwen.py`,
-  `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
+  `git add src/vid2sub/engines/clients.py src/vid2sub/engines/endpoint.py src/vid2sub/detect.py
+  src/vid2sub/pipeline.py tests/test_endpoint_engine.py tests/test_detect.py
+  tests/test_pipeline.py`, `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'`
+  shows `Plan:`.
 
-- [ ] **Step 18: Write the opt-in live test,** `tests/test_live_spark.py`, in full (it never runs
-  without `VID2SUB_LIVE_SPARK=1`, so there is no failing run; Step 21 runs it for real):
+- [ ] **Step 17: Write the opt-in live test,** `tests/test_live_speech.py`, in full (it never runs
+  without `VID2SUB_LIVE_SPEECH=1`, so there is no failing run; Step 21 runs it for real):
 
 ```python
-"""The real Spark (opt-in): VID2SUB_LIVE_SPARK=1 with `make tunnel` running and SPARK_API_KEY
-exported. Checks whisper.cpp's and Qwen3-ASR's verbose_json and Gemma's structured output against
-vid2sub's parsers and schemas (spec §29, S21, S22). The Qwen test needs local-ai to serve
-Qwen3-ASR with its forced aligner as `qwen3-asr-1.7b`."""
+"""local-ai's speech service for real (opt-in): VID2SUB_LIVE_SPEECH=1 on the Mac, with `make speech`
+running on the Spark (Qwen3.6 unloaded) and local-ai's `make tunnel` started after pulling its
+phase-2a. Qwen3-ASR with its forced aligner, through the endpoint engine and local-ai's how-to
+config, answers the public-domain clip with timed words carrying the text's punctuation, and
+detects its language (spec §22.8, S22). Its own opt-in, apart from VID2SUB_LIVE_SPARK=1, since
+the service is up only while Dan runs it (Dan, Q&A item 71)."""
 
 import os
 
@@ -39337,170 +39613,73 @@ import pytest
 from helpers import SPEECH
 
 from vid2sub.config import Config, Endpoint, ModelEntry
+from vid2sub.engines import clients
 from vid2sub.engines.base import Chunk
 from vid2sub.engines.clients import KeyRing, RunPolicy
 from vid2sub.engines.endpoint import EndpointEngine
 from vid2sub.media.decode import encode_flac, read_wav
 from vid2sub.media.tools import Tools
-from vid2sub.subs.glossary import EMPTY_GLOSSARY
-from vid2sub.subs.model import Cue
-from vid2sub.translate.run import make_ask, translate_cues
 
-pytestmark = [pytest.mark.live, pytest.mark.skipif(os.environ.get("VID2SUB_LIVE_SPARK") != "1",
-                                                   reason="needs VID2SUB_LIVE_SPARK=1")]
+pytestmark = [pytest.mark.live, pytest.mark.skipif(os.environ.get("VID2SUB_LIVE_SPEECH") != "1",
+                                                   reason="needs VID2SUB_LIVE_SPEECH=1")]
+# local-ai's how-to config (website/how-to/speech-by-hand.md): no key, parser = "openai".
 CONFIG = Config(
-    endpoints={"spark": Endpoint(base_url="http://127.0.0.1:9100/v1", key_env="SPARK_API_KEY")},
-    models={"turbo": ModelEntry(catalog="whisper-large-v3-turbo", endpoint="spark",
-                                model="whisper-large-v3-turbo", parser="whisper.cpp", local=True,
-                                request_extra={"max_context": 0}),
-            "qwen": ModelEntry(catalog="qwen3-asr-1.7b", endpoint="spark", model="qwen3-asr-1.7b",
-                               parser="qwen3-asr", local=True),
-            "gemma": ModelEntry(catalog="gemma-4-26b-a4b", endpoint="spark",
-                                model="gemma-4-26b-a4b", task="translate", local=True,
-                                request_extra={"chat_template_kwargs":
-                                               {"enable_thinking": False}})})
+    endpoints={"spark-speech": Endpoint(base_url="http://127.0.0.1:58991/v1")},
+    models={"spark-qwen": ModelEntry(catalog="qwen3-asr-1.7b", endpoint="spark-speech",
+                                     model="qwen3-asr-1.7b", parser="openai", local=True)})
 
 
-def test_the_sparks_whisper_returns_timed_words(tmp_path):
-    samples = read_wav(SPEECH)
-    engine = EndpointEngine("turbo", CONFIG.models["turbo"], CONFIG, RunPolicy(), KeyRing())
-    chunk = Chunk(0, samples, lambda s: encode_flac(s, Tools.find(), scratch=tmp_path))
-    words = [w for s in engine.transcribe(chunk, language="en", prompt="").parsed.segments
-             for w in s.words]
-    assert len(words) > 10 and all(w.end_ms >= w.start_ms for w in words)
+@pytest.fixture
+def engine():
+    e = EndpointEngine("spark-qwen", CONFIG.models["spark-qwen"], CONFIG, RunPolicy(), KeyRing())
+    yield e
+    e.close()
 
 
-def test_the_sparks_qwen_returns_timed_words_with_the_texts_punctuation_and_detects(tmp_path):
-    samples = read_wav(SPEECH)
-    engine = EndpointEngine("qwen", CONFIG.models["qwen"], CONFIG, RunPolicy(), KeyRing())
-    chunk = Chunk(0, samples, lambda s: encode_flac(s, Tools.find(), scratch=tmp_path))
-    parsed = engine.transcribe(chunk, language="en", prompt="").parsed
+@pytest.fixture
+def clip(tmp_path):
+    return Chunk(0, read_wav(SPEECH), lambda s: encode_flac(s, Tools.find(), scratch=tmp_path))
+
+
+def test_the_speech_service_lists_its_one_model():
+    assert clients.list_models("spark-speech", CONFIG.endpoints["spark-speech"],
+                               KeyRing()) == ["qwen3-asr-1.7b"]
+
+
+def test_the_speech_service_returns_timed_words_with_the_texts_punctuation(engine, clip):
+    parsed = engine.transcribe(clip, language="en", prompt="").parsed
     words = [w for s in parsed.segments for w in s.words]
-    assert parsed.language == "en"
+    assert engine.name == "qwen3-asr" and parsed.language == "en"
     assert len(words) > 10 and all(w.timed and w.end_ms >= w.start_ms for w in words)
     assert any(w.text.rstrip()[-1] in ",." for w in words)
-    assert engine.detect_language(chunk) == {"en": 1.0}
 
 
-def test_gemma_translates_a_batch_in_the_required_shape():
-    cues = [Cue(id=f"s{i}", start_ms=i * 2000, end_ms=i * 2000 + 1500, text=t)
-            for i, t in enumerate(["おはようございます。", "今日はいい天気ですね。", "また明日。"])]
-    ask = make_ask("gemma", CONFIG.models["gemma"], CONFIG, RunPolicy(), KeyRing())
-    out = translate_cues(cues, source_lang="ja", target_track="en", glossary=EMPTY_GLOSSARY,
-                         ask=ask)
-    assert [c.src for c in out] == [("s0",), ("s1",), ("s2",)]
+def test_the_speech_service_detects_the_clips_language(engine, clip):
+    assert engine.detect_language(clip) == {"en": 1.0}
 ```
 
-- [ ] **Step 19: Run it and the checks.** `uv run pytest -m live tests/test_live_spark.py -q -rs`.
-  Expected: `3 skipped`, each `needs VID2SUB_LIVE_SPARK=1`. Never run it here with
-  `VID2SUB_LIVE_SPARK=1`: that reaches the real Spark with Dan's key. `make check`. Expected:
-  `1063 passed, 2 skipped, 40 deselected` twice, `Test Files  20 passed (20)`,
-  `Tests  99 passed (99)`, `All checks passed!`, `no leaks found`. Commit:
+  In `Makefile`, replace
 
-```text
-test(live): 🤖 the opt-in Spark test checks Qwen3-ASR's timed, punctuated words and detection
-
-With VID2SUB_LIVE_SPARK=1 (make tunnel running, SPARK_API_KEY exported), the 14 s public-domain
-clip goes to the Spark's qwen3-asr-1.7b through the endpoint engine: English, more than ten timed
-words, a comma or full stop attached to a word, and detection without a language says en. It
-needs local-ai to serve Qwen3-ASR with its forced aligner, so it isn't run until Task 20's
-Step 21. Without the opt-in it is deselected (-m 'not live') or skipped (-m live): "3 skipped".
-
-Docs read: none beyond this repo.
-
-Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
-Co-Authored-By: <the model's own line>
+```make
+live: ## The opt-in live tests against real models (tests/README.md)
 ```
 
-  `git add tests/test_live_spark.py`, `git commit -F .git/COMMIT_MSG`, then
-  `git log -1 --format='%(trailers)'` shows `Plan:`.
+  with
 
-- [ ] **Step 20: The docs this build made untrue or incomplete.** In the spec, replace
+```make
+live: ## The opt-in live tests against real models: set VID2SUB_LIVE_SPARK=1, VID2SUB_LIVE_SPEECH=1 or VID2SUB_LIVE_MLX=1 (tests/README.md)
+```
+
+  In `tests/README.md`, replace
 
 ```markdown
-- `mlx-qwen3-asr serve` `verbose_json`: top-level aligner words. The aligner's text has no
-  punctuation (assumed until §29 confirms), so a pure `attach_punctuation(text, units)` maps the
-  ASR text's punctuation onto aligned units.
+- Live tests (`uv run pytest -m live`) use real models and networks, opt-in:
 ```
 
   with
 
 ```markdown
-- `mlx-qwen3-asr serve` `verbose_json`, and the Spark's Qwen3-ASR in the same shape
-  (`parser = "qwen3-asr"`): top-level aligner words. The aligner keeps only letters, digits and
-  apostrophes (§29), so a pure `attach_punctuation(text, units)` maps the ASR text's punctuation
-  onto aligned units, punctuation inside a word ("well-known", "3.5") included. The answer's
-  `segments` are Qwen's own 30 s pieces and are ignored, so the Spark and the Mac give the same
-  words.
-```
-
-  replace
-
-```markdown
-(through llama-swap), OpenAI, a local whisper.cpp server, or `mlx-qwen3-asr serve`. The `parser`
-field (§5.1) picks the response parser. Requests send `language`, `prompt`,
-`response_format=verbose_json`, for OpenAI `timestamp_granularities[]`, and the model entry's
-`request_extra` as further form fields. The Spark's whisper.cpp gets `max_context = 0` that way,
-which stops a long chunk looping on its own earlier text and also makes it ignore the prompt, so a
-glossary doesn't reach it ([Q&A item 55](2026-10-14-vid2sub-qa.md)). A `vid2sub.toml` made before
-2026-11-10 gets it by adding `request_extra = { max_context = 0 }` under `[models.spark-turbo]`.
-Responses' model headers are recorded (§9.6).
-```
-
-  with
-
-```markdown
-(through llama-swap), OpenAI, a local whisper.cpp server, `mlx-qwen3-asr serve`, or the Spark's
-Qwen3-ASR once local-ai serves it. The `parser` field (§5.1) picks the response parser. Requests
-send `language`, `prompt`, `response_format=verbose_json`, for OpenAI and Qwen3-ASR
-`timestamp_granularities[]`, and the model entry's `request_extra` as further form fields. The
-Spark's whisper.cpp gets `max_context = 0` that way, which stops a long chunk looping on its own
-earlier text and also makes it ignore the prompt, so a glossary doesn't reach it
-([Q&A item 55](2026-10-14-vid2sub-qa.md)). A `vid2sub.toml` made before 2026-11-10 gets it by
-adding `request_extra = { max_context = 0 }` under `[models.spark-turbo]`. A Qwen3-ASR server gets
-Qwen's language name (`Cantonese`), since mlx-qwen3-asr passes `yue` through unrecognised.
-Qwen3-ASR's chunks are at most 180 s (§9.4). Responses' model headers are recorded (§9.6).
-```
-
-  insert after the §29 line that ends `isn't used in M1 (vid2sub runs it in-process).`:
-
-```markdown
-  - *The forced aligner's units and `mlx-qwen3-asr serve`'s answer* (Phase 2, Task 20, from
-    mlx-qwen3-asr 0.4.4's source): the aligner keeps only letters, digits and apostrophes
-    (`is_kept_char`), so "well-known" comes back as "wellknown"; vid2sub finds such units in the
-    text. `serve`'s `verbose_json` has `task`, `language` (Qwen's name, lower-cased), `duration`
-    (the last word's end), `text`, top-level `words` of `{word, start, end}` and, though its API
-    spec leaves them out, `segments` holding Qwen's 30 s pieces. It declares no
-    `timestamp_granularities` field and ignores one.
-```
-
-  and in its Open items replace
-
-```markdown
-  `Qwen3-ForcedAligner-0.6B` too; vLLM serves the text but no words (§26.1, item 7). vid2sub has
-  no parser for a Qwen endpoint yet (M1 plan, decision 3). Proposed as a Phase 2 task (S22), its
-  first step recording a real response.
-```
-
-  with
-
-```markdown
-  `Qwen3-ForcedAligner-0.6B` too; vLLM serves the text but no words (§26.1, item 7). vid2sub
-  reads such a server with `parser = "qwen3-asr"` (Phase 2, Task 20); S22 waits on local-ai
-  serving it and an answer recorded from the Spark.
-```
-
-  In `README.md`, replace
-
-```markdown
-  `http://127.0.0.1:9100/v1`.
-```
-
-  with
-
-```markdown
-  `http://127.0.0.1:9100/v1`. Once local-ai serves Qwen3-ASR with its forced aligner, uncomment
-  the starter's `[models.spark-qwen]`: Cantonese and Mandarin then go to the Spark first.
+- Live tests (`make live`, or `uv run pytest -m live`) use real models and networks, opt-in:
 ```
 
   In `tests/README.md`, replace
@@ -39512,212 +39691,590 @@ Qwen3-ASR's chunks are at most 180 s (§9.4). Responses' model headers are recor
   with
 
 ```markdown
-    the Spark's whisper.cpp, Gemma 4 and Qwen3-ASR (`qwen3-asr-1.7b`, once local-ai serves it).
+    the Spark's whisper.cpp and Gemma 4.
+  - `VID2SUB_LIVE_SPEECH=1` with `make speech` running on the Spark (Qwen3.6 unloaded first) and
+    local-ai's `make tunnel` started after pulling its `phase-2a`: local-ai's speech service,
+    Qwen3-ASR 1.7B with its forced aligner, on the speech fixture (no key). A variable of its
+    own, since the service is up only while Dan runs it (Q&A item 71).
 ```
 
-  `make check` (as Step 19). Commit:
-
-```text
-docs: 🤖 the spec, README and tests README say how vid2sub reads a Qwen3-ASR server
-
-Spec §9.2: the Qwen parser covers the Spark's Qwen3-ASR in mlx-qwen3-asr serve's shape, the
-aligner's units carry no punctuation (no longer "assumed"), inner punctuation included, and
-`segments` are ignored. §9.3: the endpoint engine's servers include the Spark's Qwen3-ASR, which
-gets word timestamps and Qwen's language names, in chunks of at most 180 s; its request_extra
-sentence (Q&A item 55) stays. §29: what
-mlx-qwen3-asr 0.4.4's source showed. Open items: vid2sub has its Qwen parser now; S22 waits on
-local-ai and a recording. README: uncomment `[models.spark-qwen]` once local-ai serves
-Qwen3-ASR. tests/README.md: the live Spark test now covers Qwen3-ASR too.
-
-Checked: make check; "no parser for a Qwen endpoint" survives only on the Q&A page, which records
-the question as it was asked. Docs read: mlx-qwen3-asr 0.4.4 server.py, forced_aligner.py,
-tokenizer.py (as in this task's parser commit).
-
-Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
-Co-Authored-By: <the model's own line>
-```
-
-  `git add README.md tests/README.md docs/superpowers/specs/2026-10-14-vid2sub-design.md`,
-  `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
-
-- [ ] **Step 21 [Dan]: The recording, the live test and a Cantonese run.** If Step 1 found no
-  Qwen3-ASR, run its list command again. Still none: Steps 21–23 wait, as the Phase-end list's
-  Task 20 row says, and the task closes now (Step 24, S22 `built`); they run once local-ai serves
-  it, in whichever phase that is. Otherwise, after Step 1's commands if they haven't run, with
-  `tests/fixtures/qwen-endpoint/jfk-14s.en.json` and `jfk-14s-detected.en.json` in place, Dan
-  runs, with the tunnel up and the key exported:
-  `VID2SUB_LIVE_SPARK=1 uv run pytest -m live tests/test_live_spark.py -q -k qwen`. Expected:
-  `1 passed, 2 deselected`. If the 1.7B's id isn't `qwen3-asr-1.7b`, change `model=` in
-  `CONFIG["qwen"]` first (Step 22 makes it drift). Then S22's own case, on a copy of one of his
-  Cantonese episodes in an empty folder, with the starter's `spark-qwen` entry uncommented:
-  `vid2sub run "<the copy>" --from yue --to none --model spark-qwen`. Expected: the
-  `.zh-HK.srt`'s lines are timed to the speech, punctuated, in Traditional characters. Note the
-  date.
-- [ ] **Step 22: The real answers through the contract tests.** First the key check, which prints
-  only `False` per file (a `True` file must never be committed: delete it and tell Dan):
-
-```bash
-for f in tests/fixtures/qwen-endpoint/*.json; do
-  uv run python -c "import os, sys; print(sys.argv[1], os.environ['SPARK_API_KEY'] in open(sys.argv[1], encoding='utf-8').read())" "$f"
-done
-```
-
-  Then compare their shape with the documented one (keys, the language's spelling, how many
-  units carry anything but letters, digits and apostrophes):
-
-```bash
-uv run python -c "
-import json, pathlib
-for p in sorted(pathlib.Path('tests/fixtures/qwen-endpoint').glob('*.json')):
-    d = json.loads(p.read_text(encoding='utf-8'))
-    w = d.get('words') or []
-    print(p.name, sorted(d), sorted(w[0]) if w else None, repr(d.get('language')),
-          sum(not x['word'].replace(\"'\", '').isalnum() for x in w), 'of', len(w))
-"
-```
-
-  In `tests/test_parse_qwen_endpoint.py`, replace `ANSWERS = ["documented-shape.en.json"]` with
-  `ANSWERS = ["documented-shape.en.json", "jfk-14s.en.json", "jfk-14s-detected.en.json"]` (add
-  `"<name>.yue.json"` if Dan recorded one) and run
-  `uv run pytest tests/test_parse_qwen_endpoint.py -q`. Expected: `27 passed` (`29 passed` with
-  the Cantonese answer). **Any failure, or any difference the comparison shows (another key set,
-  `words` under another name, units carrying punctuation, a 1.7B id other than
-  `qwen3-asr-1.7b`), is drift:** build it right (the parser, its tests, and every place the id
-  appears: both starter files, `tests/test_spark_qwen.py`, `tests/test_live_spark.py`, the
-  fixture README's `MODEL=`), with a "Built differently" note at this task's head and the
-  close's `Drift:` line. Then in `tests/fixtures/qwen-endpoint/README.md` replace the line
-  `None yet: local-ai doesn't serve Qwen3-ASR yet.` with this table, one row per answer, filled
-  from Step 1:
-
-```markdown
-| File | Clip | `language` sent | Model | Recorded |
-|---|---|---|---|---|
-| `jfk-14s.en.json` | `../speech/jfk-14s.wav` | `English` | `<the 1.7B's id>` | <date> |
-| `jfk-14s-detected.en.json` | `../speech/jfk-14s.wav` | none | `<the 1.7B's id>` | <date> |
-| `<name>.yue.json` | the first 60 s of `<the clip's source>` | `Cantonese` | `<the 1.7B's id>` | <date> |
-```
-
-  and append to the table in `tests/fixtures/CREDITS.md`:
-
-```markdown
-| `qwen-endpoint/jfk-14s.en.json`, `qwen-endpoint/jfk-14s-detected.en.json` | the Spark's Qwen3-ASR answers to `speech/jfk-14s.wav`, recorded <date> (`qwen-endpoint/README.md`) | Public domain (the speech, as above) |
-| `qwen-endpoint/<name>.yue.json` | the Spark's Qwen3-ASR answer to the first 60 s of <the clip's source and URL>, recorded <date> | <its licence> |
-```
-
-  If **Now** reads `waiting on Dan: Task 20, Step 1`, set it back to
-  `Task 20: The Spark's Qwen3-ASR endpoint, open.` `make check` (as Step 19, plus 4 or 6).
+- [ ] **Step 18: Run it and the checks.** `uv run pytest -m live tests/test_live_speech.py -q -rs`.
+  Expected: `3 skipped`, each `needs VID2SUB_LIVE_SPEECH=1`. Never run it here with
+  `VID2SUB_LIVE_SPEECH=1`: that reaches Dan's real service. `make help` shows `live`'s new line.
+  `make check`. Expected: `1051 passed, 2 skipped, 42 deselected` twice, `Test Files  20 passed
+  (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (3 more deselected).
   Commit:
 
 ```text
-test(fixtures): 🤖 answers recorded from the Spark's Qwen3-ASR pass the contract tests
+test(live): 🤖 VID2SUB_LIVE_SPEECH=1 checks local-ai's speech service for real
 
-Dan recorded the Spark's verbose_json for the public-domain 14 s clip, with language=English and
-without a language<, and for a public-domain Cantonese clip>, on <date>, uploaded as
-chunk-0000.flac with word timestamps (tests/fixtures/qwen-endpoint/README.md). Each file was
-checked for the key without printing it (False for every file). Compared with the documented
-shape: <the same keys and units without punctuation | what differed, and the Built differently
-note>. The contract tests now run over them too: <27|29> passed.
+Dan, Q&A item 71: the speech service's live test has its own opt-in, so
+VID2SUB_LIVE_SPARK=1 still passes while make speech isn't running.
+tests/test_live_speech.py, with local-ai's how-to config (no key,
+parser = "openai"): the service lists qwen3-asr-1.7b; the 14 s
+public-domain clip comes back in English as more than ten timed words,
+a comma or full stop attached to one, from an engine named qwen3-asr;
+and detection without a language says en. make live's help and
+tests/README.md say how to run it. Without the opt-in it is deselected
+(-m 'not live') or skipped (-m live): "3 skipped". Dan runs it in Task
+20's Step 21.
+
+Checked: the three tests against a fake server answering the documented
+shape passed, so only the real service is left to Step 21.
+Docs read: local-ai's speech-by-hand.md (Start it: /v1/models prints
+qwen3-asr-1.7b).
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add tests/fixtures/qwen-endpoint/jfk-14s.en.json
-  tests/fixtures/qwen-endpoint/jfk-14s-detected.en.json` (and the `.yue.json`)
-  `tests/fixtures/qwen-endpoint/README.md tests/fixtures/CREDITS.md
-  tests/test_parse_qwen_endpoint.py docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md` (and
-  each file a drift fix touched), `git commit -F .git/COMMIT_MSG`, then
-  `git log -1 --format='%(trailers)'` shows `Plan:`.
+  `git add tests/test_live_speech.py tests/README.md Makefile`, `git commit -F .git/COMMIT_MSG`,
+  then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 23: The docs the Spark serving Qwen3-ASR makes true.** In `src/vid2sub/catalog.py`,
-  replace `        runs_on="Mac (mlx-qwen3-asr); the Spark once local-ai serves it",` with
-  `        runs_on="Mac (mlx-qwen3-asr); the Spark (local-ai)",`; if Step 1's list had the 0.6B
-  too, also replace `        weak="less accurate than the 1.7B", runs_on="Mac (mlx-qwen3-asr)",`
-  with `        weak="less accurate than the 1.7B", runs_on="Mac (mlx-qwen3-asr); the Spark (local-ai)",`.
-  Run `make readme`. In the spec's §11.1 table, the 1.7B row (the line starting
-  ``| `qwen3-asr-1.7b` (+ ForcedAligner-0.6B) |``) ends, instead of
-  ``| Mac (`mlx-qwen3-asr`); the Spark once local-ai serves it (§26.1) |``, with:
+- [ ] **Step 19: The spec.** Seventeen replacements in
+  `docs/superpowers/specs/2026-10-14-vid2sub-design.md`, each anchor once in the file: the
+  Revisions, the Open items (two), §5.1, §9.1, §9.2, §9.3 (two), §10 step 3, §11.1, §11.2, §17.3,
+  §22.3, §22.8, §25's M2 line, §26.1 item 7 and §29's local-ai line. Replace
 
 ```markdown
-| Mac (`mlx-qwen3-asr`); the Spark (local-ai, §26.1) |
+  `.githooks/gitleaks.toml` ([Q&A items 62–67](2026-10-14-vid2sub-qa.md)).
 ```
 
-  and, with the 0.6B listed, the next row becomes:
+  with
 
 ```markdown
-| `qwen3-asr-0.6b` | the same, lighter | less accurate | Mac; the Spark (local-ai) |
+  `.githooks/gitleaks.toml` ([Q&A items 62–67](2026-10-14-vid2sub-qa.md)).
+- 2026-12-06: the Spark's Qwen3-ASR comes through local-ai's speech service, read by the OpenAI
+  parser and named `qwen3-asr` whatever its parser (§9.1–§9.3); routing and detection choose it
+  only for a run that names it until Dan's config says `auto = true` (§5.1, §10, §11.2); vid2sub
+  reaches it from the Mac only until local-ai's Stage 2; its live test has its own opt-in,
+  `VID2SUB_LIVE_SPEECH=1` (§22.8); and S22 closes `built` on a recorded answer and that test,
+  with Dan deciding when its long episodes are usable
+  ([Q&A items 68–72](2026-10-14-vid2sub-qa.md)) (Phase 2, Task 20).
 ```
 
-  In the spec's Open items, delete the bullet that starts
-  `- **Qwen3-ASR on the Spark** (Dan, 2026-10-23:` (four lines, as Step 20 left it). In §29,
-  replace
-  `- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121).` with
+  Replace
 
 ```markdown
-- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121): local-ai serves it
-  with its forced aligner, and its answer was recorded on <date> (Phase 2, Task 20).
+- **Qwen3-ASR on the Spark** (Dan, 2026-10-23: 1.7B and 0.6B being installed): timings need
+  `Qwen3-ForcedAligner-0.6B` too; vLLM serves the text but no words (§26.1, item 7). vid2sub has
+  no parser for a Qwen endpoint yet (M1 plan, decision 3). Proposed as a Phase 2 task (S22), its
+  first step recording a real response.
 ```
 
-  In `docs/architecture.md`, the Spark's Qwen3-ASR joins the Spark's node, solid: replace
+  with
+
+```markdown
+- **Qwen3-ASR on the Spark** (Dan, 2026-10-23;
+  [Q&A items 59 and 68–72](2026-10-14-vid2sub-qa.md)): local-ai's speech service runs it with its
+  forced aligner, by hand, while `make speech` runs; vid2sub reads it with the OpenAI parser and
+  uses it only for a run that names it, from the Mac (Phase 2, Task 20, S22). Whether its long
+  episodes are usable, and so whether it goes first by itself (`auto = true`, §5.1), is Dan's
+  call after his own runs: on the one TV drama local-ai tried, 12 of 32 chunks looped. On the
+  Spark itself vid2sub reaches it once local-ai puts it behind the front (its Stage 2).
+```
+
+  Replace
+
+```markdown
+  Japanese routing item above); and the Spark's Qwen3-ASR is a by-hand service that looped on TV drama, so S22 still waits.
+```
+
+  with
+
+```markdown
+  Japanese routing item above); and the Spark's Qwen3-ASR is a by-hand service that looped on TV
+  drama (the Qwen3-ASR item above).
+```
+
+  Replace
+
+````markdown
+# vad_threshold = 0.25  # lower finds more speech under music, and more noise (§8.6)
+```
+````
+
+  with
+
+````markdown
+# vad_threshold = 0.25  # lower finds more speech under music, and more noise (§8.6)
+```
+
+A model entry may also set `auto`: whether routing (§11.2) and detection (§10) may choose the
+model for a run that doesn't name it with `--model`. Left out, it is true for every model but
+Qwen3-ASR on an endpoint, which is local-ai's speech service: up only while Dan runs
+`make speech` by hand, so a configured entry would otherwise hold up every run while it is down
+([Q&A item 68](2026-10-14-vid2sub-qa.md)). Dan sets `auto = true` on it once he calls its long
+episodes usable (item 72). That entry isn't in the starter: the README gives it, as local-ai's
+how-to does.
+````
+
+  Replace
+
+```markdown
+`faster-whisper` (later `mlx-whisper`, `parakeet`). Heavy imports happen inside functions
+```
+
+  with
+
+```markdown
+`faster-whisper` (later `mlx-whisper`, `parakeet`). The endpoint engine is named for its `parser`,
+except that a Qwen3-ASR model is `qwen3-asr` whatever its parser: local-ai's speech service is
+configured with `parser = "openai"` (§9.3), and Whisper's ambiguous `zh` (§10) isn't Qwen's
+(Phase 2, Task 20). Heavy imports happen inside functions
+```
+
+  Replace
+
+```markdown
+  level, assigned to segments by time.
+- `mlx-qwen3-asr serve` `verbose_json`: top-level aligner words. The aligner's text has no
+  punctuation (assumed until §29 confirms), so a pure `attach_punctuation(text, units)` maps the
+  ASR text's punctuation onto aligned units.
+```
+
+  with
+
+```markdown
+  level, assigned to segments by time. local-ai's speech service (§9.3) answers in this shape,
+  with ISO language codes, one segment per chunk and words that are literal spans of the text,
+  so this parser reads the Spark's Qwen3-ASR unchanged (Phase 2, Task 20).
+- Qwen3-ASR in-process (§9.4): the forced aligner's units, onto which a pure
+  `attach_punctuation(text, units)` maps the ASR text's punctuation (§29).
+```
+
+  Replace
+
+```markdown
+(through llama-swap), OpenAI, a local whisper.cpp server, or `mlx-qwen3-asr serve`. The `parser`
+field (§5.1) picks the response parser.
+```
+
+  with
+
+```markdown
+(through llama-swap), local-ai's speech service (Qwen3-ASR 1.7B with its forced aligner, run by
+hand on the Spark and reached from a Mac through `make tunnel`, with no key; `parser = "openai"`),
+OpenAI, or a local whisper.cpp server. The `parser` field (§5.1) picks the response parser.
+```
+
+  Replace
+
+```markdown
+Responses' model headers are recorded (§9.6).
+```
+
+  with
+
+```markdown
+Responses' model headers are recorded (§9.6). local-ai's speech service takes vid2sub's ISO codes
+as they are and ignores `prompt` and `timestamp_granularities[]`; vid2sub sends it chunks of at
+most 180 s (§9.4), under its own 300 s, and the prompt still (a row on Phase 2's Phase-end list
+weighs it).
+```
+
+  Replace
+
+```markdown
+   the row asks "Mandarin or Cantonese?": with the Spark first, a Chinese file is asked about
+   unless `--from zh` or `--from yue` says which.
+```
+
+  with
+
+```markdown
+   the row asks "Mandarin or Cantonese?": with the Spark first, a Chinese file is asked about
+   unless `--from zh` or `--from yue` says which. A model whose `auto` is false (§5.1), the
+   Spark's Qwen3-ASR unless Dan's config says otherwise, detects only for a run that names it
+   with `--model`; its `zh` is Mandarin, not Whisper's ambiguous one (Q&A item 68).
+```
+
+  Replace
+
+```markdown
+| Mac (`mlx-qwen3-asr`); the Spark once local-ai serves it (§26.1) |
+```
+
+  with
+
+```markdown
+| Mac (`mlx-qwen3-asr`); the Spark from a Mac (local-ai's speech service, by hand; §26.1) |
+```
+
+  Replace
+
+```markdown
+order within the groups. A Spark Qwen3-ASR, once configured (Task 20, through the speech
+service), is still first.
+```
+
+  with
+
+```markdown
+order within the groups. The Spark's Qwen3-ASR, through local-ai's speech service (§9.3), is used
+only for a run that names it (`--model`), since the service is up only while Dan runs it by
+hand; once his config says `auto = true` (§5.1), which he sets when he calls its long episodes
+usable, it goes first, as the table has it (Q&A items 68 and 72). Named and not answering, it
+is waited for, then the run stops, as above.
+```
+
+  Replace
+
+```markdown
+  - connection refused → "is `make tunnel` running?" (linking local-ai's how-to);
+```
+
+  with
+
+```markdown
+  - connection refused → "is `make tunnel` running?" (linking local-ai's how-to); for
+    local-ai's speech service, "is `make speech` running on the Spark, and was `make tunnel`
+    started after pulling local-ai's phase-2a?" (Phase 2, Task 20);
+```
+
+  Replace
+
+```markdown
+- Each parser has fixtures recorded from the real server or library (whisper.cpp v1.9.4 with and
+  without DTW, OpenAI `whisper-1`, `mlx-qwen3-asr serve`, faster-whisper), on public-domain audio,
+  committed with how they were recorded.
+```
+
+  with
+
+```markdown
+- Each parser has fixtures recorded from the real server or library (whisper.cpp v1.9.4 with and
+  without DTW, OpenAI `whisper-1`, local-ai's speech service for the OpenAI parser,
+  faster-whisper), on public-domain audio, committed with how they were recorded.
+```
+
+  Replace
+
+```markdown
+Opt-in by environment variable (`VID2SUB_LIVE_SPARK=1`, `VID2SUB_LIVE_MLX=1`): a public-domain clip
+through the real Spark or the Mac engine.
+```
+
+  with
+
+```markdown
+Opt-in by environment variable (`VID2SUB_LIVE_SPARK=1`, `VID2SUB_LIVE_MLX=1`, and
+`VID2SUB_LIVE_SPEECH=1` for local-ai's speech service, which is up only by hand: Q&A item 71): a
+public-domain clip through the real Spark, its speech service or the Mac engine.
+```
+
+  Replace
+
+```markdown
+  editor); the endpoint engine's Qwen3-ASR parser (`mlx-qwen3-asr serve`, the Spark's).
+```
+
+  with
+
+```markdown
+  editor); the Spark's Qwen3-ASR through local-ai's speech service, read by the OpenAI parser
+  (Q&A items 59 and 68–72).
+```
+
+  Replace
+
+```markdown
+   words (the shape `mlx-qwen3-asr serve` uses). About 8 GiB (estimate). With the coder loaded only
+```
+
+  with
+
+```markdown
+   words (the shape `mlx-qwen3-asr serve` uses; *built by hand as local-ai's speech service, in
+   OpenAI's shape, which vid2sub's OpenAI parser reads: Phase 2, Task 20*). About 8 GiB
+   (estimate). With the coder loaded only
+```
+
+  Replace
+
+```markdown
+- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121).
+```
+
+  with
+
+```markdown
+- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121). *Answered (Phase 2,
+  Task 20, from local-ai's speech-service design on its `phase-2a`):* torch 2.13.0+cu130 runs the
+  original Qwen3-ASR 1.7B and its forced aligner on the GB10 in bfloat16, through
+  `qwen-asr-dgxspark` 0.1.1, as a service started by hand; vLLM serves the text but no words.
+  vid2sub's contract tests (`tests/test_speech_service.py`) read its answer.
+```
+
+  `make check` (as Step 18). Commit:
 
 ```text
-  spark["DGX Spark via SSH tunnel<br/>127.0.0.1:9100/v1<br/>whisper.cpp · Gemma 4"]
+docs(spec): 🤖 the spec says how vid2sub reaches the Spark's Qwen3-ASR through local-ai's speech service
+
+§5.1: a model entry's `auto`, and why Qwen3-ASR on an endpoint defaults
+to only when named (Q&A items 68 and 72). §9.1: a Qwen3-ASR model is
+named qwen3-asr whatever its parser. §9.2: the OpenAI parser reads the
+speech service's answer; the mlx-qwen3-asr serve bullet, a parser vid2sub
+never built, becomes the in-process Qwen3-ASR's. §9.3: the speech
+service among the endpoint engine's servers, and what it takes and
+ignores. §10 step 3 and §11.2: it detects and transcribes only for a run
+that names it, and goes first once auto = true. §11.1: the 1.7B runs on
+the Spark from a Mac. §17.3: its connection hint. §22.3 and §22.8: its
+recorded fixture and its own live opt-in, VID2SUB_LIVE_SPEECH=1 (item
+71). §25's M2 line, §26.1 item 7 and §29's local-ai line: built and
+answered. Open items: what's left of the Qwen3-ASR item (Dan's call on
+long episodes; the Spark itself waits for local-ai's Stage 2, item 69).
+Revisions: a line for items 68 to 72.
+
+Checked: make check; `mlx-qwen3-asr serve` is left only in §2.3's and
+§8.7's lists of servers, §26.1 item 7's own words and §29's M1 line, all
+still true. Docs read: local-ai's speech-service design (Stage 1, Stage
+2, Not in Stage 1) and its how-to.
+
+Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
+Co-Authored-By: <the model's own line>
+```
+
+  `git add docs/superpowers/specs/2026-10-14-vid2sub-design.md`, `git commit -F .git/COMMIT_MSG`,
+  then `git log -1 --format='%(trailers)'` shows `Plan:`.
+
+- [ ] **Step 20: The README, the catalog and the architecture page.** Five replacements, each anchor
+  once in its file, then `make readme` (the 1.7B's row in the model table takes the new
+  `runs_on`).
+  In `src/vid2sub/catalog.py`, replace
+
+```python
+        runs_on="Mac (mlx-qwen3-asr); the Spark once local-ai serves it",
+```
+
+  with
+
+```python
+        runs_on="Mac (mlx-qwen3-asr); the Spark from a Mac (local-ai's speech service)",
+```
+
+  In `README.md`, replace
+
+```markdown
+limit. Not there yet: Cantonese is weak until the Spark's Qwen3-ASR arrives (Task 20, through the
+speech service), and the speech service isn't reachable from vid2sub yet.
+```
+
+  with
+
+````markdown
+limit. Cantonese is weak on the Spark's Whisper. vid2sub reaches the Spark's Qwen3-ASR (below)
+only from a Mac for now; on the Spark itself, it will once local-ai puts its speech service behind
+the front (its Stage 2).
+
+### Qwen3-ASR on the Spark, by hand
+
+For Cantonese and Mandarin with word timings, local-ai runs Qwen3-ASR and its forced aligner as a
+speech service of its own, up only while `make speech` runs on the Spark, with no key (local-ai's
+`website/how-to/speech-by-hand.md`, on its `phase-2a` branch). From a Mac, vid2sub reaches it
+through `make tunnel`, started after pulling `phase-2a`: a tunnel started before has no forward to
+it. It isn't in the starter config; add it to yours, as that how-to has it:
+
+```toml
+[endpoints.spark-speech]
+base_url = "http://127.0.0.1:58991/v1"
+
+[models.spark-qwen]
+catalog = "qwen3-asr-1.7b"
+endpoint = "spark-speech"
+model = "qwen3-asr-1.7b"
+parser = "openai"
+local = true
+```
+
+vid2sub uses `spark-qwen` only on a run that names it, so a configured entry whose service isn't
+running never holds up another run. Named while the service is down, it is waited for, up to
+`--wait-on-connection`, and then the run stops with exit 75, as for the rest of the Spark. Give it
+the spoken language too: left to choose, the service heard no speech in most samples of a drama.
+
+```bash
+vid2sub run "Episode.mkv" --model spark-qwen --from yue --to en   # --from zh for Mandarin
+```
+
+Don't trust its captions on TV drama yet: on the one episode local-ai tried, 12 of 32 chunks
+looped. Once its long episodes come back usable, `auto = true` under `[models.spark-qwen]` lets
+vid2sub choose it by itself, first for Cantonese and Mandarin; until then, leave it out.
+````
+
+  In `docs/architecture.md`, replace
+
+```markdown
   sparkqwen["DGX Spark<br/>Qwen3-ASR + forced aligner<br/>(Phase 2, once local-ai serves it)"]
 ```
 
   with
 
-```text
-  spark["DGX Spark via SSH tunnel<br/>127.0.0.1:9100/v1<br/>whisper.cpp · Gemma 4<br/>Qwen3-ASR + forced aligner"]
+```markdown
+  speech["DGX Spark: local-ai's speech service, by hand (make speech)<br/>127.0.0.1:58991/v1 through make tunnel, from a Mac<br/>Qwen3-ASR + forced aligner"]
 ```
 
-  delete the line `  core -.->|"chunks"| sparkqwen`, and replace
-  `  class fw,sparkqwen,pages planned` with `  class fw,pages planned` (Task 12 already made the
-  browser and `vid2sub serve` solid).
-  `make check` (as Step 22). Commit:
+  In `docs/architecture.md`, replace
+
+```markdown
+  core -.->|"chunks"| sparkqwen
+```
+
+  with
+
+```markdown
+  core -->|"chunks, for a run that names it"| speech
+```
+
+  In `docs/architecture.md`, replace
+
+```markdown
+  class fw,sparkqwen,pages planned
+```
+
+  with
+
+```markdown
+  class fw,pages planned
+```
+
+  Then `make readme`, and `grep -c -- '-\.->' docs/architecture.md` prints `2` (faster-whisper and
+  Pages). `make check`. Expected: `1051 passed, 2 skipped, 42 deselected` twice, `Test Files  20
+  passed (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (`test_readme`: the
+  table is the catalog's). Commit:
 
 ```text
-docs: 🤖 the Spark serves Qwen3-ASR: the catalog, README table, spec and diagram say so
+docs: 🤖 the README, the catalog and the architecture page show the Spark's Qwen3-ASR through local-ai's speech service
 
-The catalog's runs_on (and so `make readme`'s table) and the spec's §11.1 put Qwen3-ASR 1.7B
-<and 0.6B> on the Spark through local-ai; the open item on it is closed; §29's local-ai line
-records it as served; docs/architecture.md draws it in the Spark's node, solid.
+README: a section, Qwen3-ASR on the Spark, by hand: local-ai's how-to
+config (not in the starter: the ruling in d8b0cde), used only by a run
+that names it, waited for when named and down, the spoken language
+passed, from a Mac until local-ai's Stage 2 (Q&A item 69), and auto =
+true once long episodes are usable (item 72); the Spark section's "not
+there yet" sentence says so. The catalog's 1.7B runs on the Spark from a
+Mac (the 0.6B stays Mac-only: the service serves no 0.6B), and make
+readme puts it in the table. docs/architecture.md draws the speech
+service as its own node, solid, its edge "chunks, for a run that names
+it".
 
-Checked: make check (test_readme: the README table is the catalog's); grep for "sparkqwen" and
-"once local-ai serves it" in docs/ and README.md finds only the starter's comment and README's
-config advice, which hold for any local-ai.
+Checked: make check (test_readme); two dashed edges left in the first
+diagram, to faster-whisper and Pages.
+Docs read: local-ai's speech-by-hand.md and its design's Not in Stage 1.
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
 Co-Authored-By: <the model's own line>
 ```
 
-  `git add src/vid2sub/catalog.py README.md docs/architecture.md
-  docs/superpowers/specs/2026-10-14-vid2sub-design.md`, `git commit -F .git/COMMIT_MSG`, then
-  `git log -1 --format='%(trailers)'` shows `Plan:`.
+  `git add src/vid2sub/catalog.py README.md docs/architecture.md`, `git commit -F .git/COMMIT_MSG`,
+  then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 24: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
-  (`AGENTS.md`, *Reviews*: Matt Pocock's `code-review`, two axes in two subagents; fix Critical
-  and Important). Give the Spec axis S22, spec §9.2, §9.3, §17.4 and §26.1 item 7. The forward
-  review over Tasks 22 (the docs: the README's Spark advice), 23 (the M2 exit test) and 24 (the
-  phase end: `docs/architecture.md` already solid for this part), and Phase 3's Models page
-  (S44), which lists `spark-qwen` through `detect.candidates` unchanged. The docs this task made
-  untrue: Steps 20 and 23 cover them; grep for `whisper.cpp or openai` and `"whisper.cpp" |
-  "openai"` once more. Then the close, its own commit, holding this plan with this task's boxes
-  ticked and **Now** set to `Task 21: CI: the frontend and end-to-end jobs, open.`, and the
-  spec's S22 row. If Steps 21–23 waited, its "Phase and task" becomes `Phase 2, Task 20`, its
-  Proof `tests/test_parse_qwen_endpoint.py` on the documented shape;
-  `tests/test_pipeline.py::test_an_unreachable_spark_qwen_never_falls_back_to_the_macs_qwen_or_the_cloud`,
-  and its status `built`; the Phase-end row stays open. Otherwise replace
+- [ ] **Step 21 [Dan]: The live test, and a Cantonese episode.** With the service and the tunnel up
+  as in Step 1, on Dan's Mac, from the repo's root:
+  `VID2SUB_LIVE_SPEECH=1 uv run pytest -m live tests/test_live_speech.py -q`. Expected: `3
+  passed`. Note the date: S22's close names it. A failure is looked at before anything else: an
+  answer of another shape is drift (Step 22 builds it right); a service that doesn't answer is
+  waited for (**Now** reads `waiting on Dan: Task 20, Step 21`). Then S22's own case, which informs
+  Dan's call on long episodes (Q&A item 72) and doesn't gate the close: a copy of one of his
+  Cantonese episodes in a new, empty folder (vid2sub reuses a sidecar it finds beside a video),
+  with the README's `[endpoints.spark-speech]` and `[models.spark-qwen]` in his config:
+  `vid2sub run "<the copy>" --model spark-qwen --from yue --to none --dry-run` (expected:
+  `transcribe: spark-qwen`, not `reuse the sidecar`), then the same without `--dry-run`. He watches
+  the `.zh-HK.srt` against the episode and notes whether its lines are timed to the speech,
+  punctuated and in Traditional characters, how many chunks the service's tmux window marks
+  `an answer reached the 4096-token limit`, and the date. What he finds is his note on item 72's
+  switch, on the Q&A page; S22 closes `built` either way.
+- [ ] **Step 22: The recorded answer through the contract tests.** With Step 1's
+  `tests/fixtures/speech-service/jfk-14s.en.json` in place (if it isn't, **Now** reads
+  `waiting on Dan: Task 20, Step 1` until it is), compare its shape with the documented one:
+
+```bash
+uv run python -c "
+import json
+d = json.load(open('tests/fixtures/speech-service/jfk-14s.en.json', encoding='utf-8'))
+w = d.get('words') or []
+print(sorted(d), sorted(w[0]) if w else None, repr(d.get('language')),
+      len(d.get('segments') or []), len(w), all(x['word'] in d['text'] for x in w))
+"
+```
+
+  Expected: `['duration', 'language', 'segments', 'text', 'words'] ['end', 'start', 'word'] 'en' 1
+  <the word count> True`. In `tests/test_speech_service.py`, replace
+  `ANSWERS = ["documented-shape.en.json"]` with
+  `ANSWERS = ["documented-shape.en.json", "jfk-14s.en.json"]` and run
+  `uv run pytest tests/test_speech_service.py -q`. Expected: `15 passed`. **Any failure, or any
+  difference the comparison shows** (other keys, a name for the language, no words, a word that
+  isn't a span of the text), **is drift:** build it right, with a "Built differently" note at this
+  task's head and the close's `Drift:` line; one that would change `parse_openai` or
+  `attach_punctuation` is the fifth stop, since local-ai copies them (`AGENTS.md`). Then in
+  `tests/fixtures/speech-service/README.md` replace the line
+  `None yet: Dan records it in Phase 2 Task 20's Step 1.` with this table, filled from Step 1:
+
+```markdown
+| File | Clip | Sent | Recorded |
+|---|---|---|---|
+| `jfk-14s.en.json` | `../speech/jfk-14s.wav` | `model=qwen3-asr-1.7b`, `language=en` | <date> |
+```
+
+  and append to the table in `tests/fixtures/CREDITS.md`:
+
+```markdown
+| `speech-service/jfk-14s.en.json` | local-ai's speech service's answer to `speech/jfk-14s.wav`, recorded <date> (`speech-service/README.md`) | Public domain (the speech, as above) |
+```
+
+  If **Now** reads `waiting on Dan: Task 20, Step 1`, set it back to `Task 20: The Spark's Qwen3-ASR
+  endpoint, open.` `make check`. Expected: `1053 passed, 2 skipped, 42 deselected` twice, `Test
+  Files  20 passed (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (2 more).
+  Commit:
+
+```text
+test(fixtures): 🤖 an answer recorded from local-ai's speech service passes the contract tests
+
+Dan recorded the service's verbose_json for the 14 s public-domain clip
+on <date>, with language=en, through make tunnel, uploaded as
+chunk-0000.flac with the fields vid2sub sends
+(tests/fixtures/speech-service/README.md). Compared with the documented
+shape: <the same keys, an ISO code, one segment and literal-span words |
+what differed, and the Built differently note>. The contract tests now
+run over it too: 15 passed.
+
+Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
+Co-Authored-By: <the model's own line>
+```
+
+  `git add tests/fixtures/speech-service/jfk-14s.en.json tests/fixtures/speech-service/README.md
+  tests/fixtures/CREDITS.md tests/test_speech_service.py
+  docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md` (and each file a drift fix touched), `git
+  commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
+
+- [ ] **Step 23: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
+  (`AGENTS.md`, *Reviews*). Give the Spec axis S22, spec §5.1, §9.1 to §9.3, §10, §11.2, §17.3 and
+  §17.4, Q&A items 68 to 72, and local-ai's speech-service design (*The answer*, *Reaching it*).
+  Worth the reviewers' time: that a configured speech service never holds up a run that doesn't name
+  it (routing, detection and `_waits_for`); that a named one that doesn't answer is waited for and
+  never swapped, detection included; that no key reaches its key-less endpoint; that no address is
+  in code; that `parse_openai` and `attach_punctuation` are unchanged (`git diff $(cat
+  .git/TASK_BASE) -- src/vid2sub/parse/` is empty). The forward review over Task 28 (the speech
+  service is outside local-ai's meter), Tasks 21 to 24 (their counts, Task 22's README anchor and
+  dashed edges), Phase 3's Tasks 3 and 5 (`choose_detector` without `named` in Review's sampling;
+  with it in the first-chunk check), Task 8 (the Models page: `spark-qwen` is listed usable when its
+  service answers, as `vid2sub models` lists it), Task 9's round 9e, Task 11's README anchor and
+  Task 12's exit test, and Phase 4's Task 10 (the Pyodide run picks up `test_speech_service`). The
+  docs this task made untrue: Steps 19 and 20 cover them; grep `README.md`, `docs/`,
+  `tests/README.md` and `AGENTS.md` for `once local-ai serves it`, `sparkqwen`, `qwen-endpoint`,
+  `parse_qwen_endpoint` and `isn't reachable from vid2sub yet`, and the plans for `parser =
+  "qwen3-asr"`. Then the close, its own commit, holding this plan with this task's boxes ticked and
+  **Now** set to the next task in the Run order (Task 28 once local-ai has answered on #52, which
+  its head waits for; else `Task 21: CI: the frontend and end-to-end jobs, open.`), the Phase-end
+  list's `Task 20 (planning)` row left open (Dan's call on long episodes, Q&A item 72), and the
+  spec's S22 row: replace
 
 ```markdown
 | S22 | a Cantonese episode through the Spark's Qwen3-ASR and forced aligner, once local-ai serves them | timed words with the text's punctuation attached; when the Spark is down, no fallback | Phase 2 | a fixture recorded from the Spark; `VID2SUB_LIVE_SPARK=1` | planned |
 ```
 
-  with (verified: Step 21's live run and Cantonese run checked it for real), and mark the
-  Phase-end list's Task 20 row done
+  with
 
 ```markdown
-| S22 | a Cantonese episode through the Spark's Qwen3-ASR and forced aligner, once local-ai serves them | timed words with the text's punctuation attached; when the Spark is down, no fallback | Phase 2, Task 20 | `tests/test_parse_qwen_endpoint.py` on answers recorded from the Spark; `tests/test_pipeline.py::test_an_unreachable_spark_qwen_never_falls_back_to_the_macs_qwen_or_the_cloud`; `tests/test_live_spark.py` and a Cantonese episode, passed <Step 21's date> | verified |
+| S22 | a Cantonese episode through the Spark's Qwen3-ASR and forced aligner (local-ai's speech service), on a run that names it | timed words with the text's punctuation attached; when the Spark is down, no fallback | Phase 2, Task 20 | `tests/test_speech_service.py` on the documented shape and an answer recorded from the service (<Step 1's date>); `tests/test_endpoint_engine.py::test_chinese_the_speech_service_hears_is_mandarin_not_whispers_ambiguous_zh`; `tests/test_pipeline.py::test_a_speech_service_that_is_down_never_holds_up_a_run_that_doesnt_name_it`, `…::test_a_run_that_names_the_speech_service_waits_for_it_and_never_takes_another_model`, `…::test_a_named_speech_service_that_drops_mid_run_is_waited_for_and_never_swapped`; `tests/test_live_speech.py` (`VID2SUB_LIVE_SPEECH=1`), passed <Step 21's date> | built |
 ```
 
   with the message in `.git/CLOSE_MSG`:
@@ -39730,7 +40287,7 @@ Rulings: none
 Phase-end: none
 Forward: none
 Tier: 2
-Rounds: <the reviews run>
+Rounds: <Matt's code-review, Standards and Spec in two subagents; any re-review>
 Findings: none
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 20
@@ -39757,6 +40314,12 @@ Dan's decision (Q&A 58: A and C, with a proxy price for transcription):
   `run --json`;
 - it gives a dollar estimate per run from local-ai's prices, never prices of its own;
 - transcription's best-guess proxy price is local-ai's meter's to set.
+
+Task 20's re-plan (2026-12-06) leaves one model outside the meter: the Spark's Qwen3-ASR through
+local-ai's speech service (`spark-qwen` on its own key-less endpoint) runs outside the front, so
+local-ai counts none of its requests and it takes no key of vid2sub's, and it reports no model
+header and no token counts. This task's plan says what vid2sub records for it (the model it named,
+and that nothing was metered) until local-ai's Stage 2 puts it behind the front.
 
 Its plan adds the scenario rows, the spec sections it changes (the sidecar's records, `--json`,
 the open item on Q&A 58), its Interfaces and full listings, and replaces this note.
@@ -39825,9 +40388,10 @@ Spec §23.2's `frontend` and `e2e` jobs, hardened as §23.1 asks, in the idiom o
   - Dependabot watches `frontend/package-lock.json` (`package-ecosystem: npm`, `directory:
     /frontend`) weekly on Friday, as it does the Actions pins and uv's lock (Decision 35).
 
-The counts below are the branch's with Tasks 2–20 (Task 20's Steps 2–20); if Task 20's Step 22
-committed the Spark's recorded answers, the suite's are higher by 4 (6 with the Cantonese answer).
-What matters is no failure, ruff's `All checks passed!` and gitleaks' `no leaks found`.
+The counts below were written against Task 20's first listing (its Steps 2–20: 1063 passed, 40
+deselected); its re-plan of 2026-12-06 ends at 1053 passed and 42 deselected, so the Run order
+note gives the offset from these to the real ones. What matters is no failure, ruff's
+`All checks passed!` and gitleaks' `no leaks found`.
 
 - [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
 - [ ] **Step 1: Check that the python job needs no built frontend.** CI's python job never builds
@@ -40184,11 +40748,11 @@ from the code: spec §23.5's README parts for the editor, the tests and their op
 and the web app's parts as built, solid.
 
 **Why it is built this way** (read 2026-10-24):
-- **Task 20's Step 23 may or may not have run.** It runs `make readme` (the model table's Qwen3-ASR
-  rows) and draws the Spark's Qwen3-ASR solid in `docs/architecture.md`, once local-ai serves it.
-  So no edit here touches the model table or the Spark's nodes, and the first diagram's class line
-  is not edited here at all (Task 12 made the browser and `vid2sub serve` solid).
-  The listing applies whether Step 23 came first or not.
+- **Task 20 changed the model table and the Spark's nodes.** Its Step 20 ran `make readme` (the
+  1.7B's `runs_on`) and drew local-ai's speech service solid in `docs/architecture.md`, as its own
+  node. So no edit here touches the model table or the Spark's nodes, and the first diagram's class
+  line is not edited here at all (Task 12 made the browser and `vid2sub serve` solid, Task 20 the
+  speech service).
 - **Plain npm commands, one a line,** for the frontend build: spec §23.5 has the README give uv
   and npm commands so Windows works without make, and an inline `#` comment would reach npm as
   arguments under cmd.exe. Node 22 or later, as `frontend/scripts/check-node.mjs` demands;
@@ -40209,16 +40773,16 @@ and the web app's parts as built, solid.
   new section, The local web app)
 
 **Interfaces:**
-- Consumes: `make readme` (it changes nothing: in Phase 2 only Task 20's Step 23 changes the
+- Consumes: `make readme` (it changes nothing: in Phase 2 only Task 20's Step 20 changes the
   catalog, and it runs `make readme` itself); the targets `make help` lists after Task 21; the
   names Tasks 3–21 built, as the code has them (`vid2sub serve`'s options, the editor's labels
   and `frontend/src/lib/keys.ts`, `web.settings`, `web.runtime`, `jobs.Queue`, the guards).
 - Produces: none (docs only).
 
-The `make check` counts below come from a clone with Tasks 2–21 and Task 20's Steps 2–20 only;
-if Task 20's Step 22 committed the Spark's recorded answers, yours are higher by 4 (6 with the
-Cantonese answer). What matters is no failure, ruff's `All checks passed!` and gitleaks'
-`no leaks found`.
+The `make check` counts below come from a clone with Tasks 2–21 and Task 20's first listing
+(its Steps 2–20: 1063 passed, 40 deselected); its re-plan of 2026-12-06 ends at 1053 passed and
+42 deselected, so the Run order note gives the offset from these to the real ones. What matters is
+no failure, ruff's `All checks passed!` and gitleaks' `no leaks found`.
 
 - [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
 - [ ] **Step 1: The README.** Five edits, each anchor once in the file. Replace the status line
@@ -40266,9 +40830,11 @@ vid2sub cache clear                                   # empty the cache of playb
 vid2sub serve                                         # the editor, in your browser (below)
 ```
 
-  After the line `speech service), and the speech service isn't reachable from vid2sub yet.` (the
-  last line of the README's `### On the Spark, over a folder` section, which the Spark-first
-  one-off added after the end of Use and before `## Models`), insert:
+  After the line
+  `vid2sub choose it by itself, first for Cantonese and Mandarin; until then, leave it out.` (the
+  last line of the README's `### Qwen3-ASR on the Spark, by hand` section, which Task 20 added
+  after `### On the Spark, over a folder`, itself after the end of Use, and before `## Models`),
+  insert:
 
 ````markdown
 
@@ -40642,9 +41208,8 @@ grep -c -- '-\.->' docs/architecture.md
 ```
 
   Expected: `missing: []` (with a name misspelt, say `jobs.Queues`, it prints
-  `missing: ['jobs.Queues']`), then `3`, the dashed arrows to faster-whisper, the Spark's
-  Qwen3-ASR and Pages (`2` once Task 20's Step 23 has drawn the Spark's Qwen3-ASR solid). The
-  diagrams render on GitHub's view of the file; this listing's were rendered with mermaid 11.4.1
+  `missing: ['jobs.Queues']`), then `2`, the dashed arrows to faster-whisper and Pages (Task 20
+  drew local-ai's speech service solid). The diagrams render on GitHub's view of the file; this listing's were rendered with mermaid 11.4.1
   in Chromium. Then `make check`. Expected: as in Step 2.
 - [ ] **Step 7: Commit.** Write the message to `.git/COMMIT_MSG`:
 
@@ -40663,8 +41228,8 @@ server's server.log, which CI keeps from e2e-tmp/ on a failure). The
 live tests' list is unchanged.
 
 docs/architecture.md: the first diagram is unchanged (Task 12 made the
-browser and vid2sub serve solid; the Spark's Qwen3-ASR, faster-whisper
-and Pages stay dashed). A new section, The
+browser and vid2sub serve solid, Task 20 the speech service;
+faster-whisper and Pages stay dashed). A new section, The
 local web app, draws the engine as built: HostGuard, WriteGuard and
 TokenGuard in front of the FastAPI shell's /auth, /healthz and
 /media/{token} and the Shiny app at /; then the Pages-safe line, with
@@ -40676,7 +41241,7 @@ DemoBackend and isolate().
 Checked: make check; every dotted name, class, route and input the new
 section names exists in src/vid2sub (a script importing each, and a
 grep); all three diagrams render in Chromium with mermaid 11.4.1,
-with only the three planned edges dotted.
+with only the two planned edges dotted.
 
 Plan: docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md Task 22
 Co-Authored-By: <the model's own line>
@@ -40690,8 +41255,8 @@ Co-Authored-By: <the model's own line>
   against the code it describes (a label, a key, a limit); no edit inside the model table or the
   Spark's nodes; every `make` target named; British spelling. Grep `README.md`, `tests/README.md`,
   `docs/architecture.md`, `AGENTS.md` and `tests/fixtures/` for `being planned`, `(Phase 2`,
-  `not yet`, `planned` and `unverified`: what is left is the cue rules' "not yet changeable", the
-  page's own legend and the Spark's Qwen3-ASR (dashed until Task 20's Step 23). The forward
+  `not yet`, `planned` and `unverified`: what is left is the cue rules' "not yet changeable" and
+  the page's own legend. The forward
   review over Task 23 (its Step 2 builds the frontend as the README says), Task 24 (its step 4
   checks that Phase 2's parts in `docs/architecture.md`, solid since Task 12 and this task, still match the
   code), Phase 3's Task 9 (its `tests/README.md` anchor, the `VID2SUB_LIVE_SPARK=1` item, is
@@ -40943,7 +41508,7 @@ fi
 | Task 2 (planning) | Minor | `.github/workflows/ci.yml` | The floor job's hand-kept test list lacks `tests/test_edit.py` (Task 2) and `tests/test_hostile_fixtures.py` (Task 13), both pure; it could pick its files by their imports, as Phase 4 Task 6's `tests/pyodide_run.py` does (found writing Phase 4 Task 6) | open |
 | Task 18 (planning) | Minor | `src/vid2sub/engines/clients.py` | The drawer's Test has httpx's per-read timeout but no overall deadline or size cap, so a server that trickles its `/v1/models` answer holds that Test open (found by the security review of Task 18's listing) | open |
 | Task 22 (planning) | Minor | `AGENTS.md` | Missing docs: Layout names neither `src/vid2sub/web/` nor `frontend/`; Commands name none of `make build`, `test-js`, `e2e` or `demo`; the check-the-docs table lacks FastAPI, shiny, shinyreact, Playwright, React, Vite, Tailwind and shadcn (spec §24). `AGENTS.md` is the workflow's own file, so its change waits for the phase end (found writing Task 22) | open |
-| Task 20 (planning) | Minor | `tests/test_live_spark.py` | If local-ai doesn't serve Qwen3-ASR by Task 20's Step 21, its recording, live test and Cantonese run (Steps 21–23) wait; they run once it does, in whichever phase that is, and S22 becomes `verified` then (the kickoff council's goal fit finding 1) | open |
+| Task 20 (planning; re-planned 2026-12-06) | Minor | the spec (S22, §11.2); Dan's own `vid2sub.toml` | Whether local-ai's speech service's long episodes are usable is Dan's call after his own runs, Task 20's Step 21 Cantonese episode among them (Q&A item 72; first written as the kickoff council's goal fit finding 1, when the recording and the live test waited on local-ai serving Qwen3-ASR at all). Until he says so, `spark-qwen` is used only by a run that names it and S22 stays `built`; once he does, `auto = true` goes under his `[models.spark-qwen]` (the README says how) and S22's status is his to set | open |
 | One-off, 2026-11-10 (review) | Minor | `src/vid2sub/engines/endpoint.py` | Standards 2: a `request_extra` key overrides a field vid2sub sets (`model`, `language`, `prompt`, `response_format`: the openai SDK's extra wins), as translation's has since M1; refuse reserved keys in `config._validate`, naming the key, with a test | open |
 | One-off, 2026-11-10 (review) | Minor | `src/vid2sub/pipeline.py` | Spec 6 and Standards 3: the transcript's version leaves out `request_extra`, so a `spark-turbo` transcript made with and without `max_context = 0` share one, and `+v<prompt_sha8>` hashes a glossary the server ignores; decide whether it belongs in the stamp and say so in §9.6 | open |
 | One-off, 2026-11-10 (review) | Minor | `docs/superpowers/specs/2026-10-14-vid2sub-design.md` | Spec 12, for Dan: no Scenarios row says a long drama chunk through `spark-turbo` doesn't loop; S70 would be built until Dan's run through his own vid2sub, then verified | open |
