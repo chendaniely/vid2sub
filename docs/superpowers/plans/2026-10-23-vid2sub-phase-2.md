@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 21: CI: the frontend and end-to-end jobs, open.
+**Now:** Task 22: The docs, open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
@@ -40383,6 +40383,23 @@ Spec §23.2's `frontend` and `e2e` jobs, hardened as §23.1 asks, in the idiom o
   `recordings`' pins; setup-node v7.1.0 is `recordings`'. Each SHA was checked with
   `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>`.
 
+**Built differently** (the listing's own steps stay as planned). (1) 40035ff, escaped from Task 20
+(Tier 2; its message says Tier 3), found by this task's Step 7 (`make e2e`: 1 failed, 89 passed):
+Task 20's e09bf2f (Q&A item 68) passes over a Qwen3-ASR entry on an endpoint unless the run names
+it or it says `auto = true`, and `tests/e2e/test_jobs.py`'s `TOML` configures `spark-qwen` that way
+with no `auto`, so the cancel test's job found no model to detect with ("failed: no model is
+available to detect the language"). The test's `TOML` says `auto = true` now. Task 20's mechanical
+checks were `make check`, which leaves the browser tests out, and `make e2e` was never run by its
+own target as *Each task's loop*, step 2, asks; this task's `e2e` job now runs them on every push.
+(2) `ci.yml`'s header comment named only the python and floor jobs as vid2sub's own; it names the
+`frontend` and `e2e` jobs too (2ac089f). (3) The close's `npm audit` found 12 advisories where the
+listing found 8: the four more come with the shadcn CLI (`cross-spawn`'s Windows-only command and
+argument injection, `minimatch`, `ts-morph` and `@ts-morph/common`), and shadcn's fix is now 4.24.1;
+none reaches `ui.js` or `ui.css` (the Phase-end row). (4) `tests/e2e/test_jobs.py`'s announcement
+test failed once in Step 7, after (1), and passed in five runs after: the Phase-end list's Task 19
+N-2 row. Counts as listed, plus the Run order note's offsets: 1319 passed, 2 skipped, 97 deselected;
+`make e2e` 90 passed; Vitest 24 files and 129 tests.
+
 **Files:**
 - Modify: `.github/workflows/ci.yml` (the `frontend` and `e2e` jobs), `.github/dependabot.yml`
   (the `npm` ecosystem for `/frontend`, Decision 35), `Makefile` (`actionlint`;
@@ -40415,8 +40432,8 @@ deselected); its re-plan of 2026-12-06 ends at 1053 passed and 42 deselected, so
 note gives the offset from these to the real ones. What matters is no failure, ruff's
 `All checks passed!` and gitleaks' `no leaks found`.
 
-- [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1: Check that the python job needs no built frontend.** CI's python job never builds
+- [x] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
+- [x] **Step 1: Check that the python job needs no built frontend.** CI's python job never builds
   it, so run the suite without it (`ui.js` and `ui.css` are build output; Step 7 builds them
   again):
 
@@ -40430,7 +40447,7 @@ make check
   `All checks passed!`, `no leaks found`. If a test fails for want of `www/ui.js`, that is drift:
   give that test a stand-in `ui.js`, as `tests/test_cli_serve.py` does, rather than building the
   frontend in the python job's six runners, with a "Built differently" note.
-- [ ] **Step 2: Add the two jobs.** In `.github/workflows/ci.yml`, insert above the line
+- [x] **Step 2: Add the two jobs.** In `.github/workflows/ci.yml`, insert above the line
   `  leaks:`:
 
 ```yaml
@@ -40494,7 +40511,7 @@ make check
 
 ```
 
-- [ ] **Step 3: The Makefile.** Two edits:
+- [x] **Step 3: The Makefile.** Two edits:
   - In the `.PHONY:` line, add `actionlint` after `lint`.
   - Replace the comment above `NVM :=`:
 
@@ -40523,20 +40540,20 @@ actionlint: ## Lint the GitHub workflows (actionlint, and shellcheck on run step
 	uvx --from 'actionlint-py==1.7.12.25' actionlint
 ```
 
-- [ ] **Step 4: `.gitignore`.** Below the line `/.cache/` in the `# vid2sub` block, add:
+- [x] **Step 4: `.gitignore`.** Below the line `/.cache/` in the `# vid2sub` block, add:
 
 ```gitignore
 # CI's e2e job keeps its server logs here (PYTEST_ADDOPTS=--basetemp=e2e-tmp).
 /e2e-tmp/
 ```
 
-- [ ] **Step 5: Lint the workflows.** `make actionlint`, then `make help | grep -E
+- [x] **Step 5: Lint the workflows.** `make actionlint`, then `make help | grep -E
   'e2e|actionlint'`. Expected: actionlint prints only its command line,
   `uvx --from 'actionlint-py==1.7.12.25' actionlint`, and exits 0 (no findings); `make help`
   shows `e2e       The browser tests against vid2sub serve (installs Playwright's Chromium
   first)` and `actionlint Lint the GitHub workflows (actionlint, and shellcheck on run steps
   where installed)`.
-- [ ] **Step 6: Run the frontend job's steps here.** With Node 22 (`nvm use 22`) and `CI=true`,
+- [x] **Step 6: Run the frontend job's steps here.** With Node 22 (`nvm use 22`) and `CI=true`,
   as Actions sets it:
 
 ```bash
@@ -40553,7 +40570,7 @@ unset CI
   skipped (99)` (`src/build.test.ts (4 tests | 1 skipped)`). With no `ui.js`: `FAIL
   src/build.test.ts > the built bundle > exists (CI builds before it tests)` and
   `ui.js is missing: run npm run build first`, which is why the job builds first.
-- [ ] **Step 7: Run the e2e job's steps here,** from the repository's root (on a Mac, `ffmpeg
+- [x] **Step 7: Run the e2e job's steps here,** from the repository's root (on a Mac, `ffmpeg
   -hide_banner -encoders | grep -E 'libvpx-vp9|libopus'` should list both, as Ubuntu's does):
 
 ```bash
@@ -40574,10 +40591,10 @@ unset UV_FROZEN CI PYTEST_ADDOPTS
   (Tasks 17–19's `test_retranslate.py`, `test_settings.py` and `test_jobs.py` among them);
   `32` server logs (one per server the tests started), the files the upload's glob takes
   on a failure; `git status` shows no `e2e-tmp/` (it is ignored).
-- [ ] **Step 8: Run the checks; they pass.** `make check`. Expected: `1063 passed, 2 skipped,
+- [x] **Step 8: Run the checks; they pass.** `make check`. Expected: `1063 passed, 2 skipped,
   40 deselected` (twice), `Test Files  20 passed (20)`, `Tests  99 passed (99)`,
   `All checks passed!`, `no leaks found`.
-- [ ] **Step 9: Commit.** Write the message to `.git/COMMIT_MSG`:
+- [x] **Step 9: Commit.** Write the message to `.git/COMMIT_MSG`:
 
 ```text
 ci: 🤖 CI typechecks, tests and builds the frontend, and runs the browser tests against the demo in Chromium
@@ -40629,7 +40646,7 @@ Spec §23.1 asks for Dependabot on Fridays, and Task 12 added `frontend/package-
 `.github/dependabot.yml` doesn't watch (the kickoff council's security finding 7). No test reads
 that file yet, so the smallest test that pins its entries comes first.
 
-- [ ] **Step 10: Write the failing test,** `tests/test_dependabot.py`:
+- [x] **Step 10: Write the failing test,** `tests/test_dependabot.py`:
 
 ```python
 """Dependabot watches every lock vid2sub is built from, on Fridays (spec §23.1): the GitHub
@@ -40652,10 +40669,10 @@ def test_dependabot_watches_the_frontends_npm_lock_on_fridays_as_it_does_the_oth
     assert all(schedule == FRIDAYS for schedule in watched.values())
 ```
 
-- [ ] **Step 11: Run it; watch it fail.** `uv run pytest tests/test_dependabot.py -q`. Expected:
+- [x] **Step 11: Run it; watch it fail.** `uv run pytest tests/test_dependabot.py -q`. Expected:
   `AssertionError: assert {('github-act..., ('uv', '/')} == {('github-act..., ('uv', '/')}`,
   `Extra items in the right set: ('npm', '/frontend')`, and `1 failed`.
-- [ ] **Step 12: Watch the npm lock.** At the end of `.github/dependabot.yml`, add (in its other
+- [x] **Step 12: Watch the npm lock.** At the end of `.github/dependabot.yml`, add (in its other
   entries' form, as GitHub's Dependabot options reference gives `package-ecosystem: npm`, the
   manifest's `directory`, `schedule.day` and `cooldown.default-days`):
 
@@ -40666,10 +40683,10 @@ def test_dependabot_watches_the_frontends_npm_lock_on_fridays_as_it_does_the_oth
     cooldown: { default-days: 7 }
 ```
 
-- [ ] **Step 13: Run the checks; they pass.** `uv run pytest tests/test_dependabot.py -q` first
+- [x] **Step 13: Run the checks; they pass.** `uv run pytest tests/test_dependabot.py -q` first
   (`1 passed`), then `make check`. Expected: `1064 passed, 2 skipped, 40 deselected` (twice),
   `Test Files  20 passed (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found`.
-- [ ] **Step 14: Commit.** Write the message to `.git/COMMIT_MSG`:
+- [x] **Step 14: Commit.** Write the message to `.git/COMMIT_MSG`:
 
 ```text
 ci: 🤖 Dependabot watches the frontend's npm lock on Fridays, as it does the Actions pins and uv's lock
@@ -40697,7 +40714,7 @@ Co-Authored-By: <the model's own line>
 
   `git add .github/dependabot.yml tests/test_dependabot.py`, `git commit -F .git/COMMIT_MSG`, then
   `git log -1 --format='%(trailers)'` shows `Plan:`.
-- [ ] **Step 15: Review, look forward, close.** The Tier 3 self-review from
+- [x] **Step 15: Review, look forward, close.** The Tier 3 self-review from
   `$(cat .git/TASK_BASE)` (*Standards*, *Spec*) plus `make check` and `make actionlint`. Worth
   checking: every new action line is `uses: <owner>/<repo>@<40 hex> # v<version>`; both jobs
   have `permissions`, `timeout-minutes` and `persist-credentials: false`; no `${{` reaches a
@@ -41526,7 +41543,7 @@ fi
 | Task 7 (review) | Minor | `src/vid2sub/pipeline.py` | M1's own move-on to the next model when a server answers 5xx, 401 or a list without the model (`pipeline._waits_for`), against §17.4; the editor no longer falls back, `vid2sub run` still does | open |
 | Task 7 (planning) | Minor | `src/vid2sub/web/backend.py` | With no model named, `retranslate` asks the route's servers which models they serve before it knows anything is stale, so a server that's down gives an error where "nothing is stale" would do | open |
 | Task 6 (planning) | Minor | `src/vid2sub/store.py` | A crash (not an exception) between a projection record and its file write leaves the record naming the new head while the file holds the old one; an outside edit to that file before the next Save would then replace the new head without a conflict | open |
-| Task 12 (planning) | Minor | `frontend/package.json` | `npm install` reports 8 audit findings in the pinned dev dependencies (the same pins as `recordings`); none is triaged yet, so Task 21 or the phase end checks whether any reaches the built `ui.js` | open |
+| Task 12 (planning) | Minor | `frontend/package.json` | `npm install` reports 8 audit findings in the pinned dev dependencies (the same pins as `recordings`); none is triaged yet, so Task 21 or the phase end checks whether any reaches the built `ui.js` | triaged (Task 21, 2026-12-07): none of the 12 now reported reaches `ui.js` or `ui.css` (dev and test tooling: the test runner, Vite's dev server, esbuild's serve mode, and the shadcn CLI with its dependencies, `cross-spawn`'s Windows-only command injection among them); Minor. shadcn 4.24.1 clears shadcn, `@shadcn/registry`, zod, ts-morph, `@ts-morph/common` and minimatch without a major, and `cross-spawn` has a fix within its range (Dependabot, which now watches the npm lock, can propose them); vite ≥6.4.4 (esbuild 0.25) and vitest ≥4.1.12 clear the rest, both majors over recordings' pins, so they move with recordings, at the phase end or later |
 | Task 2 (planning) | Minor | `.github/workflows/ci.yml` | The floor job's hand-kept test list lacks `tests/test_edit.py` (Task 2) and `tests/test_hostile_fixtures.py` (Task 13), both pure; it could pick its files by their imports, as Phase 4 Task 6's `tests/pyodide_run.py` does (found writing Phase 4 Task 6) | open |
 | Task 18 (planning) | Minor | `src/vid2sub/engines/clients.py` | The drawer's Test has httpx's per-read timeout but no overall deadline or size cap, so a server that trickles its `/v1/models` answer holds that Test open (found by the security review of Task 18's listing) | open |
 | Task 22 (planning) | Minor | `AGENTS.md` | Missing docs: Layout names neither `src/vid2sub/web/` nor `frontend/`; Commands name none of `make build`, `test-js`, `e2e` or `demo`; the check-the-docs table lacks FastAPI, shiny, shinyreact, Playwright, React, Vite, Tailwind and shadcn (spec §24). `AGENTS.md` is the workflow's own file, so its change waits for the phase end (found writing Task 22) | open |
@@ -41674,7 +41691,7 @@ fi
 | Task 19 (review) | Minor | `src/vid2sub/media/tools.py`, `src/vid2sub/jobs.py` | Spec M-4's rest, or Dan: a running job's child (ffmpeg) is never killed on Cancel, on the queue's close or at the engine's exit (§17.3 "kills child processes", relaxed by Decision 7), so a signal sent to the engine alone leaves it running; for example `run_tool` keeps its `Popen` so the queue's close can end it | open |
 | Task 19 (review) | Minor | `src/vid2sub/jobs.py` | Spec I-1's rest, for Phase 3 Task 5 (§17.3, §25): a server that never answers fails each remaining job in turn, each waiting out its own `wait_on_connection_s`, where §17.3 pauses the queue | open |
 | Task 19 (re-review) | Minor | `src/vid2sub/jobs.py`, `src/vid2sub/commands/serve.py` | N-1's rest: a Ctrl-C landing while the main thread is inside `Queue.cancel` raises `ValueError` there, since the stop hook runs on that thread and the queue's lock is re-entrant | open |
-| Task 19 (re-review) | Minor | `tests/e2e/test_jobs.py` | N-2: the exact announcement holds only if both jobs' ends reach the page in one refresh (6 of 6 under load; fails with a 0.3 s delay added); assert the failed job's part with a regex | open |
+| Task 19 (re-review) | Minor | `tests/e2e/test_jobs.py` | N-2: the exact announcement holds only if both jobs' ends reach the page in one refresh (6 of 6 under load; fails with a 0.3 s delay added); assert the failed job's part with a regex. Seen once in Task 21's build (2026-12-07), then 5 of 5 passed; watch CI's `e2e` job | open |
 | Task 19 (re-review) | Minor | `tests/test_cli_serve.py` | N-4: no test that an `on_stop` that raises is logged by its type and the shutdown goes on | open |
 | Task 19 (re-review) | Minor | `frontend/src/lib/jobs.ts` | N-5: every job that ended in one change is named in one announcement, a very long line when a batch fails at once or every queued job is cancelled at shutdown; name the first and count the rest | open |
 | Task 19 (close) | Minor | `tests/e2e/test_jobs.py`, `tests/test_cli_serve.py` | Couldn't verify: the new serve test on Linux and Windows until CI runs, and the jobs browser tests anywhere but this Mac (CI has no e2e job until Task 21); a real Spark's wait and refusals (only loopback fakes and the canned demo); a screen reader on the moved live region | open |

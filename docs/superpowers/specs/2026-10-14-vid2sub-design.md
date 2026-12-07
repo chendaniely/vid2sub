@@ -1567,7 +1567,8 @@ Fridays, with a week's cooldown.
 
 ### 23.2 `ci.yml`
 
-`python` (Ubuntu, macOS 14 and Windows × Python 3.12 and 3.14 for the core), `floor`, `pyodide`,
+`python` (Ubuntu 24.04 on x86 and Arm, macOS 15 and Windows × Python 3.12 and 3.14 for the
+core), `floor`, `pyodide`,
 `frontend` (typecheck, Vitest, build), `e2e`, `leaks`, `shellcheck` (the git hooks).
 
 ### 23.3 `pages.yml`
