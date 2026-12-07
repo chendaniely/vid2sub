@@ -63,7 +63,7 @@ hooks: ## Turn this clone's leak and commit-message hooks on, after checking the
 	git config core.hooksPath .githooks
 	@echo "hooks on for this clone"
 
-live: ## The opt-in live tests against real models (tests/README.md)
+live: ## The opt-in live tests against real models: set VID2SUB_LIVE_SPARK=1, VID2SUB_LIVE_SPEECH=1 or VID2SUB_LIVE_MLX=1 (tests/README.md)
 	uv run pytest -m live
 
 readme: ## Refresh the README's model table from the catalog
