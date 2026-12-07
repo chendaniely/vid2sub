@@ -32,11 +32,11 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 20: The Spark's Qwen3-ASR endpoint, open.
+**Now:** Task 21: CI: the frontend and end-to-end jobs, open.
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
-later listings were built without it. Task 5's fix round added 3 tests (the build listing's 590 became 641 with them, 51 above the listing), and Task 6's round 6i added 6 more (its listed end count of 719 is 776 in fact): and Task 7's round 7a added 16 more and its close's direct fixes one (its listed end count of 739 is 813 in fact): from Task 7's close on, every later listed count is 74 lower than the real one. Task 8's fix commit added 6 tests (its listed 794 is 874 in fact): from Task 8's close on, every later listed count is 80 lower than the real one. Task 9's fix commits and direct fix added 14 tests (its listed 856 is 950 in fact, 94 above the listing): from Task 9's close on, every later listed count is 94 lower than the real one (the 80 above, and 14 more: 1 drift test, 9 + 1 + 2 + 1 from round 9a and the direct fix). Task 10's fix commits added 30 tests (its listed 897 is 1021 in fact, 124 above the listing: round 10a and the direct fix, 28 and 2): from Task 10's close on, every later listed count is 124 lower than the real one. Task 11's round 11d, round 11e and direct fixes add 19 more (the listed 938 after its round 11c is 1081 in fact, 143 above the listing: the 124 above and 19 more): from Task 11's close on, every later listed count is 143 lower than the real one. Task 12's fix rounds add 16 more (its listed 950 is 1109 in fact, 159 above the listing: the 143 above and 16 more: the bookmark test, the sweep against the real Shiny app, the proxy and https pair, 9 junk-answer cases, the junk endpoint beside a healthy one, the 60 s re-check and the sanitised error): from Task 12's close on, every later listed count is 159 lower than the real one, a listed run of `tests/test_web_server.py` is 5 lower (14 tests in the file, not 9) and one of `tests/test_clients.py` 11 lower. Task 13's drift test and fix round 13c added 24 more (its listed 960 is 1143 in fact, 183 above the listing: the 159 and 24 more, 17 in `tests/test_demo_guard.py` and 7 parser cases in `tests/test_formats.py`): from Task 13's close on, every later listed count is 183 lower than the real one (Task 14's listings count from 960). Task 14's second hostile browser test adds one e2e test, which Task 14's own listings count. Task 14's fix round 14e and direct fix add 33 more full-suite tests and one e2e test (the AVI fallback) (its listed 974 is 1190 in fact, 216 above the listing: the 183 and 33 more, among them 19 snippets of the thread and process check in `tests/test_pages_imports.py`): from Task 14's close on, every later listed full-suite count is 216 lower than the real one (Task 15's listings count from 974), and every later listed `deselected` count and `make e2e` count is 2 lower than the real one (the raw file-name case and the AVI test; Task 14's end is `21 deselected` and `17 passed` in fact). Vitest is as Task 14 listed it (9 files, 44 tests). A later listing that counts a run of `tests/test_demo_guard.py` (24 tests, not 7) or `tests/test_formats.py` (7 more than before) is that many lower, and one of `tests/test_web_server.py` is 12 lower (34 tests, not 22), `tests/test_pages_imports.py` 20 lower (25, not 5), `tests/test_backend_open.py` 1 lower, and `tests/e2e/test_editor_view.py` 2 lower (11 tests in fact, counting the raw file-name case as one, against 9 listed). Task 15's fix rounds and direct fixes add 4 server tests (round 15d's) to the full suite: its listed 978 is 1198 in fact, 220 above the listing (the 216 and 4 more): from Task 15's close on, every later listed full-suite count is 220 lower than the real one (Task 16's listings count from 978). The offset for `deselected` and `make e2e` that Task 14's close gave as 2 is **3**, since Task 13's close added a test to Task 14 that Task 15's listing wasn't rewritten for; Task 15 adds 25 more e2e tests beyond its listing (3 in round 15c's drift, 20 in round 15d and 2 in the direct fixes), so from Task 15's close on every later listed `deselected` count and `make e2e` count is **28** lower than the real one (the 3 and 25 more; Task 15's end is `52 deselected` and `48 passed` in fact, against the listed 24 and 20). Vitest: Task 15 listed 12 files and 58 tests and has 14 files and 68 tests in fact (`CueRow.test.ts`, `BusyNote.test.ts`, `activeDescendant`'s test and the round 15d cases), so from Task 15's close on every later listed Vitest file count is 2 lower and test count 10 lower (Task 16's listings count from 12 and 58). A later listing that counts a run of `tests/test_web_server.py` is 21 lower (42 tests in fact after Task 15, against the 21 its listing ends on), and `tests/e2e/test_editor_view.py` has 13 tests in fact and `tests/e2e/test_editing.py` 29 (6 listed). Task 16's fix round 16d and its direct fixes add 4 full-suite tests (3 server tests and one view test), 15 e2e tests and 6 Vitest tests beyond its listing: its listed 985 is 1209 in fact, 224 above the listing (the 220 and 4 more): from Task 16's close on, every later listed full-suite count is 224 lower than the real one (Task 17's listings count from 985), every later listed `deselected` count and `make e2e` count is 43 lower (the 28 and 15 more; Task 16's end is `74 deselected` and `70 passed` in fact, against the listed 31 and 27), and Vitest is 2 files and 16 tests lower (17 files and 89 tests in fact, against the listed 15 and 73: Task 15's 2 files and 10 tests, and `draft.test.ts` 13 tests in fact against the 9 listed, `SaveBar.test.ts` 7 against 5). Task 17's round 17c gains one e2e test (Task 16's I-2) that its Step 14 counts (`36 deselected`, `32 passed`) but whose later listings do not: from Task 17's close on, every later listed `deselected` count and `make e2e` count is 44 lower than the real one. A later listing that counts a run of `tests/test_web_server.py` is 24 lower (49 tests in fact after Task 16, against the 25 its listing ends on), `tests/test_views.py` 3 lower (27 against 24), and `tests/e2e/test_saving.py` has 22 tests in fact against the 7 listed. Task 17's listing counted one test too few (it adds 8, not 7), and its round 17d and the direct fixes after its re-review add 2 server tests (I-3's hint and the late progress), 10 e2e tests and 8 Vitest tests, so its listed end of 993 is 1220 in fact, 227 above the listing (the 224, one from the miscount, and 2): from Task 17's close on, every later listed full-suite count is 227 lower than the real one (Task 18's listings count from 993), every later listed `deselected` count is 53 lower and every later `make e2e` count 53 lower (Task 17's end is `89 deselected` and `85 passed` in fact, against the listed 36 and 32), and Vitest is 3 files and 24 tests lower (19 files and 106 tests in fact, against the listed 16 and 82: the 2 files and 16 tests from before, `Retranslate.test.ts`, and 8 tests in `draft.test.ts`, `Retranslate.test.ts`, `BusyNote.test.ts` and `retranslate.test.ts`). A later listing that counts a run of `tests/test_web_server.py` is 26 lower (59 tests in fact after Task 17, against the 33 its listing ends on), `tests/test_backend_retranslate.py` is as it listed (34 tests), and `tests/e2e/test_retranslate.py` has 15 tests in fact against the 5 listed. The Spark-first one-off (2026-11-13, Q&A items 56–61, outside the plan's tasks) adds 27 full-suite tests (1220 becomes 1247 in fact; 14 of them in `tests/test_clients.py`): from Task 18's listing on, every later listed full-suite count is 254 lower than the real one (the 227 and 27 more), and a later listing that counts a run of `tests/test_clients.py` is 14 lower (42 tests in fact, 28 before the one-off). Vitest, `deselected` and `make e2e` counts are as before. Task 18 adds 5 full-suite tests beyond its listing (1d45675's 2, the signal before uvicorn's handlers, and round 18d's 3, I-1's 2 and I-3's 1), so its listed end of 1012 is 1271 in fact, 259 above the listing: from Task 18's close on, every later listed full-suite count is 259 lower than the real one (Task 19's listings count from 1012). Its listing's `deselected` and `make e2e` counts were one short (it adds two e2e tests, not one), and round 18d adds one more (I-2's), so every later listed `deselected` count and `make e2e` count is 55 lower (Task 18's end is `92 deselected` and `88 passed` in fact, against the listed 37 and 33). Vitest is 4 files and 28 tests lower (22 files and 118 tests in fact, against the listed 18 and 90: the 3 files and 24 tests from before, and round 18d's `shinyPage.test.ts` and its drawer test, 4 tests). A later listing that counts a run of `tests/test_web_settings.py` is 2 lower, `tests/test_cli_serve.py` 3 lower, and `tests/e2e/test_settings.py` has 3 tests in fact against the 2 listed. Task 19's round 19c adds 5 full-suite tests (I-1's, I-2's queue and runner tests, and the serve test's two cases), so its listed end of 1024 is 1288 in fact, 264 above the listing: from Task 19's close on, every later listed full-suite count is 264 lower than the real one (Task 20's listings count from 1024). `deselected` and `make e2e` stay 55 lower (Task 19's end is `94 deselected` and `90 passed` in fact, against the listed 39 and 35: round 19c's e2e steps sit in existing tests), and Vitest is 4 files and 30 tests lower (24 files and 129 tests in fact, against the listed 20 and 99: the 28 from before and round 19c's 2). A later listing that counts a run of `tests/test_jobs.py` with `tests/test_web_jobs.py` is 3 lower (25 tests, not 22), and one of `tests/test_cli_serve.py` 5 lower (26 tests). Task 20 was re-planned on 2026-12-06 (Q&A items 68 to 72): its listings count from Task 19's listed end as above and end at a listed 1053 passed and 42 deselected, where its first listing ended at 1063 and 40, which Tasks 21 to 24 count from; so from Task 20's close on, a later listed full-suite count is 254 lower than the real one (the 264, less the re-plan's 10) and a later listed `deselected` count 57 lower (the 55, and the re-plan's 2 more live tests), before anything Task 20's own close adds. Vitest and `make e2e` are as before.
+later listings were built without it. Task 5's fix round added 3 tests (the build listing's 590 became 641 with them, 51 above the listing), and Task 6's round 6i added 6 more (its listed end count of 719 is 776 in fact): and Task 7's round 7a added 16 more and its close's direct fixes one (its listed end count of 739 is 813 in fact): from Task 7's close on, every later listed count is 74 lower than the real one. Task 8's fix commit added 6 tests (its listed 794 is 874 in fact): from Task 8's close on, every later listed count is 80 lower than the real one. Task 9's fix commits and direct fix added 14 tests (its listed 856 is 950 in fact, 94 above the listing): from Task 9's close on, every later listed count is 94 lower than the real one (the 80 above, and 14 more: 1 drift test, 9 + 1 + 2 + 1 from round 9a and the direct fix). Task 10's fix commits added 30 tests (its listed 897 is 1021 in fact, 124 above the listing: round 10a and the direct fix, 28 and 2): from Task 10's close on, every later listed count is 124 lower than the real one. Task 11's round 11d, round 11e and direct fixes add 19 more (the listed 938 after its round 11c is 1081 in fact, 143 above the listing: the 124 above and 19 more): from Task 11's close on, every later listed count is 143 lower than the real one. Task 12's fix rounds add 16 more (its listed 950 is 1109 in fact, 159 above the listing: the 143 above and 16 more: the bookmark test, the sweep against the real Shiny app, the proxy and https pair, 9 junk-answer cases, the junk endpoint beside a healthy one, the 60 s re-check and the sanitised error): from Task 12's close on, every later listed count is 159 lower than the real one, a listed run of `tests/test_web_server.py` is 5 lower (14 tests in the file, not 9) and one of `tests/test_clients.py` 11 lower. Task 13's drift test and fix round 13c added 24 more (its listed 960 is 1143 in fact, 183 above the listing: the 159 and 24 more, 17 in `tests/test_demo_guard.py` and 7 parser cases in `tests/test_formats.py`): from Task 13's close on, every later listed count is 183 lower than the real one (Task 14's listings count from 960). Task 14's second hostile browser test adds one e2e test, which Task 14's own listings count. Task 14's fix round 14e and direct fix add 33 more full-suite tests and one e2e test (the AVI fallback) (its listed 974 is 1190 in fact, 216 above the listing: the 183 and 33 more, among them 19 snippets of the thread and process check in `tests/test_pages_imports.py`): from Task 14's close on, every later listed full-suite count is 216 lower than the real one (Task 15's listings count from 974), and every later listed `deselected` count and `make e2e` count is 2 lower than the real one (the raw file-name case and the AVI test; Task 14's end is `21 deselected` and `17 passed` in fact). Vitest is as Task 14 listed it (9 files, 44 tests). A later listing that counts a run of `tests/test_demo_guard.py` (24 tests, not 7) or `tests/test_formats.py` (7 more than before) is that many lower, and one of `tests/test_web_server.py` is 12 lower (34 tests, not 22), `tests/test_pages_imports.py` 20 lower (25, not 5), `tests/test_backend_open.py` 1 lower, and `tests/e2e/test_editor_view.py` 2 lower (11 tests in fact, counting the raw file-name case as one, against 9 listed). Task 15's fix rounds and direct fixes add 4 server tests (round 15d's) to the full suite: its listed 978 is 1198 in fact, 220 above the listing (the 216 and 4 more): from Task 15's close on, every later listed full-suite count is 220 lower than the real one (Task 16's listings count from 978). The offset for `deselected` and `make e2e` that Task 14's close gave as 2 is **3**, since Task 13's close added a test to Task 14 that Task 15's listing wasn't rewritten for; Task 15 adds 25 more e2e tests beyond its listing (3 in round 15c's drift, 20 in round 15d and 2 in the direct fixes), so from Task 15's close on every later listed `deselected` count and `make e2e` count is **28** lower than the real one (the 3 and 25 more; Task 15's end is `52 deselected` and `48 passed` in fact, against the listed 24 and 20). Vitest: Task 15 listed 12 files and 58 tests and has 14 files and 68 tests in fact (`CueRow.test.ts`, `BusyNote.test.ts`, `activeDescendant`'s test and the round 15d cases), so from Task 15's close on every later listed Vitest file count is 2 lower and test count 10 lower (Task 16's listings count from 12 and 58). A later listing that counts a run of `tests/test_web_server.py` is 21 lower (42 tests in fact after Task 15, against the 21 its listing ends on), and `tests/e2e/test_editor_view.py` has 13 tests in fact and `tests/e2e/test_editing.py` 29 (6 listed). Task 16's fix round 16d and its direct fixes add 4 full-suite tests (3 server tests and one view test), 15 e2e tests and 6 Vitest tests beyond its listing: its listed 985 is 1209 in fact, 224 above the listing (the 220 and 4 more): from Task 16's close on, every later listed full-suite count is 224 lower than the real one (Task 17's listings count from 985), every later listed `deselected` count and `make e2e` count is 43 lower (the 28 and 15 more; Task 16's end is `74 deselected` and `70 passed` in fact, against the listed 31 and 27), and Vitest is 2 files and 16 tests lower (17 files and 89 tests in fact, against the listed 15 and 73: Task 15's 2 files and 10 tests, and `draft.test.ts` 13 tests in fact against the 9 listed, `SaveBar.test.ts` 7 against 5). Task 17's round 17c gains one e2e test (Task 16's I-2) that its Step 14 counts (`36 deselected`, `32 passed`) but whose later listings do not: from Task 17's close on, every later listed `deselected` count and `make e2e` count is 44 lower than the real one. A later listing that counts a run of `tests/test_web_server.py` is 24 lower (49 tests in fact after Task 16, against the 25 its listing ends on), `tests/test_views.py` 3 lower (27 against 24), and `tests/e2e/test_saving.py` has 22 tests in fact against the 7 listed. Task 17's listing counted one test too few (it adds 8, not 7), and its round 17d and the direct fixes after its re-review add 2 server tests (I-3's hint and the late progress), 10 e2e tests and 8 Vitest tests, so its listed end of 993 is 1220 in fact, 227 above the listing (the 224, one from the miscount, and 2): from Task 17's close on, every later listed full-suite count is 227 lower than the real one (Task 18's listings count from 993), every later listed `deselected` count is 53 lower and every later `make e2e` count 53 lower (Task 17's end is `89 deselected` and `85 passed` in fact, against the listed 36 and 32), and Vitest is 3 files and 24 tests lower (19 files and 106 tests in fact, against the listed 16 and 82: the 2 files and 16 tests from before, `Retranslate.test.ts`, and 8 tests in `draft.test.ts`, `Retranslate.test.ts`, `BusyNote.test.ts` and `retranslate.test.ts`). A later listing that counts a run of `tests/test_web_server.py` is 26 lower (59 tests in fact after Task 17, against the 33 its listing ends on), `tests/test_backend_retranslate.py` is as it listed (34 tests), and `tests/e2e/test_retranslate.py` has 15 tests in fact against the 5 listed. The Spark-first one-off (2026-11-13, Q&A items 56–61, outside the plan's tasks) adds 27 full-suite tests (1220 becomes 1247 in fact; 14 of them in `tests/test_clients.py`): from Task 18's listing on, every later listed full-suite count is 254 lower than the real one (the 227 and 27 more), and a later listing that counts a run of `tests/test_clients.py` is 14 lower (42 tests in fact, 28 before the one-off). Vitest, `deselected` and `make e2e` counts are as before. Task 18 adds 5 full-suite tests beyond its listing (1d45675's 2, the signal before uvicorn's handlers, and round 18d's 3, I-1's 2 and I-3's 1), so its listed end of 1012 is 1271 in fact, 259 above the listing: from Task 18's close on, every later listed full-suite count is 259 lower than the real one (Task 19's listings count from 1012). Its listing's `deselected` and `make e2e` counts were one short (it adds two e2e tests, not one), and round 18d adds one more (I-2's), so every later listed `deselected` count and `make e2e` count is 55 lower (Task 18's end is `92 deselected` and `88 passed` in fact, against the listed 37 and 33). Vitest is 4 files and 28 tests lower (22 files and 118 tests in fact, against the listed 18 and 90: the 3 files and 24 tests from before, and round 18d's `shinyPage.test.ts` and its drawer test, 4 tests). A later listing that counts a run of `tests/test_web_settings.py` is 2 lower, `tests/test_cli_serve.py` 3 lower, and `tests/e2e/test_settings.py` has 3 tests in fact against the 2 listed. Task 19's round 19c adds 5 full-suite tests (I-1's, I-2's queue and runner tests, and the serve test's two cases), so its listed end of 1024 is 1288 in fact, 264 above the listing: from Task 19's close on, every later listed full-suite count is 264 lower than the real one (Task 20's listings count from 1024). `deselected` and `make e2e` stay 55 lower (Task 19's end is `94 deselected` and `90 passed` in fact, against the listed 39 and 35: round 19c's e2e steps sit in existing tests), and Vitest is 4 files and 30 tests lower (24 files and 129 tests in fact, against the listed 20 and 99: the 28 from before and round 19c's 2). A later listing that counts a run of `tests/test_jobs.py` with `tests/test_web_jobs.py` is 3 lower (25 tests, not 22), and one of `tests/test_cli_serve.py` 5 lower (26 tests). Task 20 was re-planned on 2026-12-06 (Q&A items 68 to 72): its listings count from Task 19's listed end as above and end at a listed 1053 passed and 42 deselected, where its first listing ended at 1063 and 40, which Tasks 21 to 24 count from; so from Task 20's close on, a later listed full-suite count is 254 lower than the real one (the 264, less the re-plan's 10) and a later listed `deselected` count 57 lower (the 55, and the re-plan's 2 more live tests), before anything Task 20's own close adds. Vitest and `make e2e` are as before. Task 20's fix round 1 adds one full-suite test (`vid2sub doctor`'s speech hint), so its listed end of 1053 is 1318 in fact, 265 above the listing: from Task 20's close on, every later listed full-suite count is 255 lower than the real one (Tasks 21 to 24 count from 1063: the 254 and 1 more), every later listed `deselected` count 57 lower and `make e2e` count 55 lower (Task 20's end is `97 deselected` in fact, against the listed 42), and Vitest is 4 files and 30 tests lower (24 files and 129 tests in fact).
 
 ## Decisions made while planning (review these)
 
@@ -38284,6 +38284,28 @@ local-ai #44 is closed with this re-plan's commit, by a comment naming it.
 - **Not checked here:** the real service. Step 1 records its answer and Step 21 runs the live test;
   until then the tests use the documented shape, and the fixture README says which file is which.
 
+**Built differently** (the listing's own steps stay as planned). (1) Step 19's §9.3 anchor ended
+mid-line (more text follows "picks the response parser." on the same line), so it was applied
+without its trailing newline, with the same words (707f739). (2) Fix round 1, after the Tier 2
+review (Standards: 5 Minor; Spec: 1 Important and 5 Minor; no Critical): `vid2sub doctor`'s
+endpoint check takes `clients.unreachable_hint` for the endpoint's model on a connection error, so
+with the speech service down it names `make speech`, not only the tunnel (Spec I-1; fbead42, one
+test more than the listing); the README's `auto = true` paragraph says what setting it does while
+the service is down, the silence contract test asserts only what local-ai's `answer_for`
+promises (renamed `test_silence_or_music_is_an_answer_with_no_segments_and_no_words`), the
+fixture README says a word carries its own punctuation, §10 step 3 cites the catalog-family ruling,
+and a blank line went (Spec M1 to M4, Standards M4; 33112de). (3) Steps 1 and 21 ran on
+2026-12-07 from the controller's session on Dan's Mac, with Dan's `make speech` started by hand in
+his own tmux on the Spark (his menu-bar toggle's launch couldn't find `uv`; the dotfiles session
+is fixing it), through his Mac's tunnel, which carries `make tunnel`'s speech forward: the model
+list and `HTTP 200` as listed, and the live test 3 passed. The recorded answer has the documented
+shape, but its words are not the clip's: it drops the opening "be very brief." and hears "We meet
+at a college noted for knowledge, in a city noted for progress" as "We need knowledge, knowledge
+for knowledge, and they need knowledge for progress", with three words at 8.880 s (b08c1e3; the
+Phase-end list's Task 20 row). Step 21's Cantonese episode is still Dan's, on that row. With the
+fix round's test, Task 20 ends at 1318 passed in fact, against the listed 1053 (the Run order
+note).
+
 **Files:**
 - Create: `tests/test_speech_service.py`, `tests/fixtures/speech-service/README.md`,
   `tests/fixtures/speech-service/documented-shape.en.json`, `tests/test_live_speech.py`; from
@@ -38333,8 +38355,8 @@ The `make check` counts below count from Task 19's listed end, as the Run order 
 passed, 2 skipped, 39 deselected`; Vitest's 20 files and 99 tests). What matters is no failure,
 ruff's `All checks passed!` and gitleaks' `no leaks found`.
 
-- [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1 [Dan]: Record the speech service's answer.** Steps 2 to 20 don't need it; Step 22
+- [x] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
+- [x] **Step 1 [Dan]: Record the speech service's answer.** Steps 2 to 20 don't need it; Step 22
   commits it. On Dan's Mac, from the repo's root. On the Spark first, as local-ai's
   `website/how-to/speech-by-hand.md` says: in a tmux window, from the local-ai clone on
   `phase-2a`, `/opt/local-ai/app/.venv/bin/spark unload qwen3.6-35b-a3b`, then `make speech`, until
@@ -38363,7 +38385,7 @@ curl -sS --fail-with-body --max-time 900 -o "$OUT/answer.json" -w 'HTTP %{http_c
   chunk, uploaded under vid2sub's name with the fields vid2sub sends a `parser = "openai"` model.
   Note the date, for Step 22. The answer stays untracked until Step 22 commits it: stage by path,
   never `git add -A`.
-- [ ] **Step 2: Write the contract tests, their fixture, its README and the credit.** These test
+- [x] **Step 2: Write the contract tests, their fixture, its README and the credit.** These test
   code that already exists (`parse_openai`), so they pass at once: that is the point of Dan's
   answer (no parser change). `tests/test_speech_service.py`:
 
@@ -38590,7 +38612,7 @@ None yet: Dan records it in Phase 2 Task 20's Step 1.
 | `speech-service/documented-shape.en.json` | written by hand: the words of `speech/jfk-14s.wav` in the shape local-ai's speech service answers in, with made-up times (`speech-service/README.md`) | Public domain (the speech, as above) |
 ```
 
-- [ ] **Step 3: Run them; they pass at once; show that they guard.** `uv run pytest
+- [x] **Step 3: Run them; they pass at once; show that they guard.** `uv run pytest
   tests/test_speech_service.py -q`. Expected: `13 passed`. Then, in `src/vid2sub/parse/openai.py`,
   replace the line `    words = [w for w in data.get("words") or [] if isinstance(w, dict)]` with
   `    words = []` and run it again. Expected: `4 failed, 9 passed`
@@ -38599,7 +38621,7 @@ None yet: Dan records it in Phase 2 Task 20's Step 1.
   `test_cantonese_comes_back_as_yue_with_its_chinese_punctuation_on_the_word_before`,
   `test_punctuation_inside_a_word_and_a_spaced_dash_keep_the_chunks_timings`). Then `git checkout --
   src/vid2sub/parse/openai.py` and run it again (`13 passed`).
-- [ ] **Step 4: Run the checks; they pass.** `make check`. Expected: `1037 passed, 2 skipped, 39
+- [x] **Step 4: Run the checks; they pass.** `make check`. Expected: `1037 passed, 2 skipped, 39
   deselected` twice, `Test Files  20 passed (20)`, `Tests  99 passed (99)`, `All checks passed!`,
   `no leaks found` (13 more). Commit: write the message to `.git/COMMIT_MSG`:
 
@@ -38640,7 +38662,7 @@ Co-Authored-By: <the model's own line>
 
   If Step 1's answer is already in the folder, it stays unstaged.
 
-- [ ] **Step 5: Write the failing tests.** In `tests/test_endpoint_engine.py`, add `import json` as
+- [x] **Step 5: Write the failing tests.** In `tests/test_endpoint_engine.py`, add `import json` as
   the file's first line, `from pathlib import Path` after `from email.parser import BytesParser`,
   and `from vid2sub import detect` before `from vid2sub.config import Config, Endpoint, ModelEntry`;
   then append to the end of the file:
@@ -38700,11 +38722,11 @@ def test_chinese_the_speech_service_hears_is_mandarin_not_whispers_ambiguous_zh(
     assert found.detector == "qwen3-asr"
 ```
 
-- [ ] **Step 6: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py -q`.
+- [x] **Step 6: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py -q`.
   Expected: `2 failed, 17 passed`, with `AssertionError: assert ('openai' == 'qwen3-asr'` and
   `AssertionError: assert ('zh', True, True) == ('zh', False, False)`. The upload test passes
   already: the client and `parse_openai` read the service as they are.
-- [ ] **Step 7: Write the code,** `src/vid2sub/engines/endpoint.py`, in full:
+- [x] **Step 7: Write the code,** `src/vid2sub/engines/endpoint.py`, in full:
 
 ```python
 """The endpoint engine: any OpenAI-shaped /v1/audio/transcriptions server (spec §9.3).
@@ -38794,7 +38816,7 @@ class EndpointEngine:
         self._client.close()
 ```
 
-- [ ] **Step 8: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py -q` (`19
+- [x] **Step 8: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py -q` (`19
   passed`). `make check`. Expected: `1040 passed, 2 skipped, 39 deselected` twice, `Test Files  20
   passed (20)`, `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (3 more). Commit:
 
@@ -38826,7 +38848,7 @@ Co-Authored-By: <the model's own line>
   `git add src/vid2sub/engines/endpoint.py tests/test_endpoint_engine.py`, `git commit -F
   .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 9: Write the failing tests.** In `tests/test_detect.py`, replace
+- [x] **Step 9: Write the failing tests.** In `tests/test_detect.py`, replace
   `from vid2sub.catalog import Candidate` with `from vid2sub.catalog import Candidate, suggest`, and
   `from vid2sub.config import Config, Endpoint, ModelEntry` with
   `from vid2sub.config import Config, Endpoint, ModelEntry, load_config`; then append to the end of
@@ -39011,14 +39033,14 @@ def test_a_named_speech_service_that_drops_mid_run_is_waited_for_and_never_swapp
     assert other.calls == [] and down.calls
 ```
 
-- [ ] **Step 10: Run them; watch them fail.** `uv run pytest tests/test_config.py
+- [x] **Step 10: Run them; watch them fail.** `uv run pytest tests/test_config.py
   tests/test_catalog.py tests/test_detect.py tests/test_pipeline.py -q`. Expected: `9 failed, 117
   passed`: `AttributeError: 'ModelEntry' object has no attribute 'auto'` (1),
   `vid2sub.config.ConfigError: models.spark-qwen.auto: Extra inputs are not permitted` (2) and
   `TypeError: Candidate.__init__() got an unexpected keyword argument 'auto'` (6). The last
   pipeline test is S22's "when the Spark is down, no fallback" for a named model that stops
   answering mid-run: once it builds, M1's `_retrying` already passes it.
-- [ ] **Step 11: Write the code.** Fifteen replacements, each anchor once in its file.
+- [x] **Step 11: Write the code.** Fifteen replacements, each anchor once in its file.
   In `src/vid2sub/config.py`, replace
 
 ```python
@@ -39259,7 +39281,7 @@ def choose_detector(cands: Sequence[Candidate], *, allow_cloud: bool,
                                                      named=opts.model)
 ```
 
-- [ ] **Step 12: Run the checks; they pass.** The Step 10 command: `126 passed`. `make check`.
+- [x] **Step 12: Run the checks; they pass.** The Step 10 command: `126 passed`. `make check`.
   Expected: `1049 passed, 2 skipped, 39 deselected` twice, `Test Files  20 passed (20)`, `Tests  99
   passed (99)`, `All checks passed!`, `no leaks found` (9 more). Commit:
 
@@ -39299,7 +39321,7 @@ Co-Authored-By: <the model's own line>
   tests/test_pipeline.py`, `git commit -F .git/COMMIT_MSG`, then
   `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 13: Write the failing tests.** Append to the end of `tests/test_endpoint_engine.py`:
+- [x] **Step 13: Write the failing tests.** Append to the end of `tests/test_endpoint_engine.py`:
 
 ```python
 
@@ -39350,12 +39372,12 @@ def test_an_unreachable_speech_service_says_to_start_make_speech_and_the_front_t
     assert "make speech" in caught.value.error.hint and "--model" in caught.value.error.hint
 ```
 
-- [ ] **Step 14: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py
+- [x] **Step 14: Run them; watch them fail.** `uv run pytest tests/test_endpoint_engine.py
   tests/test_detect.py tests/test_pipeline.py -q`. Expected: `3 failed, 97 passed`, each an
   `AssertionError` on `'make speech' in` the tunnel's hint, "is it running? For the Spark: is
   `make tunnel` running?": the engine's error, the unreachable candidate's reason, and the
   pipeline's pause, which adds "Or choose another model with --model".
-- [ ] **Step 15: Write the code.** Twelve replacements, each anchor once in its file.
+- [x] **Step 15: Write the code.** Twelve replacements, each anchor once in its file.
   In `src/vid2sub/engines/clients.py`, replace
 
 ```python
@@ -39562,7 +39584,7 @@ def _waits_for(cands: list, pick: Callable[[list], str | None]) -> bool:
                                    "--model (`vid2sub models` lists them)")
 ```
 
-- [ ] **Step 16: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py
+- [x] **Step 16: Run the checks; they pass.** `uv run pytest tests/test_endpoint_engine.py
   tests/test_detect.py tests/test_pipeline.py tests/test_clients.py -q` (`142 passed`). `make
   check`. Expected: `1051 passed, 2 skipped, 39 deselected` twice, `Test Files  20 passed (20)`,
   `Tests  99 passed (99)`, `All checks passed!`, `no leaks found` (2 more). Commit:
@@ -39596,7 +39618,7 @@ Co-Authored-By: <the model's own line>
   tests/test_pipeline.py`, `git commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'`
   shows `Plan:`.
 
-- [ ] **Step 17: Write the opt-in live test,** `tests/test_live_speech.py`, in full (it never runs
+- [x] **Step 17: Write the opt-in live test,** `tests/test_live_speech.py`, in full (it never runs
   without `VID2SUB_LIVE_SPEECH=1`, so there is no failing run; Step 21 runs it for real):
 
 ```python
@@ -39698,7 +39720,7 @@ live: ## The opt-in live tests against real models: set VID2SUB_LIVE_SPARK=1, VI
     own, since the service is up only while Dan runs it (Q&A item 71).
 ```
 
-- [ ] **Step 18: Run it and the checks.** `uv run pytest -m live tests/test_live_speech.py -q -rs`.
+- [x] **Step 18: Run it and the checks.** `uv run pytest -m live tests/test_live_speech.py -q -rs`.
   Expected: `3 skipped`, each `needs VID2SUB_LIVE_SPEECH=1`. Never run it here with
   `VID2SUB_LIVE_SPEECH=1`: that reaches Dan's real service. `make help` shows `live`'s new line.
   `make check`. Expected: `1051 passed, 2 skipped, 42 deselected` twice, `Test Files  20 passed
@@ -39731,7 +39753,7 @@ Co-Authored-By: <the model's own line>
   `git add tests/test_live_speech.py tests/README.md Makefile`, `git commit -F .git/COMMIT_MSG`,
   then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 19: The spec.** Seventeen replacements in
+- [x] **Step 19: The spec.** Seventeen replacements in
   `docs/superpowers/specs/2026-10-14-vid2sub-design.md`, each anchor once in the file: the
   Revisions, the Open items (two), §5.1, §9.1, §9.2, §9.3 (two), §10 step 3, §11.1, §11.2, §17.3,
   §22.3, §22.8, §25's M2 line, §26.1 item 7 and §29's local-ai line. Replace
@@ -40038,7 +40060,7 @@ Co-Authored-By: <the model's own line>
   `git add docs/superpowers/specs/2026-10-14-vid2sub-design.md`, `git commit -F .git/COMMIT_MSG`,
   then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 20: The README, the catalog and the architecture page.** Five replacements, each anchor
+- [x] **Step 20: The README, the catalog and the architecture page.** Five replacements, each anchor
   once in its file, then `make readme` (the 1.7B's row in the model table takes the new
   `runs_on`).
   In `src/vid2sub/catalog.py`, replace
@@ -40167,7 +40189,7 @@ Co-Authored-By: <the model's own line>
   `git add src/vid2sub/catalog.py README.md docs/architecture.md`, `git commit -F .git/COMMIT_MSG`,
   then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 21 [Dan]: The live test, and a Cantonese episode.** With the service and the tunnel up
+- [x] **Step 21 [Dan]: The live test, and a Cantonese episode.** With the service and the tunnel up
   as in Step 1, on Dan's Mac, from the repo's root:
   `VID2SUB_LIVE_SPEECH=1 uv run pytest -m live tests/test_live_speech.py -q`. Expected: `3
   passed`. Note the date: S22's close names it. A failure is looked at before anything else: an
@@ -40182,7 +40204,7 @@ Co-Authored-By: <the model's own line>
   punctuated and in Traditional characters, how many chunks the service's tmux window marks
   `an answer reached the 4096-token limit`, and the date. What he finds is his note on item 72's
   switch, on the Q&A page; S22 closes `built` either way.
-- [ ] **Step 22: The recorded answer through the contract tests.** With Step 1's
+- [x] **Step 22: The recorded answer through the contract tests.** With Step 1's
   `tests/fixtures/speech-service/jfk-14s.en.json` in place (if it isn't, **Now** reads
   `waiting on Dan: Task 20, Step 1` until it is), compare its shape with the documented one:
 
@@ -40245,7 +40267,7 @@ Co-Authored-By: <the model's own line>
   docs/superpowers/plans/2026-10-23-vid2sub-phase-2.md` (and each file a drift fix touched), `git
   commit -F .git/COMMIT_MSG`, then `git log -1 --format='%(trailers)'` shows `Plan:`.
 
-- [ ] **Step 23: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
+- [x] **Step 23: Review, look forward, close.** The Tier 2 review from `$(cat .git/TASK_BASE)`
   (`AGENTS.md`, *Reviews*). Give the Spec axis S22, spec §5.1, §9.1 to §9.3, §10, §11.2, §17.3 and
   §17.4, Q&A items 68 to 72, and local-ai's speech-service design (*The answer*, *Reaching it*).
   Worth the reviewers' time: that a configured speech service never holds up a run that doesn't name
@@ -40831,7 +40853,7 @@ vid2sub serve                                         # the editor, in your brow
 ```
 
   After the line
-  `vid2sub choose it by itself, first for Cantonese and Mandarin; until then, leave it out.` (the
+  `out of your config when the service won't be up.` (the
   last line of the README's `### Qwen3-ASR on the Spark, by hand` section, which Task 20 added
   after `### On the Spark, over a folder`, itself after the end of Use, and before `## Models`),
   insert:
@@ -41508,7 +41530,12 @@ fi
 | Task 2 (planning) | Minor | `.github/workflows/ci.yml` | The floor job's hand-kept test list lacks `tests/test_edit.py` (Task 2) and `tests/test_hostile_fixtures.py` (Task 13), both pure; it could pick its files by their imports, as Phase 4 Task 6's `tests/pyodide_run.py` does (found writing Phase 4 Task 6) | open |
 | Task 18 (planning) | Minor | `src/vid2sub/engines/clients.py` | The drawer's Test has httpx's per-read timeout but no overall deadline or size cap, so a server that trickles its `/v1/models` answer holds that Test open (found by the security review of Task 18's listing) | open |
 | Task 22 (planning) | Minor | `AGENTS.md` | Missing docs: Layout names neither `src/vid2sub/web/` nor `frontend/`; Commands name none of `make build`, `test-js`, `e2e` or `demo`; the check-the-docs table lacks FastAPI, shiny, shinyreact, Playwright, React, Vite, Tailwind and shadcn (spec §24). `AGENTS.md` is the workflow's own file, so its change waits for the phase end (found writing Task 22) | open |
-| Task 20 (planning; re-planned 2026-12-06) | Minor | the spec (S22, §11.2); Dan's own `vid2sub.toml` | Whether local-ai's speech service's long episodes are usable is Dan's call after his own runs, Task 20's Step 21 Cantonese episode among them (Q&A item 72; first written as the kickoff council's goal fit finding 1, when the recording and the live test waited on local-ai serving Qwen3-ASR at all). Until he says so, `spark-qwen` is used only by a run that names it and S22 stays `built`; once he does, `auto = true` goes under his `[models.spark-qwen]` (the README says how) and S22's status is his to set | open |
+| Task 20 (planning; re-planned 2026-12-06) | Minor | the spec (S22, §11.2); Dan's own `vid2sub.toml` | Whether local-ai's speech service's long episodes are usable is Dan's call after his own runs, Task 20's Step 21 Cantonese episode among them (Q&A item 72; first written as the kickoff council's goal fit finding 1, when the recording and the live test waited on local-ai serving Qwen3-ASR at all). Until he says so, `spark-qwen` is used only by a run that names it and S22 stays `built`; once he does, `auto = true` goes under his `[models.spark-qwen]` (the README says how) and S22's status is his to set. Evidence so far: the English clip recorded on 2026-12-07 came back in the right shape, timed and punctuated, but with misheard words (Task 20's Built differently, (3)); the Spec review notes that a timed, punctuated Cantonese run would fit the legend's `verified` | open |
+| Task 20 (review) | Minor | `src/vid2sub/config.py`, `src/vid2sub/engines/endpoint.py`, `src/vid2sub/engines/clients.py` | Standards 1: the "Qwen3-ASR on an endpoint" test (`CATALOG.get(…)` and `.family == "qwen3-asr"`, two with an endpoint check) is written three times; one pure helper in `catalog.py` (as `is_cloud`), such as `is_qwen3_asr(catalog_id)`, called from all three | open |
+| Task 20 (review) | Minor | `src/vid2sub/engines/clients.py` | Standards 5, with Standards 1: `unreachable_hint` takes `ModelEntry \| None` and tests `entry.endpoint` inside a conditional expression, and its `None` and no-endpoint branches have no test; shorten it with Standards 1's helper and test both | open |
+| Task 20 (review) | Minor | `src/vid2sub/engines/clients.py`, `tests/test_endpoint_engine.py` | Standards 2: `SPEECH_HINT` names local-ai's `phase-2a` branch, and a test pins it; once local-ai merges Phase 2a, say "restart `make tunnel` after updating local-ai" and assert only `make speech` | open |
+| Task 20 (review) | Minor | `src/vid2sub/web/backend.py` | Standards 3: the translation model's unreachable hint repeats `clients.TUNNEL_HINT`'s text by hand; import it, or call `clients.unreachable_hint(entry)` | open |
+| Task 20 (review) | Minor | local-ai's `website/how-to/speech-by-hand.md`, `website/design/speech-service.md` | Spec 5, for Dan: two sentences there describe vid2sub as it was (the entry kept in its own TOML because an unreachable model stalls other runs; `--from` because detection skips Mandarin on this kind of endpoint); not a vid2sub defect | sent to local-ai's session on Dan's OK, 2026-12-07 |
 | One-off, 2026-11-10 (review) | Minor | `src/vid2sub/engines/endpoint.py` | Standards 2: a `request_extra` key overrides a field vid2sub sets (`model`, `language`, `prompt`, `response_format`: the openai SDK's extra wins), as translation's has since M1; refuse reserved keys in `config._validate`, naming the key, with a test | open |
 | One-off, 2026-11-10 (review) | Minor | `src/vid2sub/pipeline.py` | Spec 6 and Standards 3: the transcript's version leaves out `request_extra`, so a `spark-turbo` transcript made with and without `max_context = 0` share one, and `+v<prompt_sha8>` hashes a glossary the server ignores; decide whether it belongs in the stamp and say so in §9.6 | open |
 | One-off, 2026-11-10 (review) | Minor | `docs/superpowers/specs/2026-10-14-vid2sub-design.md` | Spec 12, for Dan: no Scenarios row says a long drama chunk through `spark-turbo` doesn't loop; S70 would be built until Dan's run through his own vid2sub, then verified | open |
