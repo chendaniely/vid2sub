@@ -87,9 +87,11 @@ def test_punctuation_inside_a_word_and_a_spaced_dash_keep_the_chunks_timings():
     assert seg.aligned and seg.text == "It cost 3.5 dollars - A - B."
 
 
-def test_silence_or_music_is_no_segments_and_no_language():
-    parsed = parse_openai(answer("", [], language=""))
-    assert parsed.segments == () and parsed.language is None and parsed.language_probs == {}
+def test_silence_or_music_is_an_answer_with_no_segments_and_no_words():
+    # The service promises `segments: []` and `words: []` and nothing about `language` (its
+    # `answer_for` sends the package's), so only that is asserted: a success, with nothing in it.
+    parsed = parse_openai(answer("", [], language="en"))
+    assert parsed.segments == ()
 
 
 def test_a_chunk_the_aligner_couldnt_place_is_one_unaligned_segment_with_its_text():

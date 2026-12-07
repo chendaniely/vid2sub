@@ -915,7 +915,8 @@ vid2sub suggests and the user overrides.
    the row asks "Mandarin or Cantonese?": with the Spark first, a Chinese file is asked about
    unless `--from zh` or `--from yue` says which. A model whose `auto` is false (§5.1), the
    Spark's Qwen3-ASR unless Dan's config says otherwise, detects only for a run that names it
-   with `--model`; its `zh` is Mandarin, not Whisper's ambiguous one (Q&A item 68).
+   with `--model`; its `zh` is Mandarin, not Whisper's ambiguous one (the engine is named by its catalog family,
+   §9.1; the controller's ruling in `d8b0cde`; Q&A item 68 for the rest).
 4. **Suggest.** The catalog's routing (§11.2) picks a transcription model and a translation
    model. Models unavailable now are shown greyed with the reason ("Spark not reachable",
    "install `vid2sub[mac]`").

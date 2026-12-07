@@ -797,7 +797,6 @@ def test_a_context_with_its_own_ask_for_translates_through_it_and_never_make_ask
     assert asked == ["gemma"]
 
 
-
 # Phase 2, Task 20: the Spark's Qwen3-ASR through local-ai's speech service, used only by a run
 # that names it (Q&A item 68), and never swapped for another model when it doesn't answer (S22)
 

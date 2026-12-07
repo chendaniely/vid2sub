@@ -13,8 +13,9 @@ over each file in its `ANSWERS` list. A file is named
   `language` as an ISO code; `text` with each run of whitespace made one space; `duration`; one
   segment, `id` 0, from the first word's start to the last word's end; and top-level `words` of
   `{"word", "start", "end"}` in seconds, each a literal span of the text from its unit's first
-  letter or digit to its last, so a word carries punctuation only inside it (`3.5`). The words
-  are the speech in `../speech/jfk-14s.wav`; the times are made up.
+  letter or digit to its last, so a word carries its own punctuation: inside it (`3.5`), or a
+  gap's, a spaced dash included (`dollars -`, `fit_the_gaps`). The words are the speech in
+  `../speech/jfk-14s.wav`; the times are made up.
 
 ## Recorded from the service
 

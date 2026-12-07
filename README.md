@@ -172,7 +172,10 @@ vid2sub run "Episode.mkv" --model spark-qwen --from yue --to en   # --from zh fo
 
 Don't trust its captions on TV drama yet: on the one episode local-ai tried, 12 of 32 chunks
 looped. Once its long episodes come back usable, `auto = true` under `[models.spark-qwen]` lets
-vid2sub choose it by itself, first for Cantonese and Mandarin; until then, leave it out.
+vid2sub choose it by itself, first for Cantonese and Mandarin. Once set, routing and detection
+pick it first, so while the service is down a run without `--from` (and any run whose route
+starts with it) waits, then stops. Set it only once long episodes are usable, and keep the entry
+out of your config when the service won't be up.
 
 ## Models
 
