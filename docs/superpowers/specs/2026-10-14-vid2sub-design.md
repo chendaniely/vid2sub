@@ -125,10 +125,13 @@ test names.
 - **Japanese routing:** `whisper-large-v3` comes first for Japanese (§11.2), and since local-ai's
   44l (2026-11-12) it is on the Spark, in the starter as `spark-large-v3`, so Spark-first routing
   sends Japanese there. A comparison with turbo and Qwen3-ASR on real episodes settles the order.
-- **Qwen3-ASR on the Spark** (Dan, 2026-10-23: 1.7B and 0.6B being installed): timings need
-  `Qwen3-ForcedAligner-0.6B` too; vLLM serves the text but no words (§26.1, item 7). vid2sub has
-  no parser for a Qwen endpoint yet (M1 plan, decision 3). Proposed as a Phase 2 task (S22), its
-  first step recording a real response.
+- **Qwen3-ASR on the Spark** (Dan, 2026-10-23;
+  [Q&A items 59 and 68–72](2026-10-14-vid2sub-qa.md)): local-ai's speech service runs it with its
+  forced aligner, by hand, while `make speech` runs; vid2sub reads it with the OpenAI parser and
+  uses it only for a run that names it, from the Mac (Phase 2, Task 20, S22). Whether its long
+  episodes are usable, and so whether it goes first by itself (`auto = true`, §5.1), is Dan's
+  call after his own runs: on the one TV drama local-ai tried, 12 of 32 chunks looped. On the
+  Spark itself vid2sub reaches it once local-ai puts it behind the front (its Stage 2).
 - **Playback in Phase 2's editor** (decided 2026-10-23, [Q&A item 13](2026-10-14-vid2sub-qa.md)):
   the playback audio and the cache come into Phase 2, so an episode whose audio the browser can't
   play (AC-3, E-AC-3, DTS, TrueHD) still has sound; the preview copy stays in Phase 3.
@@ -150,7 +153,8 @@ test names.
 - **local-ai's 44l deploy** (2026-11-12, its `phase-2a`, §26.1's note): Qwen3.6 became the
   always-loaded model and Gemma went on demand, so §11's Gemma rows, the README and the catalog
   now say so (Q&A item 56); Whisper large-v3 arrived on demand and is in the starter (the
-  Japanese routing item above); and the Spark's Qwen3-ASR is a by-hand service that looped on TV drama, so S22 still waits.
+  Japanese routing item above); and the Spark's Qwen3-ASR is a by-hand service that looped on TV
+  drama (the Qwen3-ASR item above).
 - **Open for Dan since 2026-10-14** (§28): no embedded YouTube player in v1; Intel Macs
   unsupported.
 
@@ -192,6 +196,13 @@ test names.
   and `phase-2` has a standing push OK; §23.1's leak scans add the leak check, which CI runs over
   commits from a baseline on; §23.2 gains `shellcheck`; vid2sub's one gitleaks allow moves into
   `.githooks/gitleaks.toml` ([Q&A items 62–67](2026-10-14-vid2sub-qa.md)).
+- 2026-12-06: the Spark's Qwen3-ASR comes through local-ai's speech service, read by the OpenAI
+  parser and named `qwen3-asr` whatever its parser (§9.1–§9.3); routing and detection choose it
+  only for a run that names it until Dan's config says `auto = true` (§5.1, §10, §11.2); vid2sub
+  reaches it from the Mac only until local-ai's Stage 2; its live test has its own opt-in,
+  `VID2SUB_LIVE_SPEECH=1` (§22.8); and S22 closes `built` on a recorded answer and that test,
+  with Dan deciding when its long episodes are usable
+  ([Q&A items 68–72](2026-10-14-vid2sub-qa.md)) (Phase 2, Task 20).
 
 ## Contents
 
@@ -477,6 +488,14 @@ youtube_dir = "~/Movies/vid2sub"
 cache_max_gb = 20
 # vad_threshold = 0.25  # lower finds more speech under music, and more noise (§8.6)
 ```
+
+A model entry may also set `auto`: whether routing (§11.2) and detection (§10) may choose the
+model for a run that doesn't name it with `--model`. Left out, it is true for every model but
+Qwen3-ASR on an endpoint, which is local-ai's speech service: up only while Dan runs
+`make speech` by hand, so a configured entry would otherwise hold up every run while it is down
+([Q&A item 68](2026-10-14-vid2sub-qa.md)). Dan sets `auto = true` on it once he calls its long
+episodes usable (item 72). That entry isn't in the starter: the README gives it, as local-ai's
+how-to does.
 
 ### 5.2 Validation
 
@@ -805,7 +824,10 @@ class Engine(Protocol):
 ```
 
 Engine names follow `audio-router` and `recordings`: `whisper.cpp`, `openai`, `qwen3-asr`,
-`faster-whisper` (later `mlx-whisper`, `parakeet`). Heavy imports happen inside functions
+`faster-whisper` (later `mlx-whisper`, `parakeet`). The endpoint engine is named for its `parser`,
+except that a Qwen3-ASR model is `qwen3-asr` whatever its parser: local-ai's speech service is
+configured with `parser = "openai"` (§9.3), and Whisper's ambiguous `zh` (§10) isn't Qwen's
+(Phase 2, Task 20). Heavy imports happen inside functions
 (`audio-router`: mlx imports cost ~23 s), and in-process models are cached on the engine object
 and released when the queue goes idle.
 
@@ -829,23 +851,28 @@ Parsers, each with recorded fixtures (§22.3):
   start/end when present. A token containing U+FFFD falls back to segment timing.
   Segments wrap at 60 characters unless `max_len` is set.
 - OpenAI `whisper-1` `verbose_json` with `timestamp_granularities[]=word,segment`: words at the top
-  level, assigned to segments by time.
-- `mlx-qwen3-asr serve` `verbose_json`: top-level aligner words. The aligner's text has no
-  punctuation (assumed until §29 confirms), so a pure `attach_punctuation(text, units)` maps the
-  ASR text's punctuation onto aligned units.
+  level, assigned to segments by time. local-ai's speech service (§9.3) answers in this shape,
+  with ISO language codes, one segment per chunk and words that are literal spans of the text,
+  so this parser reads the Spark's Qwen3-ASR unchanged (Phase 2, Task 20).
+- Qwen3-ASR in-process (§9.4): the forced aligner's units, onto which a pure
+  `attach_punctuation(text, units)` maps the ASR text's punctuation (§29).
 - `faster-whisper` segments with `word_timestamps=True`.
 
 ### 9.3 The endpoint engine
 
 One engine for every OpenAI-shaped `/v1/audio/transcriptions` server: the Spark's whisper.cpp
-(through llama-swap), OpenAI, a local whisper.cpp server, or `mlx-qwen3-asr serve`. The `parser`
-field (§5.1) picks the response parser. Requests send `language`, `prompt`,
+(through llama-swap), local-ai's speech service (Qwen3-ASR 1.7B with its forced aligner, run by
+hand on the Spark and reached from a Mac through `make tunnel`, with no key; `parser = "openai"`),
+OpenAI, or a local whisper.cpp server. The `parser` field (§5.1) picks the response parser. Requests send `language`, `prompt`,
 `response_format=verbose_json`, for OpenAI `timestamp_granularities[]`, and the model entry's
 `request_extra` as further form fields. The Spark's whisper.cpp gets `max_context = 0` that way,
 which stops a long chunk looping on its own earlier text and also makes it ignore the prompt, so a
 glossary doesn't reach it ([Q&A item 55](2026-10-14-vid2sub-qa.md)). A `vid2sub.toml` made before
 2026-11-10 gets it by adding `request_extra = { max_context = 0 }` under `[models.spark-turbo]`.
-Responses' model headers are recorded (§9.6).
+Responses' model headers are recorded (§9.6). local-ai's speech service takes vid2sub's ISO codes
+as they are and ignores `prompt` and `timestamp_granularities[]`; vid2sub sends it chunks of at
+most 180 s (§9.4), under its own 300 s, and the prompt still (a row on Phase 2's Phase-end list
+weighs it).
 
 ### 9.4 `mlx-qwen3-asr` in-process (Mac)
 
@@ -886,7 +913,9 @@ vid2sub suggests and the user overrides.
    answers through the endpoint (`language_probabilities`). The votes give a confidence and flag
    mixed-language content. **Whisper often labels Cantonese as `zh`,** so when Whisper says `zh`
    the row asks "Mandarin or Cantonese?": with the Spark first, a Chinese file is asked about
-   unless `--from zh` or `--from yue` says which.
+   unless `--from zh` or `--from yue` says which. A model whose `auto` is false (§5.1), the
+   Spark's Qwen3-ASR unless Dan's config says otherwise, detects only for a run that names it
+   with `--model`; its `zh` is Mandarin, not Whisper's ambiguous one (Q&A item 68).
 4. **Suggest.** The catalog's routing (§11.2) picks a transcription model and a translation
    model. Models unavailable now are shown greyed with the reason ("Spark not reachable",
    "install `vid2sub[mac]`").
@@ -907,7 +936,7 @@ vid2sub.toml".
 
 | Catalog id | Good for | Weak spots | Runs on |
 |---|---|---|---|
-| `qwen3-asr-1.7b` (+ ForcedAligner-0.6B) | Mandarin, Cantonese (Qwen's numbers: WenetSpeech-Yue long 8.85 vs Whisper large-v3's 46.64; Cantonese dialogue 4.12 vs 31.04); strong English; Hong Kong and Guangdong accents; vocabulary context | Japanese supported, no published benchmark | Mac (`mlx-qwen3-asr`); the Spark once local-ai serves it (§26.1) |
+| `qwen3-asr-1.7b` (+ ForcedAligner-0.6B) | Mandarin, Cantonese (Qwen's numbers: WenetSpeech-Yue long 8.85 vs Whisper large-v3's 46.64; Cantonese dialogue 4.12 vs 31.04); strong English; Hong Kong and Guangdong accents; vocabulary context | Japanese supported, no published benchmark | Mac (`mlx-qwen3-asr`); the Spark from a Mac (local-ai's speech service, by hand; §26.1) |
 | `qwen3-asr-0.6b` | the same, lighter | less accurate | Mac |
 | `whisper-large-v3` | Japanese (until compared with Qwen3-ASR), 99 languages, vocabulary prompt (not on the Spark's whisper.cpp under `max_context = 0`, §9.3) | slower than turbo; poor on Cantonese | the Spark (loads on demand, since local-ai's 44l, 2026-11-12); Windows/Linux (`faster-whisper`) |
 | `whisper-large-v3-turbo` | English → English captions, quick drafts | weaker on Cantonese and tonal languages; no translate task | the Spark (resident); Windows/Linux |
@@ -932,8 +961,11 @@ the Spark's Whisper (warned weak) before the Mac's Qwen3-ASR. Language detection
 groups (§10, Q&A item 61). The Mac's models are the fallback when the Spark answers without the
 model, never when it doesn't answer: an unreachable Spark is waited for (`--wait-on-connection`),
 then the run stops and a rerun carries on, as S08 and §17.4 say (Q&A item 60). The table gives each language's
-order within the groups. A Spark Qwen3-ASR, once configured (Task 20, through the speech
-service), is still first.
+order within the groups. The Spark's Qwen3-ASR, through local-ai's speech service (§9.3), is used
+only for a run that names it (`--model`), since the service is up only while Dan runs it by
+hand; once his config says `auto = true` (§5.1), which he sets when he calls its long episodes
+usable, it goes first, as the table has it (Q&A items 68 and 72). Named and not answering, it
+is waited for, then the run stops, as above.
 
 | Source | Transcription | Translation to English |
 |---|---|---|
@@ -1249,7 +1281,9 @@ chunk has finished.
   30 s up to 15 min, for up to 2 hours, keeping the machine awake, and resumes by itself when it
   answers; a person's own Pause waits for Resume (Dan, 2026-10-25).
 - Other errors fail only that job, with a hint that names the fix:
-  - connection refused → "is `make tunnel` running?" (linking local-ai's how-to);
+  - connection refused → "is `make tunnel` running?" (linking local-ai's how-to); for
+    local-ai's speech service, "is `make speech` running on the Spark, and was `make tunnel`
+    started after pulling local-ai's phase-2a?" (Phase 2, Task 20);
   - 401 → "`SPARK_API_KEY` isn't exported in the shell vid2sub started from; restart it from one
     that is";
   - 413 → "chunk too large for this server";
@@ -1476,8 +1510,8 @@ Heavily unit-tested:
 
 - Every transcript body validates against the vendored `recordings` `rendition.schema.json`.
 - Each parser has fixtures recorded from the real server or library (whisper.cpp v1.9.4 with and
-  without DTW, OpenAI `whisper-1`, `mlx-qwen3-asr serve`, faster-whisper), on public-domain audio,
-  committed with how they were recorded.
+  without DTW, OpenAI `whisper-1`, local-ai's speech service for the OpenAI parser,
+  faster-whisper), on public-domain audio, committed with how they were recorded.
 
 ### 22.4 Engines, translation, security
 
@@ -1516,8 +1550,9 @@ the timeline offset, chunk boundaries, stripped tags.
 
 ### 22.8 Live tests
 
-Opt-in by environment variable (`VID2SUB_LIVE_SPARK=1`, `VID2SUB_LIVE_MLX=1`): a public-domain clip
-through the real Spark or the Mac engine.
+Opt-in by environment variable (`VID2SUB_LIVE_SPARK=1`, `VID2SUB_LIVE_MLX=1`, and
+`VID2SUB_LIVE_SPEECH=1` for local-ai's speech service, which is up only by hand: Q&A item 71): a
+public-domain clip through the real Spark, its speech service or the Mac engine.
 
 ## 23. CI, releases and distribution
 
@@ -1642,7 +1677,8 @@ is Phase 1, M2 Phase 2, and so on); the Outline at the top tracks them.
   (§20), retranslate and staleness, external-edit handling, the settings drawer with typed keys, a
   minimal Jobs page (paths in a text box, progress, cancel), and the playback audio with the cache
   and `vid2sub cache clear` (§8.8, §8.9; Dan, 2026-10-23, so M1's episodes have sound in the
-  editor); the endpoint engine's Qwen3-ASR parser (`mlx-qwen3-asr serve`, the Spark's).
+  editor); the Spark's Qwen3-ASR through local-ai's speech service, read by the OpenAI parser
+  (Q&A items 59 and 68–72).
 - **Exit test:** open an M1 episode, fix lines, retranslate stale cues, save; edit the SRT in
   another editor and see it come back as an external version.
 
@@ -1700,7 +1736,9 @@ the other half of [Q&A item 55](2026-10-14-vid2sub-qa.md).)*
    and whisper.cpp, `registry.py:13`; render treats any other engine as llama.cpp,
    `render.py:117`). Built like the diarization wrapper: FastAPI, torch on aarch64/sm_121, sources
    of several files from two repos, its own ALLOWED list, returning `verbose_json` with top-level
-   words (the shape `mlx-qwen3-asr serve` uses). About 8 GiB (estimate). With the coder loaded only
+   words (the shape `mlx-qwen3-asr serve` uses; *built by hand as local-ai's speech service, in
+   OpenAI's shape, which vid2sub's OpenAI parser reads: Phase 2, Task 20*). About 8 GiB
+   (estimate). With the coder loaded only
    9 GiB is free for a load (min(117−84−24, 102−84)), and render warns that everything loaded at
    once would leave 25 GiB, under the 28 GiB warn line. First check whether vLLM already serves
    its text (vLLM serves Qwen3-ASR but refuses `verbose_json` and returns no words for it).
@@ -1844,4 +1882,8 @@ Each is checked in the milestone that first depends on it; the result goes into 
   non-modal and its choices native `<select>`s.
 - **M3:** CUDA cuBLAS setup for faster-whisper on Windows.
 - **M4:** Pyodide and Shinylive versions at build time; Safari's File System Access status.
-- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121).
+- **local-ai:** Qwen3-ASR under vLLM or torch on the GB10 (aarch64, sm_121). *Answered (Phase 2,
+  Task 20, from local-ai's speech-service design on its `phase-2a`):* torch 2.13.0+cu130 runs the
+  original Qwen3-ASR 1.7B and its forced aligner on the GB10 in bfloat16, through
+  `qwen-asr-dgxspark` 0.1.1, as a service started by hand; vLLM serves the text but no words.
+  vid2sub's contract tests (`tests/test_speech_service.py`) read its answer.
