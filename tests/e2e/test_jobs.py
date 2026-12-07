@@ -89,6 +89,7 @@ endpoint = "spark"
 model = "qwen"
 parser = "whisper.cpp"
 local = true
+auto = true
 """
 
 
