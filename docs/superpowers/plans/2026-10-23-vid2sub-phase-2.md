@@ -32,7 +32,7 @@ ffmpeg ≥6 for the playback audio.
 
 **Spec:** `docs/superpowers/specs/2026-10-14-vid2sub-design.md`
 
-**Now:** Task 23: The M2 exit test (with Dan), open.
+**Now:** waiting on Dan: Task 23, Step 2
 
 **Run order:** Task 1, then Tasks 25, 26 and 27 (added after the plan's approval: Q&A items 34,
 36 and 37), then Task 2 onward, with Task 28 (added 2026-11-13: Q&A item 58) after Task 20. Tasks 25 to 27's tests raise every later task's `make check` count by 48: the
@@ -41353,8 +41353,8 @@ The implementer prepares and records; Dan runs every step on his media.
 
 **Interfaces:** none (no code).
 
-- [ ] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
-- [ ] **Step 1: List the [Dan] steps** (2 to 7 below), one line each, with the count, then present
+- [x] **Step 0: Record the base:** `git rev-parse HEAD > .git/TASK_BASE`.
+- [x] **Step 1: List the [Dan] steps** (2 to 7 below), one line each, with the count, then present
   Step 2. Set **Now** to `waiting on Dan: Task 23, Step 2` in a wip commit
   (`chore(plan): 🤖 wip Task 23: waiting on Dan for the M2 exit test`; `Done so far:` the list,
   `Stopped at:` Step 2, `Tests:` `make check` and `make e2e` green at the base).
